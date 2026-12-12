@@ -1132,7 +1132,7 @@
               id="adminPasswordInput"
               type="password"
               required
-              placeholder="Enter Admin Password"
+              placeholder="Enter Admin Password."
               class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
             />
             <button
@@ -1151,14 +1151,14 @@
                 onclick="closeModal('termsConditionsModal'); openModal('adminModal');"
                 class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition"
               >
-                Open Admin Console
+                Open Console
               </button>
               <button
                 type="button"
-                onclick="handleAdminLogout()"
+                onclick="logoutAdmin()"
                 class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition"
               >
-                Lock Admin
+                Log Out Admin
               </button>
             </div>
           </div>
@@ -1177,7 +1177,16 @@
           <span class="text-[11px] uppercase tracking-wider text-blue-600 font-bold">PayDay Wallet • Admin Console</span>
           <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Threshold, Sign-Ups, Accounts & Database</h3>
         </div>
-        <button type="button" onclick="closeModal('adminModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="logoutAdmin()"
+            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition"
+          >
+            Log Out Admin
+          </button>
+          <button type="button" onclick="closeModal('adminModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
+        </div>
       </div>
 
       <div class="mt-5 overflow-y-auto space-y-6 pr-1 flex-1">
@@ -2346,12 +2355,27 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    function handleAdminLogout() {
+    /**
+     * Dedicated Admin Logout function: locks session, clears storage key,
+     * closes Admin Console modal, resets edit panel/password field, and re-renders.
+     */
+    function logoutAdmin() {
       isAdminUnlocked = false;
-      localStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, 'false');
+      localStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
+
+      closeModal('adminModal');
+      cancelAdminEditAccount();
+
+      const adminPassInput = document.getElementById('adminPasswordInput');
+      if (adminPassInput) adminPassInput.value = '';
+
       renderAdminAuthStatusInModal();
       renderAll();
-      showToast('Admin session locked.', 'info');
+      showToast('Admin session logged out.', 'info');
+    }
+
+    function handleAdminLogout() {
+      logoutAdmin();
     }
 
     function renderAdminAuthStatusInModal() {
