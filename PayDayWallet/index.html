@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B1120" />
+  <title>PayDay Wallet — Covvy's Private Room</title>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: #161F33;
+      --bg-elevated: #1E293B;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent-emerald: #10B981;
+      --accent-emerald-hover: #059669;
+      --accent-gold: #F59E0B;
+      --accent-blue: #3B82F6;
+      --accent-danger: #EF4444;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 86px;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      background: linear-gradient(90deg, #78350F, #92400E, #78350F);
+      color: #FEF3C7;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 6px 12px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .demo-pill {
+      background: #F59E0B;
+      color: #0B1120;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10B981, #047857);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #0B1120;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    /* Wallet Dropdown */
+    .wallet-wrapper {
+      position: relative;
+    }
+
+    .wallet-trigger {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+
+    .wallet-trigger:hover, .wallet-trigger:focus-visible {
+      border-color: var(--accent-emerald);
+      outline: none;
+    }
+
+    .wallet-bal {
+      color: var(--accent-emerald);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wallet-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 230px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 6px;
+      display: none;
+      z-index: 60;
+    }
+
+    .wallet-menu.open {
+      display: block;
+      animation: fadeSlideDown 0.16s ease-out;
+    }
+
+    .wallet-menu-header {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 4px;
+    }
+
+    .wallet-menu-header small {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+    }
+
+    .wallet-menu-header strong {
+      font-size: 1.05rem;
+      color: var(--accent-emerald);
+    }
+
+    .wallet-menu button {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      text-align: left;
+      padding: 10px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+
+    .wallet-menu button:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-locked { background: rgba(239, 68, 68, 0.16); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-active { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-gold { background: rgba(245, 158, 11, 0.16); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    /* Prize Hero Strip */
+    .prize-banner {
+      background: linear-gradient(135deg, #064E3B 0%, #0F172A 65%, #1E1B4B 100%);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .prize-banner {
+        grid-template-columns: 1.4fr 1fr;
+        align-items: center;
+      }
+    }
+
+    .prize-pool-amount {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #ECFDF5;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 4px 0;
+    }
+
+    .prize-sub {
+      font-size: 0.84rem;
+      color: #A7F3D0;
+    }
+
+    .rules-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .rule-pill {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      color: #E2E8F0;
+      font-weight: 600;
+    }
+
+    /* Progress Bar */
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-primary);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-emerald), #34D399);
+      width: 0%;
+      transition: width 0.45s ease;
+    }
+
+    /* Countdown */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .time-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+    }
+
+    .time-box strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .time-box span {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    /* Tap Arena */
+    .tap-arena {
+      text-align: center;
+      padding: 24px 16px;
+      position: relative;
+    }
+
+    .score-display {
+      font-size: 3rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .score-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      margin-bottom: 22px;
+    }
+
+    .tap-button {
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      border: 6px solid rgba(16, 185, 129, 0.35);
+      background: radial-gradient(circle at 35% 30%, #34D399, #059669 75%, #064E3B);
+      color: #042F2E;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(16, 185, 129, 0.35), inset 0 4px 10px rgba(255, 255, 255, 0.45);
+      transition: transform 0.06s ease, box-shadow 0.15s ease, filter 0.2s ease;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .tap-button:active:not(:disabled) {
+      transform: scale(0.94);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
+    }
+
+    .tap-button:disabled {
+      background: #1E293B;
+      border-color: #334155;
+      color: #64748B;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .tap-button small {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--accent-emerald);
+      color: #042F2E;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-emerald-hover); color: #fff; }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--text-secondary); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-emerald);
+    }
+
+    /* Leaderboard & Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .rank-top15 {
+      color: var(--accent-emerald);
+      font-weight: 800;
+    }
+
+    /* Empty & Alert States */
+    .alert {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+
+    .alert-warning {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #FDE68A;
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #FECACA;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      z-index: 45;
+      padding: 6px 8px env(safe-area-inset-bottom, 8px);
+    }
+
+    .bottom-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .nav-btn.active {
+      color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .nav-dot {
+      position: absolute;
+      top: 5px;
+      right: 14px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 960px;
+      width: 100%;
+      margin: 12px auto 0;
+      padding: 20px 16px 28px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    .footer-brand strong {
+      color: var(--text-primary);
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .footer-brand span {
+      color: var(--accent-gold);
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .footer-links button:hover {
+      color: var(--text-primary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      color: #CBD5E1;
+    }
+
+    .modal-body h4 {
+      color: var(--text-primary);
+      margin: 14px 0 6px;
+      font-size: 0.95rem;
+    }
+
+    .modal-body p, .modal-body li {
+      margin-bottom: 8px;
+    }
+
+    .modal-body ul {
+      padding-left: 18px;
+    }
+
+    .close-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      left: 16px;
+      max-width: 400px;
+      margin-left: auto;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      box-shadow: var(--shadow-card);
+      animation: fadeSlideDown 0.2s ease;
+    }
+
+    .toast.error { border-left: 4px solid var(--accent-danger); }
+    .toast.success { border-left: 4px solid var(--accent-emerald); }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <!-- DEMO MODE NOTICE -->
+  <div class="demo-banner" role="region" aria-label="Simulation Notice">
+    <span class="demo-pill">Demo: no real money</span>
+    <span>All balances, deposits, wagers &amp; R2,000,000 prizes are simulated. Do not enter real bank or card details.</span>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#home" class="brand" onclick="switchTab('home'); return false;">
+        <div class="brand-logo" aria-hidden="true">PW</div>
+        <div class="brand-text">
+          <h1>PayDay Wallet</h1>
+          <span>Covvy's Private Room</span>
+        </div>
+      </a>
+
+      <div class="wallet-wrapper" id="walletDropdownContainer">
+        <button
+          type="button"
+          class="wallet-trigger"
+          id="walletTriggerBtn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          onclick="toggleWalletMenu()"
+        >
+          <span>Wallet:</span>
+          <span class="wallet-bal" id="navBalanceDisplay">R0.00</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+
+        <div class="wallet-menu" id="walletMenu" role="menu">
+          <div class="wallet-menu-header">
+            <small>Demo Available Balance</small>
+            <strong id="menuBalanceDisplay">R0.00</strong>
+          </div>
+          <button type="button" role="menuitem" onclick="openWalletModal('deposit')">
+            <span>+ Deposit (Min R21.00)</span>
+            <span>→</span>
+          </button>
+          <button type="button" role="menuitem" onclick="openWalletModal('withdraw')">
+            <span>− Withdraw (Demo)</span>
+            <span>→</span>
+          </button>
+          <button type="button" role="menuitem" onclick="openWalletModal('logs')">
+            <span>Transactions Log</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main>
+    <!-- AUTH GATE (Shown when logged out) -->
+    <section id="authSection" class="card" style="max-width: 460px; margin: 12px auto;">
+      <div class="card-header">
+        <h2 class="card-title" id="authTitle">Sign In to PayDay Wallet</h2>
+        <span class="badge badge-gold">18+ Only</span>
+      </div>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 14px;">
+        One account per person. Demo mode active — use simulated credentials or register a demo account.
+      </p>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div id="registerFields" style="display: none;">
+          <div class="form-group">
+            <label for="fullNameInput">Full Legal Name (1 Account Per Person)</label>
+            <input type="text" id="fullNameInput" class="form-control" placeholder="e.g. Thabo Mokoena" />
+          </div>
+          <div class="form-group">
+            <label for="dobInput">Date of Birth (Must be 18 or older)</label>
+            <input type="date" id="dobInput" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="emailInput">Email Address</label>
+          <input type="email" id="emailInput" class="form-control" required placeholder="player@example.co.za" value="demo@covvy.co.za" />
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <input type="password" id="passwordInput" class="form-control" required placeholder="••••••••" value="DemoPass123!" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="authSubmitBtn">
+          Continue to Covvy's Private Room
+        </button>
+      </form>
+
+      <div style="margin-top: 12px; text-align: center;">
+        <button type="button" class="btn btn-secondary" style="width: 100%; font-size: 0.8rem;" onclick="toggleAuthMode()" id="authToggleBtn">
+          Need an account? Register (18+ Verification)
+        </button>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED APP SHELL -->
+    <div id="appShell" style="display: none;">
+
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view-section active" aria-label="Home Arena">
+        <!-- Prize Pool & Rules Summary -->
+        <div class="prize-banner">
+          <div>
+            <span class="badge badge-gold">Monthly Prize Pool • Paid 1st of Month</span>
+            <div class="prize-pool-amount">R30,000,000</div>
+            <p class="prize-sub">Top 15 players win <strong>R2,000,000 each</strong> (Demo). Ties go to whoever reached the score first.</p>
+            <div class="rules-pills">
+              <span class="rule-pill">Sub: R7.00/mo</span>
+              <span class="rule-pill">Min Deposit: R21.00</span>
+              <span class="rule-pill">Wager: R14.00 (1st of month)</span>
+            </div>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.65); padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);">
+            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px; font-weight: 700; text-transform: uppercase;">
+              Round Countdown
+            </div>
+            <div class="countdown-grid" id="countdownGrid">
+              <div class="time-box"><strong id="cdDays">00</strong><span>Days</span></div>
+              <div class="time-box"><strong id="cdHours">00</strong><span>Hrs</span></div>
+              <div class="time-box"><strong id="cdMins">00</strong><span>Min</span></div>
+              <div class="time-box"><strong id="cdSecs">00</strong><span>Sec</span></div>
+            </div>
+            <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 8px; text-align: center;" id="roundStatusText">
+              Loading round schedule...
+            </div>
+          </div>
+        </div>
+
+        <!-- Launch Threshold Progress Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Community Launch Threshold</h2>
+            <span class="badge badge-locked" id="launchBadge">Locked</span>
+          </div>
+          <div class="progress-stats">
+            <span><strong id="subCountText">0</strong> / 2,142,857 subscribers</span>
+            <span id="subPercentText" style="color: var(--accent-emerald); font-weight: 700;">0.00%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="2142857" id="launchProgressBar">
+            <div class="progress-fill" id="launchProgressFill"></div>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 8px;" id="launchHelperText">
+            The tap arena remains locked until 2,142,857 active subscribers are reached.
+          </p>
+        </div>
+
+        <!-- Subscription Prompt if inactive -->
+        <div id="subAlertBox" class="alert alert-warning" style="display: none;">
+          <strong>Subscription Required (R7.00/month):</strong> Activate your monthly subscription to unlock tapping and qualify for the R14.00 monthly wager on the 1st.
+          <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" onclick="handleSubscribe()">Activate R7.00/mo Subscription</button>
+            <button type="button" class="btn btn-secondary" onclick="openWalletModal('deposit')">Deposit Funds (Min R21.00)</button>
+          </div>
+        </div>
+
+        <!-- Flagged Account Alert -->
+        <div id="flaggedAlertBox" class="alert alert-danger" style="display: none;">
+          <strong>Account Flagged (Anti-Cheat Protection):</strong> Unusual tap speed or robotic interval patterns were detected. Your score is frozen pending admin review.
+        </div>
+
+        <!-- Tap Counter Arena -->
+        <div class="card tap-arena">
+          <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700;">
+            Your Verified Round Score
+          </div>
+          <div class="score-display" id="userScoreDisplay">0</div>
+          <div class="score-meta" id="scoreTimestampDisplay">No taps recorded yet</div>
+
+          <button
+            type="button"
+            class="tap-button"
+            id="mainTapBtn"
+            onclick="handleTap()"
+            disabled
+            aria-label="Tap to increment score"
+          >
+            <span>TAP</span>
+            <small id="tapBtnSubtext">LOCKED</small>
+          </button>
+
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 18px;">
+            Server-validated taps • Rate-limited &amp; anti-bot monitored • Timer end locks all scores
+          </p>
+        </div>
+
+        <!-- Top 15 Leaderboard -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Live Leaderboard (Top 15 Win R2,000,000 Each)</h2>
+            <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 0.76rem;" onclick="refreshAppData()">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Player</th>
+                  <th>Taps</th>
+                  <th>Reached At (Tie-Break)</th>
+                  <th>Projected Prize</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody">
+                <tr><td colspan="5" class="empty-state">Loading rankings...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- INBOX VIEW -->
+      <section id="view-inbox" class="view-section" aria-label="Inbox and Winner Announcements">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Inbox &amp; 1st-of-Month Winner Announcements</h2>
+            <span class="badge badge-gold">Official Feed</span>
+          </div>
+          <div id="inboxList">
+            <div class="empty-state">No announcements yet. Winners are published on the 1st of every month.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE VIEW -->
+      <section id="view-profile" class="view-section" aria-label="User Profile">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Account &amp; Subscription Details</h2>
+            <span class="badge badge-active" id="profileSubBadge">Inactive</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
+            <div>
+              <small style="color: var(--text-secondary);">Full Name</small>
+              <div style="font-weight: 700;" id="profileName">—</div>
+            </div>
+            <div>
+              <small style="color: var(--text-secondary);">Email</small>
+              <div style="font-weight: 700;" id="profileEmail">—</div>
+            </div>
+            <div>
+              <small style="color: var(--text-secondary);">Age Verification</small>
+              <div style="font-weight: 700; color: var(--accent-emerald);" id="profileAgeStatus">Verified 18+</div>
+            </div>
+            <div>
+              <small style="color: var(--text-secondary);">Monthly Wager Schedule</small>
+              <div style="font-weight: 700;">R14.00 on 1st of Month</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" onclick="handleSubscribe()">Pay R7.00 Subscription</button>
+            <button type="button" class="btn btn-secondary" onclick="openWalletModal('logs')">View Transaction History</button>
+            <button type="button" class="btn btn-danger" onclick="handleLogout()">Log Out</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Wallet &amp; Game History</h2>
+          </div>
+          <div id="profileHistoryList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN PANEL VIEW (Restricted by server-side role) -->
+      <section id="view-admin" class="view-section" aria-label="Admin Control Panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Admin Control Panel — Covvy's Private Room</h2>
+            <span class="badge badge-gold">Admin Role Verified</span>
+          </div>
+
+          <!-- Round Timer & Threshold Controls -->
+          <h3 style="font-size: 0.88rem; margin-bottom: 10px; color: var(--accent-emerald);">1. Round Timers &amp; Launch Threshold Simulation</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
+            <div class="form-group">
+              <label for="adminStartInput">Round Start (Local Time)</label>
+              <input type="datetime-local" id="adminStartInput" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="adminEndInput">Round End (Locks Counting)</label>
+              <input type="datetime-local" id="adminEndInput" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="adminSimSubsInput">Subscriber Count (Threshold: 2,142,857)</label>
+              <input type="number" id="adminSimSubsInput" class="form-control" min="0" max="5000000" />
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+            <button type="button" class="btn btn-primary" onclick="adminSaveRoundSettings()">Save Round &amp; Threshold</button>
+            <button type="button" class="btn btn-secondary" onclick="adminUnlockThresholdInstant()">Set 2,142,857 Subscribers (Unlock Game)</button>
+            <button type="button" class="btn btn-danger" onclick="adminSettleRound()">Settle Round &amp; Pay Top 15 (R2M Each)</button>
+          </div>
+
+          <!-- Flagged Accounts Review -->
+          <h3 style="font-size: 0.88rem; margin-bottom: 10px; color: var(--accent-gold);">2. Flagged Accounts (Auto-Clicker / Bot Review)</h3>
+          <div id="adminFlaggedList" style="margin-bottom: 20px;"></div>
+
+          <!-- Subscribers List -->
+          <h3 style="font-size: 0.88rem; margin-bottom: 10px; color: var(--text-primary);">3. Registered Subscribers</h3>
+          <div id="adminSubscribersList" class="table-wrap" style="margin-bottom: 20px;"></div>
+
+          <!-- Publish Winner / Platform Announcement -->
+          <h3 style="font-size: 0.88rem; margin-bottom: 10px; color: var(--text-primary);">4. Publish Announcement (1st of Month Winners)</h3>
+          <div class="form-group">
+            <label for="adminAnnTitle">Announcement Title</label>
+            <input type="text" id="adminAnnTitle" class="form-control" placeholder="e.g. Official Top 15 Winners — 1st of the Month" />
+          </div>
+          <div class="form-group">
+            <label for="adminAnnBody">Announcement Message</label>
+            <textarea id="adminAnnBody" class="form-control" rows="3" placeholder="List confirmed winners and payout notice..."></textarea>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="adminPublishAnnouncement()">Publish to All Inboxes</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">
+      <strong>PayDay Wallet</strong>
+      <span>Covvy's Private Room</span>
+    </div>
+    <div class="footer-links">
+      <button type="button" onclick="openLegalModal('privacy')">Privacy Policy (POPIA Draft)</button>
+      <button type="button" onclick="openLegalModal('termsOfUse')">Terms of Use (Draft)</button>
+      <button type="button" onclick="openLegalModal('termsConditions')">Terms &amp; Conditions (Draft)</button>
+    </div>
+    <p style="font-size: 0.74rem; color: var(--text-muted);">
+      Demo Mode: No real money is collected, wagered, or paid out. All legal documents are drafts requiring formal legal review prior to commercial launch.
+    </p>
+  </footer>
+
+  <!-- BOTTOM NAVIGATION MENU -->
+  <nav class="bottom-nav" id="bottomNav" style="display: none;" aria-label="Primary Bottom Navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <span aria-hidden="true">⚡</span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="inbox" onclick="switchTab('inbox')">
+        <span class="nav-dot" id="inboxDot" style="display: none;"></span>
+        <span aria-hidden="true">📩</span>
+        <span>Inbox</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+        <span aria-hidden="true">👤</span>
+        <span>Profile</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="admin" id="adminNavBtn" style="display: none;" onclick="switchTab('admin')">
+        <span aria-hidden="true">🛡️</span>
+        <span>Admin</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- WALLET MODAL (Deposit / Withdraw / Transactions Log) -->
+  <div class="modal-backdrop" id="walletModal" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="card-title" id="walletModalTitle">Wallet</h3>
+        <button type="button" class="close-btn" onclick="closeModal('walletModal')" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="walletModalBody"></div>
+    </div>
+  </div>
+
+  <!-- LEGAL MODAL (POPIA Privacy Policy / Terms of Use / Terms & Conditions) -->
+  <div class="modal-backdrop" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="card-title" id="legalModalTitle">Legal Document</h3>
+        <button type="button" class="close-btn" onclick="closeModal('legalModal')" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="legalModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CONFIGURATION (Replace with your live Supabase credentials)
+    // =========================================================================
+    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
+      SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+
+    const supabaseClient = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // =========================================================================
+    // 2. APPLICATION STATE (Supports Live Supabase + Local Demo Mode Fallback)
+    // =========================================================================
+    const LAUNCH_THRESHOLD = 2142857;
+    const SUBSCRIPTION_FEE = 7.00;
+    const MIN_DEPOSIT = 21.00;
+    const MONTHLY_WAGER = 14.00;
+    const PRIZE_POOL = 30000000.00;
+    const PRIZE_PER_WINNER = 2000000.00;
+
+    let isRegisterMode = false;
+    let currentUser = null;
+    let tapTimestamps = []; // Local telemetry mirror for immediate rate-limit UX
+
+    // Local Demo Store (Used automatically until Supabase credentials are pasted)
+    const demoStore = {
+      round: {
+        id: "round-001",
+        label: "Championship Round #1",
+        startsAt: new Date(Date.now() - 3600 * 1000).toISOString(),
+        endsAt: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
+        status: "active",
+        subscriberCount: 2142856 // 1 subscriber away from unlocking for easy testing!
+      },
+      users: [
+        { id: "u-1", name: "Lerato Ndlovu", email: "lerato@demo.co.za", dob: "1996-04-12", isAdmin: false, subscribed: true, balance: 42.00, score: 418, reachedAt: new Date(Date.now() - 500000).toISOString(), flagged: false, flagReason: "" },
+        { id: "u-2", name: "Sipho Khumalo", email: "sipho@demo.co.za", dob: "1992-08-19", isAdmin: false, subscribed: true, balance: 28.00, score: 395, reachedAt: new Date(Date.now() - 480000).toISOString(), flagged: false, flagReason: "" },
+        { id: "u-3", name: "Anika van der Merwe", email: "anika@demo.co.za", dob: "1998-11-03", isAdmin: false, subscribed: true, balance: 35.00, score: 395, reachedAt: new Date(Date.now() - 420000).toISOString(), flagged: false, flagReason: "" },
+        { id: "u-bot", name: "FastTapper99", email: "bot@demo.co.za", dob: "1995-01-15", isAdmin: false, subscribed: true, balance: 21.00, score: 999, reachedAt: new Date(Date.now() - 300000).toISOString(), flagged: true, flagReason: "Rate limit exceeded: 18.2ms interval" }
+      ],
+      transactions: [
+        { id: "TX-1001", userId: "demo-admin", type: "deposit", amount: 50.00, date: new Date(Date.now() - 86400000).toISOString(), ref: "DEMO-INIT-50" }
+      ],
+      announcements: [
+        {
+          id: "ann-1",
+          title: "Welcome to PayDay Wallet — Covvy's Private Room (Demo)",
+          body: "Game unlocks automatically at 2,142,857 subscribers. Top 15 scorers receive R2,000,000 each (simulated) on the 1st of every month.",
+          date: new Date().toISOString()
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 3. UTILITIES & FORMATTING
+    // =========================================================================
+    function formatZAR(amount) {
+      return "R" + Number(amount || 0).toLocaleString("en-ZA", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function isAtLeast18(dobString) {
+      if (!dobString) return false;
+      const dob = new Date(dobString);
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+      return age >= 18;
+    }
+
+    // =========================================================================
+    // 4. AUTHENTICATION FLOW (18+ & Single Account Enforcement)
+    // =========================================================================
+    function toggleAuthMode() {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById("registerFields").style.display = isRegisterMode ? "block" : "none";
+      document.getElementById("authTitle").textContent = isRegisterMode
+        ? "Create Account (18+ Verification)"
+        : "Sign In to PayDay Wallet";
+      document.getElementById("authSubmitBtn").textContent = isRegisterMode
+        ? "Register & Verify Age"
+        : "Continue to Covvy's Private Room";
+      document.getElementById("authToggleBtn").textContent = isRegisterMode
+        ? "Already registered? Sign In"
+        : "Need an account? Register (18+ Verification)";
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim().toLowerCase();
+      const password = document.getElementById("passwordInput").value;
+      const fullName = document.getElementById("fullNameInput").value.trim();
+      const dob = document.getElementById("dobInput").value;
+
+      if (isRegisterMode) {
+        if (!fullName) return showToast("Please enter your full legal name.", "error");
+        if (!isAtLeast18(dob)) {
+          return showToast("Eligibility denied: You must be 18 years or older.", "error");
+        }
+      }
+
+      if (isSupabaseConfigured) {
+        try {
+          if (isRegisterMode) {
+            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            if (error) throw error;
+            if (data.user) {
+              const { error: profErr } = await supabaseClient.from("profiles").insert({
+                id: data.user.id,
+                full_name: fullName,
+                email,
+                date_of_birth: dob
+              });
+              if (profErr) throw profErr;
+            }
+            showToast("Registration complete! Please check email or sign in.");
+          } else {
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            await loadSupabaseSession();
+          }
+        } catch (err) {
+          showToast(err.message || "Authentication failed", "error");
+        }
+        return;
+      }
+
+      // DEMO MODE AUTH
+      let user = demoStore.users.find(u => u.email === email);
+      if (isRegisterMode) {
+        if (user) return showToast("One account per person: Email already registered.", "error");
+        user = {
+          id: "u-" + Date.now(),
+          name: fullName,
+          email,
+          dob,
+          isAdmin: false,
+          subscribed: false,
+          balance: 0.00,
+          score: 0,
+          reachedAt: null,
+          flagged: false,
+          flagReason: ""
+        };
+        demoStore.users.push(user);
+        showToast("Demo account created! Deposit R21+ and subscribe for R7/mo.");
+      } else if (!user) {
+        user = {
+          id: "demo-admin",
+          name: "Covvy Demo Admin",
+          email,
+          dob: "1994-06-15",
+          isAdmin: true,
+          subscribed: false,
+          balance: 50.00,
+          score: 0,
+          reachedAt: null,
+          flagged: false,
+          flagReason: ""
+        };
+        demoStore.users.push(user);
+      }
+
+      currentUser = user;
+      enterApp();
+    }
+
+    async function loadSupabaseSession() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) return;
+      const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (profile) {
+        currentUser = {
+          id: profile.id,
+          name: profile.full_name,
+          email: profile.email,
+          dob: profile.date_of_birth,
+          isAdmin: profile.is_admin,
+          subscribed: profile.subscription_active,
+          balance: Number(profile.balance_zar),
+          score: 0,
+          reachedAt: null,
+          flagged: profile.is_flagged,
+          flagReason: profile.flag_reason || ""
+        };
+        enterApp();
+      }
+    }
+
+    function enterApp() {
+      document.getElementById("authSection").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      document.getElementById("bottomNav").style.display = "block";
+      document.getElementById("adminNavBtn").style.display = currentUser.isAdmin ? "flex" : "none";
+      refreshAppData();
+    }
+
+    async function handleLogout() {
+      if (isSupabaseConfigured) await supabaseClient.auth.signOut();
+      currentUser = null;
+      document.getElementById("authSection").style.display = "block";
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("bottomNav").style.display = "none";
+      switchTab("home");
+      showToast("Signed out safely.");
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & WALLET DROPDOWN
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.add("active");
+
+      const navBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+      if (navBtn) navBtn.classList.add("active");
+
+      if (tabName === "inbox") {
+        document.getElementById("inboxDot").style.display = "none";
+      }
+    }
+
+    function toggleWalletMenu() {
+      const menu = document.getElementById("walletMenu");
+      const btn = document.getElementById("walletTriggerBtn");
+      const isOpen = menu.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    document.addEventListener("click", (e) => {
+      const container = document.getElementById("walletDropdownContainer");
+      if (container && !container.contains(e.target)) {
+        document.getElementById("walletMenu").classList.remove("open");
+        document.getElementById("walletTriggerBtn").setAttribute("aria-expanded", "false");
+      }
+    });
+
+    // =========================================================================
+    // 6. WALLET OPERATIONS (R21 Min Deposit, R7 Subscription, Withdraw, Logs)
+    // =========================================================================
+    function openWalletModal(mode) {
+      document.getElementById("walletMenu").classList.remove("open");
+      if (!currentUser) return showToast("Please sign in first.", "error");
+
+      const titleEl = document.getElementById("walletModalTitle");
+      const bodyEl = document.getElementById("walletModalBody");
+
+      if (mode === "deposit") {
+        titleEl.textContent = "Demo Deposit (Minimum R21.00)";
+        bodyEl.innerHTML = `
+          <div class="alert alert-warning">
+            <strong>Demo Mode:</strong> Simulated wallet top-up only. Do not enter real bank card or account numbers.
+          </div>
+          <div class="form-group">
+            <label for="depositAmtInput">Deposit Amount in ZAR (Min R21.00)</label>
+            <input type="number" id="depositAmtInput" class="form-control" min="21" step="1" value="21" />
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('depositAmtInput').value=21">R21</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('depositAmtInput').value=50">R50</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('depositAmtInput').value=100">R100</button>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="processDeposit()">Confirm Simulated Deposit</button>
+        `;
+      } else if (mode === "withdraw") {
+        titleEl.textContent = "Demo Withdrawal";
+        bodyEl.innerHTML = `
+          <p>Available Demo Balance: <strong style="color:var(--accent-emerald);">${formatZAR(currentUser.balance)}</strong></p>
+          <div class="form-group">
+            <label for="withdrawAmtInput">Withdrawal Amount (ZAR)</label>
+            <input type="number" id="withdrawAmtInput" class="form-control" min="1" max="${currentUser.balance}" step="1" value="${Math.min(21, currentUser.balance)}" />
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="processWithdraw()">Request Simulated Payout</button>
+        `;
+      } else {
+        titleEl.textContent = "Transactions Log";
+        const userTxs = demoStore.transactions.filter(t => t.userId === currentUser.id);
+        if (!userTxs.length) {
+          bodyEl.innerHTML = `<div class="empty-state">No wallet transactions recorded yet.</div>`;
+        } else {
+          bodyEl.innerHTML = `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Type</th><th>Amount</th><th>Reference</th><th>Date</th></tr></thead>
+                <tbody>
+                  ${userTxs.map(t => `
+                    <tr>
+                      <td style="text-transform:capitalize;">${t.type}</td>
+                      <td style="color:${t.amount >= 0 ? 'var(--accent-emerald)' : '#FCA5A5'}; font-weight:700;">
+                        ${t.amount >= 0 ? '+' : ''}${formatZAR(t.amount)}
+                      </td>
+                      <td>${t.ref}</td>
+                      <td>${new Date(t.date).toLocaleDateString()}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      }
+
+      document.getElementById("walletModal").classList.add("open");
+    }
+
+    async function processDeposit() {
+      const amount = Number(document.getElementById("depositAmtInput").value);
+      if (isNaN(amount) || amount < MIN_DEPOSIT) {
+        return showToast("Minimum deposit is R21.00.", "error");
+      }
+
+      if (isSupabaseConfigured) {
+        const { error } = await supabaseClient.rpc("demo_deposit", { p_amount: amount });
+        if (error) return showToast(error.message, "error");
+      } else {
+        currentUser.balance += amount;
+        demoStore.transactions.unshift({
+          id: "TX-" + Date.now(),
+          userId: currentUser.id,
+          type: "deposit",
+          amount,
+          date: new Date().toISOString(),
+          ref: "DEMO-DEP-" + Math.floor(100000 + Math.random() * 900000)
+        });
+      }
+
+      closeModal("walletModal");
+      refreshAppData();
+      showToast(`Simulated deposit of ${formatZAR(amount)} credited.`);
+    }
+
+    async function processWithdraw() {
+      const amount = Number(document.getElementById("withdrawAmtInput").value);
+      if (isNaN(amount) || amount <= 0 || amount > currentUser.balance) {
+        return showToast("Invalid withdrawal amount or insufficient balance.", "error");
+      }
+
+      if (isSupabaseConfigured) {
+        const { error } = await supabaseClient.rpc("demo_withdraw", { p_amount: amount });
+        if (error) return showToast(error.message, "error");
+      } else {
+        currentUser.balance -= amount;
+        demoStore.transactions.unshift({
+          id: "TX-" + Date.now(),
+          userId: currentUser.id,
+          type: "withdrawal",
+          amount: -amount,
+          date: new Date().toISOString(),
+          ref: "DEMO-WDR-" + Math.floor(100000 + Math.random() * 900000)
+        });
+      }
+
+      closeModal("walletModal");
+      refreshAppData();
+      showToast(`Simulated withdrawal of ${formatZAR(amount)} processed.`);
+    }
+
+    async function handleSubscribe() {
+      if (currentUser.subscribed) {
+        return showToast("Your R7.00/month subscription is already active.");
+      }
+      if (currentUser.balance < SUBSCRIPTION_FEE) {
+        return showToast("Insufficient funds. Deposit at least R21.00 to pay the R7.00 subscription.", "error");
+      }
+
+      if (isSupabaseConfigured) {
+        const { error } = await supabaseClient.rpc("activate_subscription");
+        if (error) return showToast(error.message, "error");
+      } else {
+        currentUser.balance -= SUBSCRIPTION_FEE;
+        currentUser.subscribed = true;
+        demoStore.round.subscriberCount += 1;
+        demoStore.transactions.unshift({
+          id: "TX-" + Date.now(),
+          userId: currentUser.id,
+          type: "subscription",
+          amount: -SUBSCRIPTION_FEE,
+          date: new Date().toISOString(),
+          ref: "SUB-R7-MONTHLY"
+        });
+      }
+
+      refreshAppData();
+      showToast("Subscription active! R7.00 deducted.");
+    }
+
+    // =========================================================================
+    // 7. GAMEPLAY, ANTI-CHEAT VALIDATION & LEADERBOARD
+    // =========================================================================
+    async function handleTap() {
+      if (!currentUser) return;
+      if (currentUser.flagged) {
+        return showToast("Account flagged for suspicious tap activity.", "error");
+      }
+
+      const now = performance.now();
+      tapTimestamps.push(now);
+      if (tapTimestamps.length > 12) tapTimestamps.shift();
+
+      // Anti-cheat check 1: Rate limit (<55ms between consecutive taps)
+      if (tapTimestamps.length >= 2) {
+        const delta = tapTimestamps[tapTimestamps.length - 1] - tapTimestamps[tapTimestamps.length - 2];
+        if (delta < 55) {
+          flagCurrentUser(`Auto-clicker rate limit triggered (${delta.toFixed(1)}ms interval)`);
+          return;
+        }
+      }
+
+      // Anti-cheat check 2: Mechanical zero-variance pattern across 10 taps
+      if (tapTimestamps.length >= 10) {
+        const intervals = [];
+        for (let i = 1; i < tapTimestamps.length; i++) {
+          intervals.push(tapTimestamps[i] - tapTimestamps[i - 1]);
+        }
+        const mean = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        const variance = intervals.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / intervals.length;
+        if (Math.sqrt(variance) < 3.0) {
+          flagCurrentUser(`Robotic tap cadence detected (stdDev ${Math.sqrt(variance).toFixed(2)}ms)`);
+          return;
+        }
+      }
+
+      if (isSupabaseConfigured) {
+        const { data, error } = await supabaseClient.rpc("register_tap", { p_round_id: demoStore.round.id });
+        if (error) {
+          showToast(error.message, "error");
+          await refreshAppData();
+          return;
+        }
+        currentUser.score = data.tap_count;
+        currentUser.reachedAt = data.score_reached_at;
+      } else {
+        // Verify launch threshold and round timer
+        if (demoStore.round.subscriberCount < LAUNCH_THRESHOLD) {
+          return showToast("Game locked until 2,142,857 subscribers are reached.", "error");
+        }
+        const nowMs = Date.now();
+        if (nowMs < new Date(demoStore.round.startsAt).getTime() || nowMs > new Date(demoStore.round.endsAt).getTime() || demoStore.round.status === "locked") {
+          return showToast("Round timer has ended. Scores are locked.", "error");
+        }
+        currentUser.score += 1;
+        currentUser.reachedAt = new Date().toISOString();
+      }
+
+      renderGameArena();
+      renderLeaderboard();
+    }
+
+    function flagCurrentUser(reason) {
+      currentUser.flagged = true;
+      currentUser.flagReason = reason;
+      showToast("Auto-clicker protection triggered! Account flagged.", "error");
+      refreshAppData();
+    }
+
+    function renderGameArena() {
+      const subCount = demoStore.round.subscriberCount;
+      const unlocked = subCount >= LAUNCH_THRESHOLD;
+      const pct = Math.min(100, (subCount / LAUNCH_THRESHOLD) * 100);
+
+      document.getElementById("subCountText").textContent = subCount.toLocaleString("en-ZA");
+      document.getElementById("subPercentText").textContent = pct.toFixed(4) + "%";
+      document.getElementById("launchProgressFill").style.width = pct + "%";
+
+      const launchBadge = document.getElementById("launchBadge");
+      launchBadge.textContent = unlocked ? "Unlocked" : "Locked";
+      launchBadge.className = `badge ${unlocked ? "badge-active" : "badge-locked"}`;
+
+      document.getElementById("launchHelperText").textContent = unlocked
+        ? "Threshold reached! Covvy's Private Room arena is live."
+        : `${(LAUNCH_THRESHOLD - subCount).toLocaleString("en-ZA")} more subscribers needed to unlock the tap arena.`;
+
+      document.getElementById("subAlertBox").style.display = currentUser.subscribed ? "none" : "block";
+      document.getElementById("flaggedAlertBox").style.display = currentUser.flagged ? "block" : "none";
+
+      document.getElementById("userScoreDisplay").textContent = currentUser.score.toLocaleString("en-ZA");
+      document.getElementById("scoreTimestampDisplay").textContent = currentUser.reachedAt
+        ? `Last validated tap: ${new Date(currentUser.reachedAt).toLocaleTimeString()}`
+        : "No taps recorded yet";
+
+      const nowMs = Date.now();
+      const roundOpen =
+        nowMs >= new Date(demoStore.round.startsAt).getTime() &&
+        nowMs <= new Date(demoStore.round.endsAt).getTime() &&
+        demoStore.round.status !== "locked";
+
+      const canTap = unlocked && currentUser.subscribed && !currentUser.flagged && roundOpen;
+      const tapBtn = document.getElementById("mainTapBtn");
+      tapBtn.disabled = !canTap;
+
+      const subtext = document.getElementById("tapBtnSubtext");
+      if (currentUser.flagged) subtext.textContent = "FLAGGED";
+      else if (!unlocked) subtext.textContent = "LOCKED (THRESHOLD)";
+      else if (!currentUser.subscribed) subtext.textContent = "SUBSCRIBE R7";
+      else if (!roundOpen) subtext.textContent = "TIMER ENDED";
+      else subtext.textContent = "+1 VALIDATED TAP";
+    }
+
+    function renderLeaderboard() {
+      const eligible = demoStore.users
+        .filter(u => !u.flagged && u.score > 0)
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return new Date(a.reachedAt).getTime() - new Date(b.reachedAt).getTime(); // Tie-break: earliest score wins
+        });
+
+      const tbody = document.getElementById("leaderboardBody");
+      if (!eligible.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No validated scores yet. Be the first on the board!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = eligible.slice(0, 15).map((u, idx) => {
+        const rank = idx + 1;
+        const isMe = u.id === currentUser.id;
+        return `
+          <tr style="${isMe ? 'background: rgba(16,185,129,0.08);' : ''}">
+            <td class="rank-top15">#${rank}</td>
+            <td><strong>${u.name}</strong> ${isMe ? '(You)' : ''}</td>
+            <td><strong>${u.score.toLocaleString("en-ZA")}</strong></td>
+            <td>${new Date(u.reachedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</td>
+            <td style="color: var(--accent-gold); font-weight: 700;">R2,000,000</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 8. COUNTDOWN TIMER
+    // =========================================================================
+    setInterval(() => {
+      const now = Date.now();
+      const start = new Date(demoStore.round.startsAt).getTime();
+      const end = new Date(demoStore.round.endsAt).getTime();
+      const statusEl = document.getElementById("roundStatusText");
+
+      let diff = 0;
+      if (now < start) {
+        diff = start - now;
+        statusEl.textContent = "Starts soon — counting locked until start";
+      } else if (now <= end && demoStore.round.status !== "locked") {
+        diff = end - now;
+        statusEl.textContent = "Round live — counting locks when timer hits 00";
+      } else {
+        diff = 0;
+        statusEl.textContent = "Round ended — all scores locked";
+        if (currentUser) renderGameArena();
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+    }, 1000);
+
+    // =========================================================================
+    // 9. INBOX, PROFILE & ADMIN PANEL RENDERING
+    // =========================================================================
+    function refreshAppData() {
+      if (!currentUser) return;
+
+      // Update Balances
+      document.getElementById("navBalanceDisplay").textContent = formatZAR(currentUser.balance);
+      document.getElementById("menuBalanceDisplay").textContent = formatZAR(currentUser.balance);
+
+      // Update Profile
+      document.getElementById("profileName").textContent = currentUser.name;
+      document.getElementById("profileEmail").textContent = currentUser.email;
+      const subBadge = document.getElementById("profileSubBadge");
+      subBadge.textContent = currentUser.subscribed ? "Active (R7/mo)" : "Inactive";
+      subBadge.className = `badge ${currentUser.subscribed ? "badge-active" : "badge-locked"}`;
+
+      const userTxs = demoStore.transactions.filter(t => t.userId === currentUser.id);
+      document.getElementById("profileHistoryList").innerHTML = userTxs.length
+        ? `<table><thead><tr><th>Action</th><th>Amount</th><th>Ref</th></tr></thead><tbody>${userTxs.map(t => `
+            <tr><td style="text-transform:capitalize;">${t.type}</td><td>${formatZAR(t.amount)}</td><td>${t.ref}</td></tr>
+          `).join("")}</tbody></table>`
+        : `<div class="empty-state">No wallet transactions yet.</div>`;
+
+      // Update Inbox
+      document.getElementById("inboxList").innerHTML = demoStore.announcements.map(a => `
+        <div style="padding: 12px; border-bottom: 1px solid var(--border-subtle);">
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+            <strong style="color: var(--accent-gold);">${a.title}</strong>
+            <small style="color: var(--text-muted);">${new Date(a.date).toLocaleDateString()}</small>
+          </div>
+          <p style="font-size: 0.85rem; color: #CBD5E1;">${a.body}</p>
+        </div>
+      `).join("");
+
+      // Update Admin Panel if Admin
+      if (currentUser.isAdmin) {
+        renderAdminPanel();
+      }
+
+      renderGameArena();
+      renderLeaderboard();
+    }
+
+    function renderAdminPanel() {
+      document.getElementById("adminSimSubsInput").value = demoStore.round.subscriberCount;
+
+      const toLocalISO = (iso) => {
+        const d = new Date(iso);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 16);
+      };
+      document.getElementById("adminStartInput").value = toLocalISO(demoStore.round.startsAt);
+      document.getElementById("adminEndInput").value = toLocalISO(demoStore.round.endsAt);
+
+      const flagged = demoStore.users.filter(u => u.flagged);
+      document.getElementById("adminFlaggedList").innerHTML = flagged.length
+        ? flagged.map(u => `
+            <div class="alert alert-danger" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong>${u.name}</strong> (${u.email}) — <span>${u.flagReason}</span>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="adminClearFlag('${u.id}')">Clear Flag</button>
+            </div>
+          `).join("")
+        : `<div class="empty-state" style="padding:12px;">No flagged accounts at this time.</div>`;
+
+      document.getElementById("adminSubscribersList").innerHTML = `
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Sub</th><th>Balance</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody>
+            ${demoStore.users.map(u => `
+              <tr>
+                <td>${u.name}</td>
+                <td>${u.email}</td>
+                <td>${u.subscribed ? "Active" : "No"}</td>
+                <td>${formatZAR(u.balance)}</td>
+                <td>${u.score}</td>
+                <td>${u.flagged ? "Flagged" : "Clean"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function adminSaveRoundSettings() {
+      const startVal = document.getElementById("adminStartInput").value;
+      const endVal = document.getElementById("adminEndInput").value;
+      const simSubs = Number(document.getElementById("adminSimSubsInput").value);
+
+      if (startVal) demoStore.round.startsAt = new Date(startVal).toISOString();
+      if (endVal) demoStore.round.endsAt = new Date(endVal).toISOString();
+      if (!isNaN(simSubs) && simSubs >= 0) demoStore.round.subscriberCount = simSubs;
+
+      refreshAppData();
+      showToast("Admin round settings & subscriber count updated.");
+    }
+
+    function adminUnlockThresholdInstant() {
+      demoStore.round.subscriberCount = LAUNCH_THRESHOLD;
+      refreshAppData();
+      showToast("Subscriber count set to 2,142,857 — Game Unlocked!");
+    }
+
+    function adminClearFlag(userId) {
+      const target = demoStore.users.find(u => u.id === userId);
+      if (target) {
+        target.flagged = false;
+        target.flagReason = "";
+        tapTimestamps = [];
+        refreshAppData();
+        showToast(`Flag cleared for ${target.name}.`);
+      }
+    }
+
+    function adminSettleRound() {
+      demoStore.round.status = "locked";
+      const winners = demoStore.users
+        .filter(u => !u.flagged && u.score > 0)
+        .sort((a, b) => b.score - a.score || new Date(a.reachedAt) - new Date(b.reachedAt))
+        .slice(0, 15);
+
+      winners.forEach((w, i) => {
+        w.balance += PRIZE_PER_WINNER;
+        demoStore.transactions.unshift({
+          id: "PRZ-" + Date.now() + i,
+          userId: w.id,
+          type: "prize",
+          amount: PRIZE_PER_WINNER,
+          date: new Date().toISOString(),
+          ref: `TOP15-WINNER-RANK-${i + 1}`
+        });
+      });
+
+      const summary = winners.map((w, i) => `#${i + 1} ${w.name} (${w.score} taps)`).join(", ");
+      demoStore.announcements.unshift({
+        id: "ann-" + Date.now(),
+        title: "1st of Month Official Winners — R2,000,000 Each Paid!",
+        body: `Confirmed Top ${winners.length} Winners: ${summary || "None"}. All scores locked.`,
+        date: new Date().toISOString()
+      });
+
+      document.getElementById("inboxDot").style.display = "block";
+      refreshAppData();
+      showToast(`Round settled! ${winners.length} winners credited R2,000,000 (Demo).`);
+    }
+
+    function adminPublishAnnouncement() {
+      const title = document.getElementById("adminAnnTitle").value.trim();
+      const body = document.getElementById("adminAnnBody").value.trim();
+      if (!title || !body) return showToast("Enter both title and message.", "error");
+
+      demoStore.announcements.unshift({
+        id: "ann-" + Date.now(),
+        title,
+        body,
+        date: new Date().toISOString()
+      });
+      document.getElementById("adminAnnTitle").value = "";
+      document.getElementById("adminAnnBody").value = "";
+      document.getElementById("inboxDot").style.display = "block";
+      refreshAppData();
+      showToast("Announcement published to all user inboxes.");
+    }
+
+    // =========================================================================
+    // 10. LEGAL MODALS (POPIA Privacy Policy, Terms of Use, Terms & Conditions)
+    // =========================================================================
+    function openLegalModal(docType) {
+      const titleEl = document.getElementById("legalModalTitle");
+      const bodyEl = document.getElementById("legalModalBody");
+
+      const draftNotice = `
+        <div class="alert alert-warning">
+          <strong>DRAFT LEGAL DOCUMENT — REQUIRES FORMAL LEGAL REVIEW:</strong>
+          This document is a preliminary template created for demonstration purposes only and must be reviewed and approved by a qualified South African legal practitioner prior to public launch.
+        </div>
+      `;
+
+      if (docType === "privacy") {
+        titleEl.textContent = "Privacy Policy (POPIA-Aligned Draft)";
+        bodyEl.innerHTML = draftNotice + `
+          <h4>1. Responsible Party &amp; Scope</h4>
+          <p>PayDay Wallet ("Covvy's Private Room") processes personal information in accordance with the Protection of Personal Information Act 4 of 2013 (POPIA) of the Republic of South Africa.</p>
+          <h4>2. Personal Information Collected</h4>
+          <ul>
+            <li><strong>Identity &amp; Age Verification:</strong> Full legal name, email address, and date of birth to enforce our strict 18+ eligibility and one-account-per-person policy.</li>
+            <li><strong>Gameplay &amp; Anti-Cheat Telemetry:</strong> Tap timestamps, interval cadence metrics, and IP/session metadata to prevent automated bots and auto-clickers.</li>
+            <li><strong>Wallet Ledger Records:</strong> Simulated deposits, subscription fees (R7.00/month), monthly wagers (R14.00), and prize disbursements.</li>
+          </ul>
+          <h4>3. Purpose &amp; Lawful Basis</h4>
+          <p>Data is processed strictly to administer your account, validate competition rankings, prevent fraud, and comply with applicable South African statutory obligations.</p>
+          <h4>4. Data Subject Rights under POPIA</h4>
+          <p>You have the right to request access to, correction of, or deletion of your personal information, and to lodge a complaint with the Information Regulator (South Africa).</p>
+        `;
+      } else if (docType === "termsOfUse") {
+        titleEl.textContent = "Terms of Use (Draft)";
+        bodyEl.innerHTML = draftNotice + `
+          <h4>1. Acceptance &amp; Demo Mode Notice</h4>
+          <p>By accessing PayDay Wallet ("Covvy's Private Room"), you acknowledge that the platform currently operates in <strong>DEMO MODE</strong> with simulated balances and prizes. No real currency is accepted or paid out.</p>
+          <h4>2. Account Integrity (One Account Per Person)</h4>
+          <p>Each individual may register and operate only one account. Creating duplicate accounts, sharing credentials, or misrepresenting your age (under 18) results in immediate termination and forfeiture of scores.</p>
+          <h4>3. Prohibited Automation &amp; Fair Play</h4>
+          <p>Use of auto-clickers, macros, scripts, emulators, or hardware tap-simulators is strictly prohibited. Our server monitors tap rate limits and interval variance and automatically flags suspicious accounts.</p>
+        `;
+      } else {
+        titleEl.textContent = "Terms & Conditions (Draft)";
+        bodyEl.innerHTML = draftNotice + `
+          <h4>1. Eligibility</h4>
+          <p>Participation is restricted to natural persons aged <strong>18 years or older</strong> holding a single verified account in good standing.</p>
+          <h4>2. Subscription, Deposits &amp; Monthly Wager</h4>
+          <ul>
+            <li><strong>Monthly Subscription:</strong> R7.00 per month required for active participation.</li>
+            <li><strong>Minimum Deposit:</strong> R21.00 minimum wallet deposit threshold.</li>
+            <li><strong>Monthly Wager:</strong> R14.00 automatically deducted on the 1st of every month for active competition entry.</li>
+          </ul>
+          <h4>3. Launch Threshold</h4>
+          <p>The live tap competition remains locked until the platform reaches <strong>2,142,857 active subscribers</strong>.</p>
+          <h4>4. Competition Rules &amp; Tie-Breaks</h4>
+          <p>Administrators set the start and end timestamps of each round. When the countdown reaches zero, counting stops immediately and all scores lock. The <strong>15 highest validated scores</strong> win. In the event of a tie, priority is awarded to the player who reached that exact score timestamp first.</p>
+          <h4>5. Prize Pool, Payouts &amp; Withdrawals</h4>
+          <p>The total monthly prize pool is <strong>R30,000,000</strong>, distributed equally among the top 15 winners at <strong>R2,000,000 each</strong> on the 1st of every month, subject to anti-cheat verification. Withdrawals are subject to identity verification and ledger reconciliation.</p>
+          <h4>6. Disputes</h4>
+          <p>Server-side timestamps and PostgreSQL audit logs constitute the final authoritative record in all scoring, tie-break, and anti-cheat disputes.</p>
+        `;
+      }
+
+      document.getElementById("legalModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+  </script>
+</body>
+</html>
