@@ -124,12 +124,12 @@
 
       <!-- Right: Wallet Dropdown & Auth Button (Always Single Row on Mobile) -->
       <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
-        <!-- Admin Console Pill (Hidden on extra-narrow phones unless md+, or compact on sm+) -->
+        <!-- Admin Console Pill (Shown when Admin session is unlocked) -->
         <button
           id="navAdminBtn"
           type="button"
           onclick="openModal('adminModal')"
-          class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition whitespace-nowrap"
+          class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition whitespace-nowrap"
         >
           <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
           <span>Admin</span>
@@ -581,7 +581,7 @@
             <span class="text-xs uppercase tracking-wider font-semibold text-blue-600">User Inbox</span>
             <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Messages From Admin</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-              Account verification updates, voucher recharge notices, and threshold announcements.
+              Account verification updates, voucher recharge notices, withdrawal updates, and threshold announcements.
             </p>
           </div>
           <button
@@ -747,7 +747,7 @@
   </datalist>
 
   <!-- =====================================================================
-       FOOTER (Supabase Setup moved to Admin Dashboard; Legal Links Only)
+       FOOTER (Legal Links Only; Admin Login lives in Terms & Conditions)
        ===================================================================== -->
   <footer class="border-t border-slate-200 bg-white pt-10 pb-8 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -1168,14 +1168,14 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 7: ADMIN CONSOLE MODAL (Includes Relocated Supabase Configuration)
+       MODAL 7: ADMIN CONSOLE MODAL (Withdrawal Requests + Email Search + Accounts + DB)
        ===================================================================== -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-sm">
-    <div class="w-full max-w-5xl rounded-3xl bg-white border border-slate-200 p-5 sm:p-7 shadow-2xl modal-animate max-h-[90vh] flex flex-col">
+    <div class="w-full max-w-6xl rounded-3xl bg-white border border-slate-200 p-5 sm:p-7 shadow-2xl modal-animate max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100 gap-2">
         <div>
           <span class="text-[11px] uppercase tracking-wider text-blue-600 font-bold">PayDay Wallet • Admin Console</span>
-          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Threshold, Sign-Ups, Accounts & Database</h3>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Withdrawals, Threshold, Sign-Ups, Accounts & Database</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button
@@ -1190,6 +1190,100 @@
       </div>
 
       <div class="mt-5 overflow-y-auto space-y-6 pr-1 flex-1">
+        <!-- DEDICATED WITHDRAWAL REQUESTS SECTION WITH SEARCH BY EMAIL -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-blue-200/90 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                <h4 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-slate-900">
+                  Withdrawal Requests (<span id="adminWithdrawalFilteredCount">0</span> of <span id="adminWithdrawalTotalCount">0</span>)
+                </h4>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Review user bank withdrawal requests, search by user email address, filter by status, and approve or reject with automatic wallet refund & inbox alert.
+              </p>
+            </div>
+
+            <!-- Summary Counters -->
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono font-bold">
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                Pending: <span id="wdSummaryPending">0</span>
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                Paid: <span id="wdSummaryPaid">0</span>
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+                Rejected: <span id="wdSummaryRejected">0</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Email Search + Status Filter + Clear Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-7 relative">
+              <label for="adminWithdrawalEmailSearch" class="sr-only">Search withdrawal requests by email</label>
+              <svg
+                class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
+              <input
+                id="adminWithdrawalEmailSearch"
+                type="search"
+                oninput="renderAdminWithdrawalsSection()"
+                placeholder="Search withdrawal requests by user email (e.g. lerato@payday.co.za, sipho@...)..."
+                class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="adminWithdrawalStatusFilter" class="sr-only">Filter withdrawal status</label>
+              <select
+                id="adminWithdrawalStatusFilter"
+                onchange="renderAdminWithdrawalsSection()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="PENDING">Pending / Submitted</option>
+                <option value="PAID">Approved / Paid</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <button
+                type="button"
+                onclick="clearWithdrawalFilters()"
+                class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs transition"
+              >
+                Clear Filter
+              </button>
+            </div>
+          </div>
+
+          <!-- Withdrawal Requests Table -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider">
+                  <th class="py-3 px-3.5">User & Email</th>
+                  <th class="py-3 px-3.5">Amount (ZAR)</th>
+                  <th class="py-3 px-3.5">Bank & Account</th>
+                  <th class="py-3 px-3.5">Requested</th>
+                  <th class="py-3 px-3.5">Status</th>
+                  <th class="py-3 px-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminWithdrawalsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Top Row: Threshold & Current Sign-Ups + DB Admin Password -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <form id="adminThresholdForm" onsubmit="handleAdminThresholdSave(event)" class="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
@@ -1497,12 +1591,17 @@ create table if not exists public.inbox_messages (
     let supabaseClient = null;
 
     /**
-     * Seed state with an immediate sample member account + inbox notices
-     * so users can test 4-digit PIN login, deposits, withdrawals & admin actions right away.
+     * Seed state with demo member accounts + sample withdrawal requests
+     * so Admin can immediately test viewing and searching withdrawal requests by email.
      */
     function createInitialState() {
       const demoUserId = 'usr-demo-lerato';
+      const secondUserId = 'usr-demo-sipho';
+      const thirdUserId = 'usr-demo-anathi';
       const nowIso = new Date().toISOString();
+      const earlierIso = new Date(Date.now() - 86400000).toISOString();
+      const twoDaysAgoIso = new Date(Date.now() - 172800000).toISOString();
+
       return {
         config: {
           threshold: DEFAULT_THRESHOLD,
@@ -1517,12 +1616,42 @@ create table if not exists public.inbox_messages (
             pin: '1234',
             voucherType: '1Voucher',
             voucherCode: '1VCH-8842-9021',
-            walletBalance: 42.0,
+            walletBalance: 142.0,
             isVerified: true,
             accountStatus: 'Active',
             accountHolder: 'Lerato Dlamini',
             bankName: 'Capitec',
             accountNumber: '1749203841',
+            createdAt: twoDaysAgoIso,
+          },
+          {
+            id: secondUserId,
+            fullName: 'Sipho Nkosi',
+            email: 'sipho.nkosi@example.co.za',
+            pin: '4321',
+            voucherType: 'OTT',
+            voucherCode: 'OTT-5519-3048',
+            walletBalance: 85.0,
+            isVerified: true,
+            accountStatus: 'Active',
+            accountHolder: 'Sipho Nkosi',
+            bankName: 'FNB',
+            accountNumber: '62894011234',
+            createdAt: earlierIso,
+          },
+          {
+            id: thirdUserId,
+            fullName: 'Anathi Mthembu',
+            email: 'anathi.m@example.co.za',
+            pin: '2468',
+            voucherType: '1Voucher',
+            voucherCode: '1VCH-3309-7712',
+            walletBalance: 210.0,
+            isVerified: false,
+            accountStatus: 'Active',
+            accountHolder: 'Anathi Mthembu',
+            bankName: 'Standard Bank',
+            accountNumber: '10492837465',
             createdAt: nowIso,
           },
         ],
@@ -1531,10 +1660,37 @@ create table if not exists public.inbox_messages (
             id: 'tx-demo-1',
             userId: demoUserId,
             txType: 'Deposit',
-            amount: 42.0,
+            amount: 202.0,
             status: 'Verified Recharge',
-            details: '1Voucher (1VCH-8842-9021) • R21.00 once-off wager + R21.00 wallet credit',
+            details: '1Voucher (1VCH-8842-9021) • R21.00 once-off wager + wallet funding',
+            createdAt: twoDaysAgoIso,
+          },
+          {
+            id: 'tx-wd-seed-1',
+            userId: demoUserId,
+            txType: 'Withdrawal',
+            amount: 60.0,
+            status: 'Submitted',
+            details: 'Capitec • Acc 1749203841 (Lerato Dlamini)',
             createdAt: nowIso,
+          },
+          {
+            id: 'tx-wd-seed-2',
+            userId: secondUserId,
+            txType: 'Withdrawal',
+            amount: 45.0,
+            status: 'Approved / Paid',
+            details: 'FNB • Acc 62894011234 (Sipho Nkosi)',
+            createdAt: earlierIso,
+          },
+          {
+            id: 'tx-wd-seed-3',
+            userId: thirdUserId,
+            txType: 'Withdrawal',
+            amount: 30.0,
+            status: 'Rejected',
+            details: 'Standard Bank • Acc 10492837465 (Anathi Mthembu)',
+            createdAt: twoDaysAgoIso,
           },
         ],
         inboxMessages: [
@@ -1544,7 +1700,7 @@ create table if not exists public.inbox_messages (
             title: 'Welcome to PayDay Wallet by Arcknowledge',
             body: 'Register with your 1Voucher or OTT voucher code and 4-digit PIN. Once-off wager is R21.00, threshold is 2,500,000 sign-ups before admin starts playing Hollywoodbets High Flyer, with up to R1,000.00 interest on the 1st of the next month after threshold breaks.',
             isRead: false,
-            createdAt: nowIso,
+            createdAt: twoDaysAgoIso,
           },
           {
             id: 'msg-demo-verified',
@@ -1552,7 +1708,7 @@ create table if not exists public.inbox_messages (
             title: 'Voucher Recharge Verified',
             body: 'Your 1Voucher recharge (1VCH-8842-9021) has been verified by Admin. Your member account is active and ready.',
             isRead: false,
-            createdAt: nowIso,
+            createdAt: earlierIso,
           },
         ],
       };
@@ -1639,7 +1795,7 @@ create table if not exists public.inbox_messages (
         }
 
         const { data: profRows } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
-        if (profRows) {
+        if (profRows && profRows.length > 0) {
           appState.users = profRows.map((p) => ({
             id: p.id,
             fullName: p.full_name,
@@ -1658,7 +1814,7 @@ create table if not exists public.inbox_messages (
         }
 
         const { data: txRows } = await supabaseClient.from('transactions').select('*').order('created_at', { ascending: false });
-        if (txRows) {
+        if (txRows && txRows.length > 0) {
           appState.transactions = txRows.map((t) => ({
             id: t.id,
             userId: t.user_id,
@@ -1754,6 +1910,24 @@ create table if not exists public.inbox_messages (
         });
       } catch (err) {
         console.warn('Supabase transaction insert failed:', err.message);
+      }
+    }
+
+    async function sbUpdateTransaction(tx) {
+      saveLocalState();
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.from('transactions').upsert({
+          id: tx.id,
+          user_id: tx.userId,
+          tx_type: tx.txType,
+          amount: tx.amount,
+          status: tx.status,
+          details: tx.details,
+          created_at: tx.createdAt,
+        });
+      } catch (err) {
+        console.warn('Supabase transaction update failed:', err.message);
       }
     }
 
@@ -2137,7 +2311,7 @@ create table if not exists public.inbox_messages (
       document.getElementById('withdrawForm').reset();
       closeModal('withdrawModal');
       renderAll();
-      showToast(`Withdrawal of ${formatZAR(amount)} recorded.`, 'success');
+      showToast(`Withdrawal request of ${formatZAR(amount)} submitted!`, 'success');
     }
 
     function renderTransactionsLog() {
@@ -2158,7 +2332,7 @@ create table if not exists public.inbox_messages (
 
       container.innerHTML = userTxs
         .map((tx) => {
-          const isPositive = tx.txType === 'Deposit' || tx.txType === 'Interest Payout';
+          const isPositive = tx.txType === 'Deposit' || tx.txType === 'Interest Payout' || tx.txType === 'Withdrawal Refund';
           return `
             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
@@ -2355,10 +2529,6 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Dedicated Admin Logout function: locks session, clears storage key,
-     * closes Admin Console modal, resets edit panel/password field, and re-renders.
-     */
     function logoutAdmin() {
       isAdminUnlocked = false;
       localStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
@@ -2374,10 +2544,6 @@ create table if not exists public.inbox_messages (
       showToast('Admin session logged out.', 'info');
     }
 
-    function handleAdminLogout() {
-      logoutAdmin();
-    }
-
     function renderAdminAuthStatusInModal() {
       const pill = document.getElementById('adminSessionPill');
       const unlockedBox = document.getElementById('adminUnlockedActions');
@@ -2391,7 +2557,7 @@ create table if not exists public.inbox_messages (
         if (unlockedBox) unlockedBox.classList.remove('hidden');
         if (navAdminBtn) {
           navAdminBtn.classList.remove('hidden');
-          navAdminBtn.classList.add('md:inline-flex');
+          navAdminBtn.classList.add('inline-flex');
         }
       } else {
         if (pill) {
@@ -2401,12 +2567,230 @@ create table if not exists public.inbox_messages (
         if (unlockedBox) unlockedBox.classList.add('hidden');
         if (navAdminBtn) {
           navAdminBtn.classList.add('hidden');
-          navAdminBtn.classList.remove('md:inline-flex');
+          navAdminBtn.classList.remove('inline-flex');
         }
       }
     }
 
+    /**
+     * Enriches withdrawal transactions with user name/email so Admin can
+     * inspect and search withdrawal requests by email address.
+     */
+    function getWithdrawalRequests() {
+      return appState.transactions
+        .filter((t) => String(t.txType).toLowerCase() === 'withdrawal')
+        .map((tx) => {
+          const matchedUser = appState.users.find((u) => u.id === tx.userId);
+          return {
+            ...tx,
+            userName: matchedUser ? matchedUser.fullName : 'Unknown User',
+            userEmail: matchedUser ? matchedUser.email : 'no-email@unknown',
+            userExists: Boolean(matchedUser),
+          };
+        });
+    }
+
+    function classifyWithdrawalStatus(statusText) {
+      const s = String(statusText || '').toLowerCase();
+      if (s.includes('paid') || s.includes('approved')) return 'PAID';
+      if (s.includes('reject')) return 'REJECTED';
+      return 'PENDING';
+    }
+
+    function clearWithdrawalFilters() {
+      const searchInput = document.getElementById('adminWithdrawalEmailSearch');
+      const statusSelect = document.getElementById('adminWithdrawalStatusFilter');
+      if (searchInput) searchInput.value = '';
+      if (statusSelect) statusSelect.value = 'ALL';
+      renderAdminWithdrawalsSection();
+    }
+
+    function renderAdminWithdrawalsSection() {
+      const tbody = document.getElementById('adminWithdrawalsTableBody');
+      if (!tbody) return;
+
+      const allWithdrawals = getWithdrawalRequests();
+      const query = (document.getElementById('adminWithdrawalEmailSearch')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('adminWithdrawalStatusFilter')?.value || 'ALL';
+
+      const pendingCount = allWithdrawals.filter((w) => classifyWithdrawalStatus(w.status) === 'PENDING').length;
+      const paidCount = allWithdrawals.filter((w) => classifyWithdrawalStatus(w.status) === 'PAID').length;
+      const rejectedCount = allWithdrawals.filter((w) => classifyWithdrawalStatus(w.status) === 'REJECTED').length;
+
+      document.getElementById('wdSummaryPending').textContent = String(pendingCount);
+      document.getElementById('wdSummaryPaid').textContent = String(paidCount);
+      document.getElementById('wdSummaryRejected').textContent = String(rejectedCount);
+      document.getElementById('adminWithdrawalTotalCount').textContent = String(allWithdrawals.length);
+
+      const filtered = allWithdrawals.filter((w) => {
+        const matchesEmail =
+          !query ||
+          String(w.userEmail || '').toLowerCase().includes(query) ||
+          String(w.userName || '').toLowerCase().includes(query);
+
+        const bucket = classifyWithdrawalStatus(w.status);
+        const matchesStatus = statusFilter === 'ALL' || bucket === statusFilter;
+
+        return matchesEmail && matchesStatus;
+      });
+
+      document.getElementById('adminWithdrawalFilteredCount').textContent = String(filtered.length);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-7 px-4 text-center text-slate-500">
+              ${
+                query
+                  ? `No withdrawal requests found matching email "${escapeHtml(query)}".`
+                  : 'No withdrawal requests match the selected filter.'
+              }
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((w) => {
+          const bucket = classifyWithdrawalStatus(w.status);
+          let badgeHtml =
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">' +
+            escapeHtml(w.status) +
+            '</span>';
+
+          if (bucket === 'PAID') {
+            badgeHtml =
+              '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">' +
+              escapeHtml(w.status) +
+              '</span>';
+          } else if (bucket === 'REJECTED') {
+            badgeHtml =
+              '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">' +
+              escapeHtml(w.status) +
+              '</span>';
+          }
+
+          const isPending = bucket === 'PENDING';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-3.5">
+                <div class="font-bold text-slate-900">${escapeHtml(w.userName)}</div>
+                <div class="font-mono text-[11px] text-blue-700 break-all">${escapeHtml(w.userEmail)}</div>
+              </td>
+              <td class="py-3 px-3.5 font-mono font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                ${formatZAR(w.amount)}
+              </td>
+              <td class="py-3 px-3.5 text-slate-600 max-w-xs">
+                <div class="text-xs text-slate-700 leading-snug">${escapeHtml(w.details || 'Bank withdrawal request')}</div>
+              </td>
+              <td class="py-3 px-3.5 text-[11px] text-slate-500 whitespace-nowrap">
+                ${new Date(w.createdAt).toLocaleString('en-ZA')}
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                ${badgeHtml}
+              </td>
+              <td class="py-3 px-3.5 text-right whitespace-nowrap space-x-1.5">
+                ${
+                  isPending
+                    ? `
+                      <button
+                        type="button"
+                        onclick="adminApproveWithdrawal('${w.id}')"
+                        class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition"
+                      >
+                        Approve / Paid
+                      </button>
+                      <button
+                        type="button"
+                        onclick="adminRejectWithdrawal('${w.id}')"
+                        class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] transition"
+                      >
+                        Reject & Refund
+                      </button>
+                    `
+                    : `
+                      <span class="text-[11px] font-semibold text-slate-400">Reviewed</span>
+                    `
+                }
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function adminApproveWithdrawal(txId) {
+      if (!isAdminUnlocked) return;
+      const tx = appState.transactions.find((t) => t.id === txId);
+      if (!tx) return;
+
+      tx.status = 'Approved / Paid';
+      const user = appState.users.find((u) => u.id === tx.userId);
+
+      const inboxMsg = {
+        id: 'msg-' + Date.now(),
+        recipientId: tx.userId,
+        title: 'Withdrawal Request Approved & Paid',
+        body: `Your withdrawal request of ${formatZAR(tx.amount)} (${tx.details || 'bank transfer'}) has been approved and marked Paid by Admin.`,
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      };
+      appState.inboxMessages.unshift(inboxMsg);
+
+      await sbUpdateTransaction(tx);
+      await sbInsertInboxMessage(inboxMsg);
+      saveLocalState();
+      renderAll();
+      showToast(`Withdrawal ${formatZAR(tx.amount)} marked Approved / Paid${user ? ' for ' + user.email : ''}.`, 'success');
+    }
+
+    async function adminRejectWithdrawal(txId) {
+      if (!isAdminUnlocked) return;
+      const tx = appState.transactions.find((t) => t.id === txId);
+      if (!tx) return;
+
+      tx.status = 'Rejected';
+      const user = appState.users.find((u) => u.id === tx.userId);
+      const refundAmount = Number(tx.amount || 0);
+
+      if (user && refundAmount > 0) {
+        user.walletBalance = Number((Number(user.walletBalance || 0) + refundAmount).toFixed(2));
+        const refundTx = {
+          id: 'tx-ref-' + Date.now(),
+          userId: user.id,
+          txType: 'Withdrawal Refund',
+          amount: refundAmount,
+          status: 'Refunded',
+          details: `Refund for rejected withdrawal (${tx.details || tx.id})`,
+          createdAt: new Date().toISOString(),
+        };
+        appState.transactions.unshift(refundTx);
+        await sbUpsertUser(user);
+        await sbInsertTransaction(refundTx);
+      }
+
+      const inboxMsg = {
+        id: 'msg-' + Date.now(),
+        recipientId: tx.userId,
+        title: 'Withdrawal Request Rejected & Refunded',
+        body: `Your withdrawal request of ${formatZAR(refundAmount)} was rejected by Admin and the amount has been refunded to your PayDay Wallet balance.`,
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      };
+      appState.inboxMessages.unshift(inboxMsg);
+
+      await sbUpdateTransaction(tx);
+      await sbInsertInboxMessage(inboxMsg);
+      saveLocalState();
+      renderAll();
+      showToast(`Withdrawal rejected and ${formatZAR(refundAmount)} refunded to wallet.`, 'warning');
+    }
+
     function renderAdminConsole() {
+      renderAdminWithdrawalsSection();
+
       document.getElementById('adminThresholdInput').value = appState.config.threshold;
       document.getElementById('adminCurrentSignupsInput').value = appState.config.currentSignups;
       document.getElementById('adminNewPasswordInput').value = appState.config.adminPassword || DEFAULT_ADMIN_PASSWORD;
