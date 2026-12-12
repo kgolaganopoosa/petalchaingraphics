@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -45,7 +45,7 @@
   </script>
 
   <style>
-    /* Crisp light-themed fintech surface & grid */
+    /* Clean light fintech background and subtle grid */
     body {
       background-color: #f8fafc;
       color: #0f172a;
@@ -56,13 +56,13 @@
     .fintech-grid {
       background-image:
         radial-gradient(circle at 16% 10%, rgba(37, 99, 235, 0.08), transparent 42%),
-        radial-gradient(circle at 86% 8%, rgba(14, 165, 233, 0.07), transparent 45%),
+        radial-gradient(circle at 86% 8%, rgba(79, 70, 229, 0.06), transparent 45%),
         linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
     }
 
-    /* Smooth modal entrance */
+    /* Smooth modal animation */
     @keyframes modalFadeIn {
       from {
         opacity: 0;
@@ -78,7 +78,7 @@
       animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Custom scrollbar for light surfaces */
+    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -97,42 +97,39 @@
 </head>
 <body class="fintech-grid min-h-screen flex flex-col pb-24 text-slate-900">
   <!-- =====================================================================
-       TOP NAVIGATION BAR (Light Theme)
+       TOP NAVIGATION BAR (Single-Row Mobile-Optimized Layout)
        ===================================================================== -->
-  <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/90 border-b border-slate-200/90">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-2">
-      <!-- Left: Brand Identity -->
+  <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/95 border-b border-slate-200/90">
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-3">
+      <!-- Left: Brand Identity ("PayDay Wallet — By Arcknowledge") -->
       <button
         type="button"
         onclick="switchTab('home')"
-        class="text-left group focus:outline-none flex items-center gap-3 min-w-0"
+        class="text-left group focus:outline-none flex items-center gap-1.5 sm:gap-3 min-w-0 shrink"
       >
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-extrabold shadow-glowRoyal shrink-0 group-hover:scale-105 transition-transform">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-extrabold shadow-glowRoyal shrink-0 group-hover:scale-105 transition-transform">
+          <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-2m0-10h2a1 1 0 011 1v8a1 1 0 01-1 1h-2m0-10v10m-4-5h.01" />
           </svg>
         </div>
-        <div class="leading-tight truncate">
-          <div class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-1.5">
-            <span>PayDay Wallet</span>
-            <span id="dbModeBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
-              Local DB
-            </span>
+        <div class="leading-none sm:leading-tight min-w-0">
+          <div class="text-[11px] sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
+            PayDay Wallet
           </div>
-          <div class="text-[11px] sm:text-xs font-medium text-slate-500 tracking-wide">
+          <div class="text-[9px] sm:text-xs font-medium text-slate-500 tracking-tight sm:tracking-wide truncate mt-0.5">
             By Arcknowledge
           </div>
         </div>
       </button>
 
-      <!-- Right: Wallet Dropdown & Session Controls -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <!-- Admin Console Quick Badge (Visible when Admin is logged in) -->
+      <!-- Right: Wallet Dropdown & Auth Button (Always Single Row on Mobile) -->
+      <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
+        <!-- Admin Console Pill (Hidden on extra-narrow phones unless md+, or compact on sm+) -->
         <button
           id="navAdminBtn"
           type="button"
           onclick="openModal('adminModal')"
-          class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition"
+          class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition whitespace-nowrap"
         >
           <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
           <span>Admin</span>
@@ -146,16 +143,16 @@
             onclick="toggleWalletDropdown(event)"
             aria-expanded="false"
             aria-haspopup="true"
-            class="flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-blue-200 text-slate-900 font-semibold text-xs sm:text-sm shadow-cardLight transition active:scale-[0.99]"
+            class="flex items-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl bg-white hover:bg-slate-50 border border-blue-200 text-slate-900 font-semibold text-[11px] sm:text-sm shadow-cardLight transition active:scale-[0.99] whitespace-nowrap"
           >
-            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <span class="hidden sm:inline-block w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
             <span id="navWalletBalance" class="font-mono font-bold text-blue-700 tabular-nums">Wallet: R0.00</span>
-            <svg class="w-4 h-4 text-slate-400 transition-transform" id="walletChevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg class="w-3 h-3 sm:w-4 sm:h-4 text-slate-400 transition-transform shrink-0" id="walletChevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
 
-          <!-- Dropdown Menu -->
+          <!-- Wallet Dropdown Menu -->
           <div
             id="walletDropdownMenu"
             class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl py-2 z-50 modal-animate"
@@ -200,12 +197,12 @@
           </div>
         </div>
 
-        <!-- Auth / Sign Out Button -->
+        <!-- Join / PIN or Sign Out Button -->
         <button
           id="navAuthBtn"
           type="button"
           onclick="handleNavAuthClick()"
-          class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition shadow-glowRoyal"
+          class="px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition shadow-glowRoyal whitespace-nowrap"
         >
           Join / PIN
         </button>
@@ -216,43 +213,48 @@
   <!-- =====================================================================
        TOAST NOTIFICATION BANNER
        ===================================================================== -->
-  <div id="toastContainer" class="fixed top-24 right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-20 sm:top-24 right-3 sm:right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none"></div>
 
   <!-- =====================================================================
        MAIN CONTENT CONTAINER (Home, Inbox, Profile)
        ===================================================================== -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-10">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-10 pb-10">
 
     <!-- -------------------------------------------------------------------
          VIEW 1: HOME (Hero, Threshold Progress, Program Rules, Auth Form)
          ------------------------------------------------------------------- -->
-    <section id="view-home" class="space-y-8">
+    <section id="view-home" class="space-y-7 sm:space-y-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <!-- Hero Column (7 cols) -->
-        <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-cardLight relative overflow-hidden">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-5">
-            <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
-            <span>Collective High Flyer Pool • ZAR (R)</span>
+        <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-8 shadow-cardLight relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+              <span>Collective High Flyer Pool • ZAR (R)</span>
+            </div>
+            <span id="dbModeBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+              Local DB
+            </span>
           </div>
 
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-[1.12]">
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-[1.12]">
             Power Up High Flyer With <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600">1Voucher</span> Precision.
           </h1>
 
           <!-- Marketing Caption: Explains investing using 1Voucher into Hollywoodbets High Flyer
                played by an experienced gamer/gambler, WITHOUT mentioning the voucher amount -->
-          <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
+          <p class="mt-4 text-sm sm:text-lg text-slate-600 leading-relaxed">
             Users will be investing using <strong class="text-slate-900 font-semibold">1Voucher</strong> into the <strong class="text-slate-900 font-semibold">Hollywoodbets High Flyer</strong> game set to be played by an experienced gamer/gambler. Pool your voucher entry ahead of launch and track every milestone transparently inside PayDay Wallet.
           </p>
 
           <!-- Threshold Progress Bar -->
-          <div class="mt-7 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="mt-6 sm:mt-7 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200">
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
               <div>
-                <span class="text-xs uppercase tracking-wider font-semibold text-slate-500">Sign-Up Threshold Progress</span>
-                <div class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 mt-0.5 tabular-nums">
+                <span class="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-slate-500">Sign-Up Threshold Progress</span>
+                <div class="text-lg sm:text-2xl font-extrabold font-mono text-slate-900 mt-0.5 tabular-nums">
                   <span id="statCurrentSignups" class="text-blue-600">0</span>
-                  <span class="text-slate-400 text-base font-normal">/ <span id="statThreshold">2,500,000</span> sign-ups</span>
+                  <span class="text-slate-400 text-sm sm:text-base font-normal">/ <span id="statThreshold">2,500,000</span> sign-ups</span>
                 </div>
               </div>
               <span id="statProgressPercent" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-mono text-xs font-bold tabular-nums">
@@ -296,7 +298,7 @@
         </div>
 
         <!-- Right Column (5 cols): Active Session Card OR Register / 4-Digit PIN Login -->
-        <div class="lg:col-span-5 rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-7 shadow-cardLight">
+        <div class="lg:col-span-5 rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-cardLight">
           <!-- Logged-in User Summary Card -->
           <div id="activeUserCard" class="hidden space-y-5">
             <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
@@ -327,9 +329,9 @@
             </div>
 
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-              <div class="flex justify-between">
+              <div class="flex justify-between gap-2">
                 <span class="text-slate-500">Registered Voucher Code:</span>
-                <span id="userCardVoucherCode" class="font-mono font-semibold text-slate-900">—</span>
+                <span id="userCardVoucherCode" class="font-mono font-semibold text-slate-900 truncate">—</span>
               </div>
               <p class="text-[11px] text-slate-500 pt-1">
                 Admin verifies accounts after a successful voucher recharge. Once-off wager requirement: <strong class="text-slate-800">R21.00</strong>.
@@ -340,14 +342,14 @@
               <button
                 type="button"
                 onclick="handleWalletAction('deposit')"
-                class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-glowRoyal"
+                class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition shadow-glowRoyal"
               >
                 + Deposit Voucher
               </button>
               <button
                 type="button"
                 onclick="handleWalletAction('withdraw')"
-                class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-200 font-bold text-sm transition"
+                class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-200 font-bold text-xs sm:text-sm transition"
               >
                 Withdraw ZAR
               </button>
@@ -460,6 +462,17 @@
               >
                 Register & Submit Voucher
               </button>
+
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span>Demo member ready to test:</span>
+                <button
+                  type="button"
+                  onclick="quickFillDemoLogin()"
+                  class="font-bold text-blue-600 hover:text-blue-700 underline"
+                >
+                  Fill Demo PIN Login
+                </button>
+              </div>
             </form>
 
             <!-- 4-DIGIT PIN LOGIN FORM -->
@@ -503,13 +516,18 @@
               >
                 Unlock Wallet
               </button>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-center justify-between gap-2">
+                <span>Demo: <strong class="font-mono text-slate-900">lerato@payday.co.za</strong> / PIN <strong class="font-mono text-slate-900">1234</strong></span>
+                <button type="button" onclick="quickFillDemoLogin()" class="font-bold text-blue-600 hover:underline shrink-0">Autofill</button>
+              </div>
             </form>
           </div>
         </div>
       </div>
 
       <!-- How It Works Strip -->
-      <div class="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-7 shadow-cardLight">
+      <div class="rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-cardLight">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">How PayDay Wallet Works</h2>
@@ -557,7 +575,7 @@
          VIEW 2: INBOX (Messages from Admin to User)
          ------------------------------------------------------------------- -->
     <section id="view-inbox" class="hidden space-y-6">
-      <div class="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-cardLight">
+      <div class="rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-8 shadow-cardLight">
         <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
             <span class="text-xs uppercase tracking-wider font-semibold text-blue-600">User Inbox</span>
@@ -583,7 +601,7 @@
          VIEW 3: PROFILE (Update Login PIN, Personal Details & Banking Details)
          ------------------------------------------------------------------- -->
     <section id="view-profile" class="hidden space-y-6">
-      <div class="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-cardLight">
+      <div class="rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-8 shadow-cardLight">
         <div class="pb-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="text-xs uppercase tracking-wider font-semibold text-blue-600">Account Settings</span>
@@ -657,9 +675,9 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Verification & Voucher</label>
-                <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-center justify-between">
-                  <span id="profVoucherSummary">—</span>
-                  <span id="profVerifiedLabel" class="font-bold text-amber-700">Pending Verification</span>
+                <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-center justify-between gap-2">
+                  <span id="profVoucherSummary" class="truncate">—</span>
+                  <span id="profVerifiedLabel" class="font-bold text-amber-700 shrink-0">Pending Verification</span>
                 </div>
               </div>
             </div>
@@ -716,7 +734,7 @@
     </section>
   </main>
 
-  <!-- South African Banks Datalist for convenient bank selection -->
+  <!-- South African Banks Datalist -->
   <datalist id="saBanksDatalist">
     <option value="Standard Bank"></option>
     <option value="FNB"></option>
@@ -729,7 +747,7 @@
   </datalist>
 
   <!-- =====================================================================
-       FOOTER (Light Theme)
+       FOOTER (Supabase Setup moved to Admin Dashboard; Legal Links Only)
        ===================================================================== -->
   <footer class="border-t border-slate-200 bg-white pt-10 pb-8 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -763,19 +781,12 @@
         >
           Terms & Conditions (Admin)
         </button>
-        <button
-          type="button"
-          onclick="openModal('supabaseConfigModal')"
-          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition"
-        >
-          Supabase Setup
-        </button>
       </div>
     </div>
   </footer>
 
   <!-- =====================================================================
-       FIXED BOTTOM NAVIGATION BAR (Light Theme: Home, Inbox, Profile)
+       FIXED BOTTOM NAVIGATION BAR (Home, Inbox, Profile)
        ===================================================================== -->
   <nav
     aria-label="Bottom Navigation"
@@ -832,7 +843,7 @@
   </nav>
 
   <!-- =====================================================================
-       MODAL 1: DEPOSIT VOUCHER MODAL (Light Theme)
+       MODAL 1: DEPOSIT VOUCHER MODAL
        ===================================================================== -->
   <div id="depositModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl modal-animate">
@@ -901,7 +912,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 2: WITHDRAW MODAL (Account Holder, SA Bank Name, Account Number, Amount)
+       MODAL 2: WITHDRAW MODAL
        ===================================================================== -->
   <div id="withdrawModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl modal-animate">
@@ -988,7 +999,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 3: TRANSACTIONS LOG MODAL (Light Theme)
+       MODAL 3: TRANSACTIONS LOG MODAL
        ===================================================================== -->
   <div id="transactionsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl modal-animate max-h-[85vh] flex flex-col">
@@ -1005,7 +1016,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 4: PRIVACY POLICY MODAL (Light Theme + POPIA)
+       MODAL 4: PRIVACY POLICY MODAL (POPIA-Aligned)
        ===================================================================== -->
   <div id="privacyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl modal-animate max-h-[85vh] flex flex-col">
@@ -1039,7 +1050,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 5: TERMS OF USE MODAL (Light Theme)
+       MODAL 5: TERMS OF USE MODAL
        ===================================================================== -->
   <div id="termsOfUseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl modal-animate max-h-[85vh] flex flex-col">
@@ -1072,7 +1083,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 6: TERMS & CONDITIONS MODAL (Light Theme + DB Admin Login)
+       MODAL 6: TERMS & CONDITIONS MODAL (With DB-Backed Admin Login)
        ===================================================================== -->
   <div id="termsConditionsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl modal-animate max-h-[85vh] flex flex-col">
@@ -1092,7 +1103,7 @@
           </p>
           <h4 class="font-bold text-slate-900">2. Sign-Up Threshold (2,500,000)</h4>
           <p>
-            The sign-up threshold is <strong class="text-slate-900">2,500,000</strong> sign-ups (initialized at 0) before admin starts playing.
+            The sign-up threshold is <strong class="text-slate-900">2,500,000</strong> sign-ups before admin starts playing Hollywoodbets High Flyer.
           </p>
           <h4 class="font-bold text-slate-900">3. Monthly Interest Rule</h4>
           <p>
@@ -1113,7 +1124,7 @@
           </div>
 
           <p class="text-xs text-slate-500">
-            Authenticate using the Admin Password stored in the database (<code class="text-blue-700 font-semibold">admin_config</code>).
+            Authenticate using the Admin Password stored in the database (<code class="text-blue-700 font-semibold">admin_config</code>). Default: <code class="font-mono text-slate-800">#PetalChain_25</code>.
           </p>
 
           <form id="adminLoginForm" onsubmit="handleAdminLoginSubmit(event)" class="flex flex-col sm:flex-row gap-2.5">
@@ -1121,7 +1132,7 @@
               id="adminPasswordInput"
               type="password"
               required
-              placeholder="Enter Admin Password"
+              placeholder="Enter Admin Password (#PetalChain_25)"
               class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
             />
             <button
@@ -1157,14 +1168,14 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 7: ADMIN CONSOLE MODAL (Light Theme)
+       MODAL 7: ADMIN CONSOLE MODAL (Includes Relocated Supabase Configuration)
        ===================================================================== -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-sm">
     <div class="w-full max-w-5xl rounded-3xl bg-white border border-slate-200 p-5 sm:p-7 shadow-2xl modal-animate max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 gap-2">
         <div>
           <span class="text-[11px] uppercase tracking-wider text-blue-600 font-bold">PayDay Wallet • Admin Console</span>
-          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Threshold, Sign-Ups & Account Management</h3>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Threshold, Sign-Ups, Accounts & Database</h3>
         </div>
         <button type="button" onclick="closeModal('adminModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
       </div>
@@ -1327,7 +1338,7 @@
 
         <!-- User Accounts Table -->
         <div class="space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">User Accounts (<span id="adminAccountCount">0</span>)</h4>
             <span class="text-xs text-slate-500">Verify after voucher recharge • Edit • Suspend/Unsuspend • Delete</span>
           </div>
@@ -1348,65 +1359,62 @@
             </table>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- =====================================================================
-       MODAL 8: SUPABASE CONFIGURATION & SQL SCHEMA MODAL (Light Theme)
-       ===================================================================== -->
-  <div id="supabaseConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
-    <div class="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl modal-animate max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <span class="text-[11px] uppercase tracking-wider text-blue-600 font-bold">Database Persistence</span>
-          <h3 class="text-xl font-extrabold text-slate-900">Supabase Connection & Schema</h3>
-        </div>
-        <button type="button" onclick="closeModal('supabaseConfigModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
-      </div>
+        <!-- RELOCATED SUPABASE CONNECTION & SQL SCHEMA PANEL (Admin Only) -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-indigo-200 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-bold text-indigo-700">Admin Database Persistence</span>
+              <h4 class="text-base font-extrabold text-slate-900">Supabase Connection & SQL Schema</h4>
+            </div>
+            <span id="adminDbModeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+              Local DB Active
+            </span>
+          </div>
 
-      <div class="mt-4 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-600 pr-1">
-        <p>
-          PayDay Wallet runs immediately in <strong class="text-slate-900">Local DB</strong> mode and syncs with <strong class="text-slate-900">Supabase</strong> once your Project URL and Anon Key are saved.
-        </p>
+          <p class="text-xs text-slate-600">
+            Configure your Supabase Project URL and Anon Key here to sync sign-ups, profiles, transactions, inbox messages, and threshold config across devices, or keep <strong class="text-slate-900">Local DB</strong> mode active.
+          </p>
 
-        <form id="supabaseConfigForm" onsubmit="handleSaveSupabaseConfig(event)" class="space-y-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <form id="supabaseConfigForm" onsubmit="handleSaveSupabaseConfig(event)" class="space-y-3.5 p-4 rounded-2xl bg-white border border-slate-200">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div>
+                <label for="sbUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+                <input
+                  id="sbUrlInput"
+                  type="url"
+                  placeholder="https://your-project-ref.supabase.co"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm font-mono text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
+                />
+              </div>
+              <div>
+                <label for="sbKeyInput" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon (Public) Key</label>
+                <input
+                  id="sbKeyInput"
+                  type="text"
+                  placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm font-mono text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
+                />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition shadow-glowRoyal">
+                Connect & Sync Supabase
+              </button>
+              <button type="button" onclick="clearSupabaseConfig()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs transition">
+                Use Local DB Mode
+              </button>
+            </div>
+          </form>
+
           <div>
-            <label for="sbUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
-            <input
-              id="sbUrlInput"
-              type="url"
-              placeholder="https://your-project-ref.supabase.co"
-              class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-mono text-slate-900"
-            />
-          </div>
-          <div>
-            <label for="sbKeyInput" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon (Public) Key</label>
-            <input
-              id="sbKeyInput"
-              type="text"
-              placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-              class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-mono text-slate-900"
-            />
-          </div>
-          <div class="flex flex-wrap gap-2.5 pt-1">
-            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition">
-              Connect & Sync Supabase
-            </button>
-            <button type="button" onclick="clearSupabaseConfig()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition">
-              Use Local DB Mode
-            </button>
-          </div>
-        </form>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-bold text-slate-900">SQL Schema for Supabase SQL Editor</span>
-            <button type="button" onclick="copySqlSchema()" class="text-xs font-bold text-blue-600 hover:text-blue-700">
-              Copy SQL
-            </button>
-          </div>
-          <pre id="sqlSchemaBlock" class="p-3.5 rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 text-[11px] font-mono overflow-x-auto leading-relaxed">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-900">SQL Schema for Supabase SQL Editor</span>
+              <button type="button" onclick="copySqlSchema()" class="text-xs font-bold text-blue-600 hover:text-blue-700">
+                Copy SQL
+              </button>
+            </div>
+            <pre id="sqlSchemaBlock" class="p-3.5 rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 text-[11px] font-mono overflow-x-auto leading-relaxed">
 -- PayDay Wallet by Arcknowledge — Supabase Schema
 create table if not exists public.admin_config (
   id text primary key default 'global',
@@ -1454,24 +1462,22 @@ create table if not exists public.inbox_messages (
   is_read boolean not null default false,
   created_at timestamptz default now()
 );</pre>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       APPLICATION JAVASCRIPT (Light-Themed Badge & UI Styling)
+       APPLICATION JAVASCRIPT
        ===================================================================== -->
   <script>
-    /**
-     * Storage keys for local persistence & Supabase connection config
-     */
     const STORAGE_KEYS = {
-      STATE: 'payday_wallet_state_v1',
-      SESSION_USER_ID: 'payday_wallet_session_user_v1',
-      ADMIN_UNLOCKED: 'payday_wallet_admin_unlocked_v1',
-      SB_URL: 'payday_wallet_sb_url_v1',
-      SB_KEY: 'payday_wallet_sb_key_v1',
+      STATE: 'payday_wallet_state_v2',
+      SESSION_USER_ID: 'payday_wallet_session_user_v2',
+      ADMIN_UNLOCKED: 'payday_wallet_admin_unlocked_v2',
+      SB_URL: 'payday_wallet_sb_url_v2',
+      SB_KEY: 'payday_wallet_sb_key_v2',
     };
 
     const DEFAULT_ADMIN_PASSWORD = '#PetalChain_25';
@@ -1482,25 +1488,62 @@ create table if not exists public.inbox_messages (
     let supabaseClient = null;
 
     /**
-     * Initial default state structure
+     * Seed state with an immediate sample member account + inbox notices
+     * so users can test 4-digit PIN login, deposits, withdrawals & admin actions right away.
      */
     function createInitialState() {
+      const demoUserId = 'usr-demo-lerato';
+      const nowIso = new Date().toISOString();
       return {
         config: {
           threshold: DEFAULT_THRESHOLD,
           currentSignups: DEFAULT_SIGNUPS,
           adminPassword: DEFAULT_ADMIN_PASSWORD,
         },
-        users: [],
-        transactions: [],
+        users: [
+          {
+            id: demoUserId,
+            fullName: 'Lerato Dlamini',
+            email: 'lerato@payday.co.za',
+            pin: '1234',
+            voucherType: '1Voucher',
+            voucherCode: '1VCH-8842-9021',
+            walletBalance: 42.0,
+            isVerified: true,
+            accountStatus: 'Active',
+            accountHolder: 'Lerato Dlamini',
+            bankName: 'Capitec',
+            accountNumber: '1749203841',
+            createdAt: nowIso,
+          },
+        ],
+        transactions: [
+          {
+            id: 'tx-demo-1',
+            userId: demoUserId,
+            txType: 'Deposit',
+            amount: 42.0,
+            status: 'Verified Recharge',
+            details: '1Voucher (1VCH-8842-9021) • R21.00 once-off wager + R21.00 wallet credit',
+            createdAt: nowIso,
+          },
+        ],
         inboxMessages: [
           {
             id: 'msg-welcome-1',
             recipientId: 'ALL',
             title: 'Welcome to PayDay Wallet by Arcknowledge',
-            body: 'Register with your 1Voucher or OTT voucher code and 4-digit PIN. Once-off wager is R21.00, threshold is 2,500,000 sign-ups before admin starts playing Hollywoodbets Highflyer, with up to R1,000.00 interest on the 1st of the next month after threshold breaks.',
+            body: 'Register with your 1Voucher or OTT voucher code and 4-digit PIN. Once-off wager is R21.00, threshold is 2,500,000 sign-ups before admin starts playing Hollywoodbets High Flyer, with up to R1,000.00 interest on the 1st of the next month after threshold breaks.',
             isRead: false,
-            createdAt: new Date().toISOString(),
+            createdAt: nowIso,
+          },
+          {
+            id: 'msg-demo-verified',
+            recipientId: demoUserId,
+            title: 'Voucher Recharge Verified',
+            body: 'Your 1Voucher recharge (1VCH-8842-9021) has been verified by Admin. Your member account is active and ready.',
+            isRead: false,
+            createdAt: nowIso,
           },
         ],
       };
@@ -1510,9 +1553,6 @@ create table if not exists public.inbox_messages (
     let currentUserId = localStorage.getItem(STORAGE_KEYS.SESSION_USER_ID) || null;
     let isAdminUnlocked = localStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED) === 'true';
 
-    /**
-     * Load state from localStorage safely
-     */
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.STATE);
@@ -1534,9 +1574,6 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Persist state locally
-     */
     function saveLocalState() {
       try {
         localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
@@ -1545,19 +1582,21 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Initialize Supabase client if URL & Anon Key are configured
-     */
     async function initSupabaseIfConfigured() {
       const url = (localStorage.getItem(STORAGE_KEYS.SB_URL) || '').trim();
       const key = (localStorage.getItem(STORAGE_KEYS.SB_KEY) || '').trim();
       const badge = document.getElementById('dbModeBadge');
+      const adminBadge = document.getElementById('adminDbModeBadge');
 
       if (!url || !key || !window.supabase) {
         supabaseClient = null;
         if (badge) {
           badge.textContent = 'Local DB';
-          badge.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200';
+          badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200';
+        }
+        if (adminBadge) {
+          adminBadge.textContent = 'Local DB Active';
+          adminBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200';
         }
         return;
       }
@@ -1565,8 +1604,12 @@ create table if not exists public.inbox_messages (
       try {
         supabaseClient = window.supabase.createClient(url, key);
         if (badge) {
-          badge.textContent = 'Supabase';
-          badge.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.textContent = 'Supabase Synced';
+          badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+        if (adminBadge) {
+          adminBadge.textContent = 'Supabase Connected';
+          adminBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
         }
         await syncFromSupabase();
       } catch (err) {
@@ -1575,9 +1618,6 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Pull latest records from Supabase tables when connected
-     */
     async function syncFromSupabase() {
       if (!supabaseClient) return;
       try {
@@ -1640,9 +1680,6 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Upsert helpers for Supabase when connected
-     */
     async function sbUpsertConfig() {
       saveLocalState();
       if (!supabaseClient) return;
@@ -1728,24 +1765,15 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Format currency in South African Rand (e.g., R0.00)
-     */
     function formatZAR(amount) {
       const num = Number(amount || 0);
       return 'R' + num.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    /**
-     * Format integer with thousands separators
-     */
     function formatNumber(num) {
       return Number(num || 0).toLocaleString('en-ZA');
     }
 
-    /**
-     * Show non-blocking toast notification
-     */
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
@@ -1769,17 +1797,11 @@ create table if not exists public.inbox_messages (
       }, 3400);
     }
 
-    /**
-     * Get currently logged-in user object or null
-     */
     function getCurrentUser() {
       if (!currentUserId) return null;
       return appState.users.find((u) => u.id === currentUserId) || null;
     }
 
-    /**
-     * Modal open / close helpers
-     */
     function openModal(id) {
       const modal = document.getElementById(id);
       if (!modal) return;
@@ -1804,12 +1826,11 @@ create table if not exists public.inbox_messages (
           showToast('Please log in as Admin on Terms & Conditions first.', 'warning');
           return;
         }
+        document.getElementById('sbUrlInput').value = localStorage.getItem(STORAGE_KEYS.SB_URL) || '';
+        document.getElementById('sbKeyInput').value = localStorage.getItem(STORAGE_KEYS.SB_KEY) || '';
         renderAdminConsole();
       } else if (id === 'termsConditionsModal') {
         renderAdminAuthStatusInModal();
-      } else if (id === 'supabaseConfigModal') {
-        document.getElementById('sbUrlInput').value = localStorage.getItem(STORAGE_KEYS.SB_URL) || '';
-        document.getElementById('sbKeyInput').value = localStorage.getItem(STORAGE_KEYS.SB_KEY) || '';
       }
     }
 
@@ -1820,9 +1841,6 @@ create table if not exists public.inbox_messages (
       modal.classList.remove('flex');
     }
 
-    /**
-     * Wallet Dropdown Toggle & Action Handler
-     */
     function toggleWalletDropdown(event) {
       event.stopPropagation();
       const menu = document.getElementById('walletDropdownMenu');
@@ -1869,7 +1887,7 @@ create table if not exists public.inbox_messages (
       }
 
       if (user.accountStatus === 'Suspended') {
-        showToast('Your account is currently suspended. Contact Admin via Inbox/support.', 'error');
+        showToast('Your account is currently suspended. Contact Admin via Inbox.', 'error');
         return;
       }
 
@@ -1882,9 +1900,6 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Bottom Navigation Tab Switching (home, inbox, profile)
-     */
     function switchTab(tabName) {
       const views = ['home', 'inbox', 'profile'];
       views.forEach((v) => {
@@ -1905,9 +1920,6 @@ create table if not exists public.inbox_messages (
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /**
-     * Toggle between Register and 4-Digit PIN Login forms
-     */
     function setAuthMode(mode) {
       const regForm = document.getElementById('registerForm');
       const loginForm = document.getElementById('loginForm');
@@ -1927,6 +1939,14 @@ create table if not exists public.inbox_messages (
       }
     }
 
+    function quickFillDemoLogin() {
+      switchTab('home');
+      setAuthMode('login');
+      document.getElementById('loginEmail').value = 'lerato@payday.co.za';
+      document.getElementById('loginPin').value = '1234';
+      showToast('Demo credentials filled (lerato@payday.co.za / PIN 1234).', 'info');
+    }
+
     function handleNavAuthClick() {
       const user = getCurrentUser();
       if (user) {
@@ -1937,9 +1957,6 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Handle User Registration
-     */
     async function handleRegisterSubmit(event) {
       event.preventDefault();
       const fullName = document.getElementById('regName').value.trim();
@@ -2003,9 +2020,6 @@ create table if not exists public.inbox_messages (
       showToast('Registered! Account is pending Admin verification after voucher recharge.', 'success');
     }
 
-    /**
-     * Handle 4-Digit PIN Login
-     */
     function handleLoginSubmit(event) {
       event.preventDefault();
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
@@ -2027,9 +2041,6 @@ create table if not exists public.inbox_messages (
       showToast(`Welcome back, ${user.fullName}!`, 'success');
     }
 
-    /**
-     * Log out current user
-     */
     function logoutUser() {
       currentUserId = null;
       localStorage.removeItem(STORAGE_KEYS.SESSION_USER_ID);
@@ -2037,9 +2048,6 @@ create table if not exists public.inbox_messages (
       showToast('Signed out.', 'info');
     }
 
-    /**
-     * Handle Deposit Voucher Submission
-     */
     async function handleDepositSubmit(event) {
       event.preventDefault();
       const user = getCurrentUser();
@@ -2078,9 +2086,6 @@ create table if not exists public.inbox_messages (
       showToast('Voucher deposit logged! Admin will verify after successful recharge.', 'success');
     }
 
-    /**
-     * Handle Withdrawal Submission
-     */
     async function handleWithdrawSubmit(event) {
       event.preventDefault();
       const user = getCurrentUser();
@@ -2126,9 +2131,6 @@ create table if not exists public.inbox_messages (
       showToast(`Withdrawal of ${formatZAR(amount)} recorded.`, 'success');
     }
 
-    /**
-     * Render Transactions Log for active user
-     */
     function renderTransactionsLog() {
       const container = document.getElementById('transactionsListBody');
       const user = getCurrentUser();
@@ -2167,9 +2169,6 @@ create table if not exists public.inbox_messages (
         .join('');
     }
 
-    /**
-     * Render Inbox View (Messages from Admin)
-     */
     function renderInbox() {
       const container = document.getElementById('inboxListContainer');
       if (!container) return;
@@ -2253,9 +2252,6 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Render Profile Tab
-     */
     function renderProfileTab() {
       const user = getCurrentUser();
       const notice = document.getElementById('profileLoggedOutNotice');
@@ -2266,7 +2262,7 @@ create table if not exists public.inbox_messages (
         notice.classList.remove('hidden');
         form.classList.add('hidden');
         statusPill.textContent = 'Not Signed In';
-        statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-300';
+        statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
         return;
       }
 
@@ -2289,16 +2285,13 @@ create table if not exists public.inbox_messages (
       const verEl = document.getElementById('profVerifiedLabel');
       if (user.isVerified) {
         verEl.textContent = 'Verified';
-        verEl.className = 'font-bold text-blue-700';
+        verEl.className = 'font-bold text-blue-700 shrink-0';
       } else {
         verEl.textContent = 'Pending Verification';
-        verEl.className = 'font-bold text-amber-700';
+        verEl.className = 'font-bold text-amber-700 shrink-0';
       }
     }
 
-    /**
-     * Save Profile Updates (Personal, 4-digit PIN, Banking details)
-     */
     async function handleProfileSave(event) {
       event.preventDefault();
       const user = getCurrentUser();
@@ -2334,9 +2327,6 @@ create table if not exists public.inbox_messages (
       showToast('Profile details updated!', 'success');
     }
 
-    /**
-     * Admin Login on Terms & Conditions Modal (Checks DB adminPassword, default #PetalChain_25)
-     */
     function handleAdminLoginSubmit(event) {
       event.preventDefault();
       const inputPass = document.getElementById('adminPasswordInput').value;
@@ -2377,7 +2367,7 @@ create table if not exists public.inbox_messages (
         if (unlockedBox) unlockedBox.classList.remove('hidden');
         if (navAdminBtn) {
           navAdminBtn.classList.remove('hidden');
-          navAdminBtn.classList.add('inline-flex');
+          navAdminBtn.classList.add('md:inline-flex');
         }
       } else {
         if (pill) {
@@ -2387,21 +2377,17 @@ create table if not exists public.inbox_messages (
         if (unlockedBox) unlockedBox.classList.add('hidden');
         if (navAdminBtn) {
           navAdminBtn.classList.add('hidden');
-          navAdminBtn.classList.remove('inline-flex');
+          navAdminBtn.classList.remove('md:inline-flex');
         }
       }
     }
 
-    /**
-     * Render Admin Console (Threshold, Sign-ups, Recipient selector, User table)
-     */
     function renderAdminConsole() {
       document.getElementById('adminThresholdInput').value = appState.config.threshold;
       document.getElementById('adminCurrentSignupsInput').value = appState.config.currentSignups;
       document.getElementById('adminNewPasswordInput').value = appState.config.adminPassword || DEFAULT_ADMIN_PASSWORD;
       document.getElementById('adminAccountCount').textContent = String(appState.users.length);
 
-      // Populate recipient dropdown
       const recipientSelect = document.getElementById('adminMsgRecipient');
       if (recipientSelect) {
         const currentVal = recipientSelect.value;
@@ -2415,7 +2401,6 @@ create table if not exists public.inbox_messages (
         if (currentVal) recipientSelect.value = currentVal;
       }
 
-      // Populate accounts table
       const tbody = document.getElementById('adminAccountsTableBody');
       if (!tbody) return;
 
@@ -2494,9 +2479,6 @@ create table if not exists public.inbox_messages (
         .join('');
     }
 
-    /**
-     * Admin: Save Threshold & Current Sign-ups
-     */
     async function handleAdminThresholdSave(event) {
       event.preventDefault();
       if (!isAdminUnlocked) return;
@@ -2516,9 +2498,6 @@ create table if not exists public.inbox_messages (
       showToast('Threshold and current sign-ups updated!', 'success');
     }
 
-    /**
-     * Admin: Update DB Admin Password
-     */
     async function handleAdminPasswordUpdate(event) {
       event.preventDefault();
       if (!isAdminUnlocked) return;
@@ -2534,16 +2513,12 @@ create table if not exists public.inbox_messages (
       showToast('Database admin password updated.', 'success');
     }
 
-    /**
-     * Admin: Verify User Account after Successful Voucher Recharge
-     */
     async function adminVerifyUser(userId) {
       if (!isAdminUnlocked) return;
       const user = appState.users.find((u) => u.id === userId);
       if (!user) return;
 
       user.isVerified = true;
-      // Mark pending voucher/deposit transactions for this user as Verified
       appState.transactions.forEach((tx) => {
         if (tx.userId === user.id && tx.status.toLowerCase().includes('pending')) {
           tx.status = 'Verified Recharge';
@@ -2567,9 +2542,6 @@ create table if not exists public.inbox_messages (
       showToast(`${user.fullName} verified after voucher recharge.`, 'success');
     }
 
-    /**
-     * Admin: Open Edit Panel for a User Account
-     */
     function startAdminEditAccount(userId) {
       const user = appState.users.find((u) => u.id === userId);
       if (!user) return;
@@ -2620,9 +2592,6 @@ create table if not exists public.inbox_messages (
       showToast('User account updated.', 'success');
     }
 
-    /**
-     * Admin: Suspend or Unsuspend Account
-     */
     async function adminToggleSuspend(userId) {
       if (!isAdminUnlocked) return;
       const user = appState.users.find((u) => u.id === userId);
@@ -2634,9 +2603,6 @@ create table if not exists public.inbox_messages (
       showToast(`Account ${user.accountStatus.toLowerCase()} for ${user.fullName}.`, 'info');
     }
 
-    /**
-     * Admin: Delete Account
-     */
     async function adminDeleteAccount(userId) {
       if (!isAdminUnlocked) return;
       const idx = appState.users.findIndex((u) => u.id === userId);
@@ -2657,9 +2623,6 @@ create table if not exists public.inbox_messages (
       showToast(`Deleted account for ${removed.email}.`, 'warning');
     }
 
-    /**
-     * Admin: Send Message to User Inbox
-     */
     async function handleAdminSendMessage(event) {
       event.preventDefault();
       if (!isAdminUnlocked) return;
@@ -2690,11 +2653,10 @@ create table if not exists public.inbox_messages (
       showToast('Inbox message sent!', 'success');
     }
 
-    /**
-     * Supabase Setup Modal Handlers
-     */
     async function handleSaveSupabaseConfig(event) {
       event.preventDefault();
+      if (!isAdminUnlocked) return;
+
       const url = document.getElementById('sbUrlInput').value.trim();
       const key = document.getElementById('sbKeyInput').value.trim();
 
@@ -2706,16 +2668,15 @@ create table if not exists public.inbox_messages (
       localStorage.setItem(STORAGE_KEYS.SB_URL, url);
       localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
       await initSupabaseIfConfigured();
-      closeModal('supabaseConfigModal');
       showToast('Supabase configuration saved!', 'success');
     }
 
     function clearSupabaseConfig() {
+      if (!isAdminUnlocked) return;
       localStorage.removeItem(STORAGE_KEYS.SB_URL);
       localStorage.removeItem(STORAGE_KEYS.SB_KEY);
       supabaseClient = null;
       initSupabaseIfConfigured();
-      closeModal('supabaseConfigModal');
       showToast('Switched to Local DB mode.', 'info');
     }
 
@@ -2734,9 +2695,6 @@ create table if not exists public.inbox_messages (
       document.body.removeChild(temp);
     }
 
-    /**
-     * Escape HTML helper to prevent XSS in dynamic templates
-     */
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -2746,14 +2704,10 @@ create table if not exists public.inbox_messages (
         .replace(/'/g, '&#039;');
     }
 
-    /**
-     * Render all UI metrics, wallet balance, user session card, badges & admin views
-     */
     function renderAll() {
       const user = getCurrentUser();
       const balance = user ? Number(user.walletBalance || 0) : 0;
 
-      // 1. Navbar Wallet & Auth buttons
       const navWallet = document.getElementById('navWalletBalance');
       if (navWallet) navWallet.textContent = `Wallet: ${formatZAR(balance)}`;
 
@@ -2764,14 +2718,13 @@ create table if not exists public.inbox_messages (
       if (navAuthBtn) {
         if (user) {
           navAuthBtn.textContent = 'Sign Out';
-          navAuthBtn.className = 'px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition';
+          navAuthBtn.className = 'px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition whitespace-nowrap';
         } else {
           navAuthBtn.textContent = 'Join / PIN';
-          navAuthBtn.className = 'px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition shadow-glowRoyal';
+          navAuthBtn.className = 'px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition shadow-glowRoyal whitespace-nowrap';
         }
       }
 
-      // 2. Threshold & Current Sign-ups Progress
       const threshold = Math.max(1, Number(appState.config.threshold || DEFAULT_THRESHOLD));
       const signups = Math.max(0, Number(appState.config.currentSignups || DEFAULT_SIGNUPS));
       const pct = Math.min(100, (signups / threshold) * 100);
@@ -2791,7 +2744,6 @@ create table if not exists public.inbox_messages (
         }
       }
 
-      // 3. Active User Card vs Register/Login Forms
       const activeUserCard = document.getElementById('activeUserCard');
       const authFormsWrapper = document.getElementById('authFormsWrapper');
 
@@ -2827,7 +2779,6 @@ create table if not exists public.inbox_messages (
         authFormsWrapper.classList.remove('hidden');
       }
 
-      // 4. Inbox Badge, Admin Pill, and Admin Modal if open
       updateInboxBadge();
       renderAdminAuthStatusInModal();
       if (!document.getElementById('adminModal').classList.contains('hidden') && isAdminUnlocked) {
@@ -2841,9 +2792,6 @@ create table if not exists public.inbox_messages (
       }
     }
 
-    /**
-     * Bootstrap application on load
-     */
     window.addEventListener('DOMContentLoaded', async () => {
       saveLocalState();
       renderAll();
