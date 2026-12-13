@@ -104,11 +104,11 @@
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 truncate">
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-brand-red uppercase tracking-wide">Local &amp; Fast</span>
-          <span class="truncate font-medium">Support your neighbourhood Tuckshop — Partner listing only R31.00/month!</span>
+          <span class="truncate font-medium">Support your neighbourhood Tuckshop — Partner listing only R31.00 1Voucher/month!</span>
         </div>
         <div class="hidden sm:flex items-center gap-3 shrink-0 text-white/90">
           <span id="db-mode-badge" class="inline-flex items-center gap-1.5 text-[11px] bg-black/20 px-2.5 py-0.5 rounded-full">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="db-mode-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span id="db-mode-text">Local Instant Mode</span>
           </span>
           <button id="pwa-install-btn" onclick="triggerPWAInstall()" class="hidden items-center gap-1 text-[11px] font-semibold bg-white text-brand-red px-2.5 py-0.5 rounded-full hover:bg-gray-100 transition">
@@ -209,7 +209,7 @@
           </p>
           <div class="mt-4 inline-flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1.5 rounded-full">
             <i data-lucide="badge-check" class="w-4 h-4"></i>
-            <span>Tuckshop Partner Plan: R31.00/month &bull; Up to 20 Products</span>
+            <span>Tuckshop Partner Plan: R31.00 1Voucher/month &bull; Up to 20 Products</span>
           </div>
         </div>
 
@@ -219,7 +219,7 @@
           <ul class="space-y-2.5 text-sm">
             <li><button onclick="navigateTo('home')" class="hover:text-white transition">Browse Tuckshops &amp; Deals</button></li>
             <li><button onclick="openAuthModal('user-register')" class="hover:text-white transition">Create Shopper Account</button></li>
-            <li><button onclick="openAuthModal('biz-register')" class="hover:text-white transition text-brand-red font-semibold">Register Your Tuckshop (R31/mo)</button></li>
+            <li><button onclick="openAuthModal('biz-register')" class="hover:text-white transition text-brand-red font-semibold">Register Your Tuckshop (R31 1Voucher/mo)</button></li>
             <li><button onclick="openAuthModal('biz-login')" class="hover:text-white transition">Tuckshop Business Sign In</button></li>
           </ul>
         </div>
@@ -417,22 +417,39 @@
     };
 
     let supabaseClient = null;
+    let supabaseTestStatus = { status: 'idle', message: '' };
 
+    /**
+     * Initializes or resets the Supabase client from saved Project URL and Anon Key.
+     * Updates the top bar status indicator cleanly.
+     */
     function initSupabase() {
-      const url = localStorage.getItem(STORAGE_KEYS.SB_URL) || '';
-      const key = localStorage.getItem(STORAGE_KEYS.SB_KEY) || '';
+      const url = (localStorage.getItem(STORAGE_KEYS.SB_URL) || '').trim();
+      const key = (localStorage.getItem(STORAGE_KEYS.SB_KEY) || '').trim();
       const badgeText = document.getElementById('db-mode-text');
-      if (url && key && window.supabase) {
+      const badgeDot = document.getElementById('db-mode-dot');
+
+      if (url && key && window.supabase && typeof window.supabase.createClient === 'function') {
         try {
-          supabaseClient = window.supabase.createClient(url, key);
+          supabaseClient = window.supabase.createClient(url, key, {
+            auth: { persistSession: false, autoRefreshToken: false }
+          });
           if (badgeText) badgeText.textContent = 'Supabase Connected';
+          if (badgeDot) {
+            badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse';
+          }
           return true;
         } catch (err) {
-          console.error('Supabase init failed:', err);
+          console.error('Supabase client creation error:', err);
+          supabaseClient = null;
         }
       }
+
       supabaseClient = null;
       if (badgeText) badgeText.textContent = 'Local Instant Mode';
+      if (badgeDot) {
+        badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      }
       return false;
     }
 
@@ -470,7 +487,7 @@
             address: '45 Protea Avenue, Madibeng',
             contactEmail: 'orders@kasifresh.co.za',
             contactPhone: '076 334 9912',
-            deliveryOption: 'fee', // 'fee' or 'none'
+            deliveryOption: 'fee',
             deliveryFee: 15.00,
             freeDeliveryThreshold: 120.00,
             exteriorImage: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=900&q=80',
@@ -478,6 +495,10 @@
             verified: true,
             subscriptionStatus: 'Active',
             subscriptionAmount: 31.00,
+            subscriptionMethod: '1Voucher',
+            voucherPin: '1VCH-8842-9012-3310',
+            voucherVerified: true,
+            voucherConfirmedAt: '2026-12-01T10:15:00Z',
             suspended: false,
             foundersAndManagers: [
               { name: 'Sipho Khumalo', role: 'Founder & Owner' },
@@ -499,8 +520,12 @@
             exteriorImage: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=900&q=80',
             password: 'Shop123!',
             verified: true,
-            subscriptionStatus: 'Active',
+            subscriptionStatus: 'Pending 1Voucher Verification',
             subscriptionAmount: 31.00,
+            subscriptionMethod: '1Voucher',
+            voucherPin: '1VCH-4419-7720-6104',
+            voucherVerified: false,
+            voucherConfirmedAt: null,
             suspended: false,
             foundersAndManagers: [
               { name: 'Kabelo Molefe', role: 'Founder' },
@@ -524,6 +549,10 @@
             verified: true,
             subscriptionStatus: 'Active',
             subscriptionAmount: 31.00,
+            subscriptionMethod: '1Voucher',
+            voucherPin: '1VCH-5509-2198-7741',
+            voucherVerified: true,
+            voucherConfirmedAt: '2026-12-03T12:40:00Z',
             suspended: false,
             foundersAndManagers: [
               { name: 'Zanele Maseko', role: 'Founder & Manager' }
@@ -647,7 +676,7 @@
             deliveryFee: 15.00,
             total: 111.00,
             fulfillmentType: 'Delivery',
-            status: 'Delivered', // Pending, Accepted, Declined, Delivered
+            status: 'Delivered',
             createdAt: '2026-12-12T13:20:00Z',
             deliveredAt: '2026-12-12T13:52:00Z'
           }
@@ -658,10 +687,10 @@
             senderRole: 'admin',
             senderId: 'admin',
             senderName: 'Arcknowledge Official',
-            recipientType: 'all', // 'all', 'users', 'businesses', 'direct'
+            recipientType: 'all',
             recipientId: 'all',
             subject: 'Welcome to Arcknowledge - Tuckshop Shopping!',
-            body: 'Shop fresh from your favourite local tuckshops or register your tuckshop business 100% free today.',
+            body: 'Shop fresh from your favourite local tuckshops or register your tuckshop business for R31.00/month today.',
             createdAt: '2026-12-10T08:00:00Z'
           },
           {
@@ -687,25 +716,101 @@
           localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(seed));
           return seed;
         }
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        return {
+          users: Array.isArray(parsed.users) ? parsed.users : [],
+          businesses: Array.isArray(parsed.businesses) ? parsed.businesses : [],
+          products: Array.isArray(parsed.products) ? parsed.products : [],
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          messages: Array.isArray(parsed.messages) ? parsed.messages : []
+        };
       } catch (e) {
         return getDefaultSeedData();
       }
     }
 
-    function saveDB(db) {
-      localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(db));
-      syncToSupabaseIfConfigured(db);
+    function saveDB(db, shouldSyncRemote = true) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(db));
+      } catch (err) {
+        console.error('LocalStorage save failed:', err);
+        showToast('Storage quota reached. Try reducing uploaded image count.', 'error');
+      }
+      if (shouldSyncRemote) {
+        pushStateToSupabase(db, true);
+      }
     }
 
-    // Optional live sync hook when Supabase URL & Key are provided in Admin Dashboard
-    async function syncToSupabaseIfConfigured(db) {
-      if (!supabaseClient) return;
+    /**
+     * Pushes current local database snapshot to Supabase table `arcknowledge_state`.
+     */
+    async function pushStateToSupabase(dbSnapshot = null, silent = false) {
+      if (!supabaseClient) {
+        if (!silent) showToast('Supabase is not configured yet.', 'error');
+        return false;
+      }
       try {
-        // Non-blocking background sync to Supabase 'app_state' or normalized tables if created
-        await supabaseClient.from('arcknowledge_state').upsert({ id: 'singleton', payload: db, updated_at: new Date().toISOString() });
+        const payloadDB = dbSnapshot || loadDB();
+        const { error } = await supabaseClient
+          .from('arcknowledge_state')
+          .upsert({
+            id: 'singleton',
+            payload: payloadDB,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'id' });
+
+        if (error) {
+          if (!silent) showToast(`Supabase push failed: ${error.message}`, 'error');
+          return false;
+        }
+        if (!silent) showToast('Local data pushed to Supabase successfully!', 'success');
+        return true;
       } catch (err) {
-        // Silently keep local copy resilient if user hasn't run SQL schema yet
+        if (!silent) showToast(`Supabase push error: ${err.message || err}`, 'error');
+        return false;
+      }
+    }
+
+    /**
+     * Pulls remote database state from Supabase table `arcknowledge_state` into local storage.
+     */
+    async function pullStateFromSupabase(silent = false) {
+      if (!supabaseClient) {
+        if (!silent) showToast('Supabase is not configured yet.', 'error');
+        return false;
+      }
+      try {
+        const { data, error } = await supabaseClient
+          .from('arcknowledge_state')
+          .select('payload, updated_at')
+          .eq('id', 'singleton')
+          .maybeSingle();
+
+        if (error) {
+          if (!silent) showToast(`Supabase pull failed: ${error.message}`, 'error');
+          return false;
+        }
+        if (!data || !data.payload) {
+          if (!silent) showToast('Connected to Supabase, but no remote state row found yet. Click "Push Local to Cloud" to seed it.', 'info');
+          return false;
+        }
+
+        const remote = data.payload;
+        const normalized = {
+          users: Array.isArray(remote.users) ? remote.users : [],
+          businesses: Array.isArray(remote.businesses) ? remote.businesses : [],
+          products: Array.isArray(remote.products) ? remote.products : [],
+          orders: Array.isArray(remote.orders) ? remote.orders : [],
+          messages: Array.isArray(remote.messages) ? remote.messages : []
+        };
+
+        localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(normalized));
+        renderAll();
+        if (!silent) showToast('Pulled latest state from Supabase into app!', 'success');
+        return true;
+      } catch (err) {
+        if (!silent) showToast(`Supabase pull error: ${err.message || err}`, 'error');
+        return false;
       }
     }
 
@@ -724,13 +829,13 @@
 
     let appState = {
       view: 'home', // 'home', 'inbox', 'receipts', 'profile', 'biz-orders', 'admin'
-      session: JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null'), // { role: 'user'|'business'|'admin', id: string }
+      session: JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null'),
       cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || '{"businessId":null,"items":[]}'),
       filters: {
         search: '',
         category: 'All Departments',
         shopId: 'all',
-        sortBy: 'featured' // 'featured', 'price-asc', 'price-desc'
+        sortBy: 'featured'
       },
       adminTab: 'businesses', // 'businesses', 'users', 'broadcast', 'supabase'
       adminBizEmailSearch: '',
@@ -892,7 +997,7 @@
           <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-brand-charcoal text-white">
             Admin Panel
           </button>
-          <button onclick="handleSignOut()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-brand-red text-white hover:bg-brand-darkRed transition">
+          <button onclick="handleSignOut()" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-brand-red text-white hover:bg-brand-darkRed transition">
             Sign Out
           </button>
         `;
@@ -904,18 +1009,16 @@
       const actor = getCurrentActor();
       const db = loadDB();
 
-      // Calculate unread/relevant message badge count
       let inboxCount = 0;
       if (actor) {
         inboxCount = db.messages.filter(m => {
-          if (actor.role === 'user') return m.recipientType === 'all' || m.recipientType === 'users' || (m.recipientType === 'direct' && m.recipientId === actor.data.id);
-          if (actor.role === 'business') return m.recipientType === 'all' || m.recipientType === 'businesses' || (m.recipientType === 'direct' && m.recipientId === actor.data.id);
+          if (actor.role === 'user') return m.recipientType === 'all' || m.recipientType === 'users' || (m.recipientType === 'direct' && (m.recipientId === actor.data.id || m.senderId === actor.data.id));
+          if (actor.role === 'business') return m.recipientType === 'all' || m.recipientType === 'businesses' || (m.recipientType === 'direct' && (m.recipientId === actor.data.id || m.senderId === actor.data.id));
           return false;
         }).length;
       }
 
       if (actor && actor.role === 'business') {
-        // Business Floating Menu: Home, Inbox, Orders
         const pendingOrders = db.orders.filter(o => o.businessId === actor.data.id && o.status === 'Pending').length;
         const items = [
           { id: 'home', label: 'Home', icon: 'store' },
@@ -937,7 +1040,6 @@
           </div>
         `;
       } else if (actor && actor.role === 'admin') {
-        // Admin Floating Menu
         nav.innerHTML = `
           <div class="grid grid-cols-2 gap-1">
             <button onclick="navigateTo('admin')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-bold ${appState.view === 'admin' ? 'bg-brand-red text-white shadow-md' : 'text-gray-700 hover:bg-gray-100'}">
@@ -951,7 +1053,6 @@
           </div>
         `;
       } else {
-        // User & Guest Floating Menu: Home, Inbox, Receipts, Profile
         const items = [
           { id: 'home', label: 'Home', icon: 'home' },
           { id: 'inbox', label: 'Inbox', icon: 'inbox', badge: inboxCount },
@@ -1045,7 +1146,7 @@
           <div class="space-y-4">
             <div class="flex gap-2 p-1 bg-gray-100 rounded-2xl text-xs font-bold">
               <button onclick="openAuthModal('biz-login')" class="flex-1 py-2 rounded-xl bg-white text-brand-red shadow-xs">Tuckshop Sign In</button>
-              <button onclick="openAuthModal('biz-register')" class="flex-1 py-2 rounded-xl text-gray-600">Register Tuckshop (R31/mo)</button>
+              <button onclick="openAuthModal('biz-register')" class="flex-1 py-2 rounded-xl text-gray-600">Register Tuckshop (R31 1Voucher/mo)</button>
             </div>
             <form onsubmit="submitBizLogin(event)" class="space-y-3.5">
               <div>
@@ -1064,13 +1165,13 @@
           </div>
         `, 'max-w-md');
       } else if (mode === 'biz-register') {
-        openModal('Register Your Tuckshop (R31.00 / Month)', `
+        openModal('Register Your Tuckshop (R31.00 1Voucher / Month)', `
           <div class="space-y-4">
             <div class="bg-brand-lightRed border border-red-200 rounded-2xl p-3.5 text-xs text-gray-800 flex items-start gap-3">
-              <i data-lucide="credit-card" class="w-5 h-5 text-brand-red shrink-0 mt-0.5"></i>
+              <i data-lucide="ticket" class="w-5 h-5 text-brand-red shrink-0 mt-0.5"></i>
               <div>
-                <strong class="text-brand-red block text-sm">Tuckshop Partner Subscription: R31.00 / month</strong>
-                <span>Affordable flat monthly subscription with zero commission on orders. Upload up to 20 products (5 photos per item) once verified.</span>
+                <strong class="text-brand-red block text-sm">Tuckshop Partner Subscription: R31.00 1Voucher / month</strong>
+                <span>Pay your monthly subscription with a <strong>R31.00 1Voucher PIN</strong>. Once an administrator verifies your 1Voucher and confirms your subscription, you can publish up to 20 products (5 photos per item).</span>
               </div>
             </div>
             <form onsubmit="submitBizRegister(event)" class="space-y-3.5">
@@ -1098,7 +1199,7 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-bold text-gray-700 mb-1">Contact Email (Email &amp;/or Cell required) *</label>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Contact Email *</label>
                   <input type="email" name="contactEmail" required placeholder="shop@domain.co.za" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brand-red outline-none text-sm" />
                 </div>
                 <div>
@@ -1158,13 +1259,27 @@
                 <input type="password" name="password" required minlength="6" placeholder="Create a secure shop password" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brand-red outline-none text-sm" />
               </div>
 
-              <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 text-[11px] text-gray-600 flex items-center justify-between">
-                <span>Monthly Tuckshop Subscription Plan</span>
-                <strong class="text-gray-900 text-xs">R31.00 / month</strong>
+              <!-- R31.00 1Voucher Subscription PIN Input -->
+              <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label for="reg-voucher-pin" class="text-xs font-bold text-gray-900">R31.00 1Voucher PIN *</label>
+                  <span class="text-[11px] font-extrabold text-brand-red">R31.00 / month</span>
+                </div>
+                <input
+                  type="text"
+                  id="reg-voucher-pin"
+                  name="voucherPin"
+                  required
+                  placeholder="Enter your R31.00 1Voucher PIN (e.g. 1VCH-1234-5678-9012)"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:border-brand-red outline-none text-sm font-mono uppercase"
+                />
+                <p class="text-[11px] text-gray-600">
+                  Admin will verify your R31.00 1Voucher PIN and confirm your monthly subscription.
+                </p>
               </div>
 
               <button type="submit" class="w-full py-3 rounded-xl bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm shadow-md transition">
-                Submit Tuckshop Registration (R31.00/mo)
+                Submit Tuckshop &amp; R31.00 1Voucher
               </button>
             </form>
           </div>
@@ -1311,6 +1426,12 @@
       })).filter(x => x.name);
 
       const deliveryOption = fd.get('deliveryOption');
+      const voucherPin = (fd.get('voucherPin') || '').trim().toUpperCase();
+      if (!voucherPin) {
+        showToast('Please enter a valid R31.00 1Voucher PIN.', 'error');
+        return;
+      }
+
       const newBiz = {
         id: 'biz_' + Date.now(),
         businessName: fd.get('businessName').trim(),
@@ -1324,9 +1445,13 @@
         freeDeliveryThreshold: deliveryOption === 'fee' ? parseFloat(fd.get('freeDeliveryThreshold') || 0) : 0,
         exteriorImage: exteriorImg,
         password: fd.get('password'),
-        verified: false, // Pending admin verification (or can be verified in Admin Dashboard)
-        subscriptionStatus: 'Pending Payment',
+        verified: false,
+        subscriptionStatus: 'Pending 1Voucher Verification',
         subscriptionAmount: 31.00,
+        subscriptionMethod: '1Voucher',
+        voucherPin,
+        voucherVerified: false,
+        voucherConfirmedAt: null,
         suspended: false,
         foundersAndManagers,
         createdAt: new Date().toISOString()
@@ -1338,7 +1463,7 @@
       closeModal();
       setSession({ role: 'business', id: newBiz.id });
       navigateTo('home');
-      showToast('Tuckshop registered (R31.00/mo plan)! Status: Pending Verification.', 'success');
+      showToast('Tuckshop registered with R31.00 1Voucher! Pending admin 1Voucher verification.', 'success');
     }
 
     function handleSignOut() {
@@ -1388,7 +1513,6 @@
       const verifiedShops = db.businesses.filter(b => b.verified && !b.suspended);
       const verifiedShopIds = new Set(verifiedShops.map(b => b.id));
 
-      // Filter products from active, verified shops
       let products = db.products.filter(p => verifiedShopIds.has(p.businessId));
 
       if (appState.filters.category !== 'All Departments') {
@@ -1418,7 +1542,7 @@
 
       return `
         <div class="space-y-7 animate-fade-up">
-          <!-- SPAR2U-Inspired Hero Banner -->
+          <!-- Hero Banner -->
           <section class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-brand-red via-[#C9122E] to-brand-charcoal text-white p-6 sm:p-10 shadow-lg">
             <div class="relative z-10 max-w-2xl space-y-3">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-bold uppercase tracking-wider">
@@ -1440,17 +1564,16 @@
                   <span>Install App</span>
                 </button>
                 <button onclick="openAuthModal('biz-register')" class="px-5 py-2.5 rounded-full bg-black/30 hover:bg-black/45 border border-white/25 text-white font-semibold text-sm transition">
-                  List Your Tuckshop (R31/mo)
+                  List Your Tuckshop (R31 1Voucher/mo)
                 </button>
               </div>
             </div>
-            <!-- Decorative Giant Leaf Watermark -->
             <svg class="hidden md:block absolute -right-8 -bottom-10 w-72 h-72 opacity-15 pointer-events-none" viewBox="0 0 64 64" fill="none">
               <path d="M48 16C32 16 20 25 18 39C17.4 42.5 19 46 22 47.5C36 50 48 37.5 48 16Z" fill="#FFFFFF"/>
             </svg>
           </section>
 
-          <!-- Featured Neighbourhood Tuckshops Carousel -->
+          <!-- Featured Neighbourhood Tuckshops -->
           <section class="space-y-3">
             <div class="flex items-center justify-between">
               <div>
@@ -1505,7 +1628,6 @@
 
           <!-- Department Category Pills & Filter Controls -->
           <section id="products-catalogue" class="space-y-4 pt-2">
-            <!-- Horizontal Department Pills -->
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               ${DEPARTMENTS.map(dept => {
                 const active = appState.filters.category === dept;
@@ -1517,7 +1639,6 @@
               }).join('')}
             </div>
 
-            <!-- Filter Bar: Shop Selector + Price Sort -->
             <div class="bg-white p-3.5 rounded-2xl border border-gray-200/80 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div class="flex items-center gap-2 text-xs font-bold text-gray-700">
                 <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-red"></i>
@@ -1525,13 +1646,11 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5">
-                <!-- Filter by Tuckshop Name -->
                 <select onchange="setShopFilter(this.value)" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-gray-50 text-xs font-semibold text-gray-800 outline-none focus:border-brand-red">
                   <option value="all" ${appState.filters.shopId === 'all' ? 'selected' : ''}>All Tuckshops</option>
                   ${verifiedShops.map(s => `<option value="${s.id}" ${appState.filters.shopId === s.id ? 'selected' : ''}>${escapeHTML(s.businessName)}</option>`).join('')}
                 </select>
 
-                <!-- Filter/Sort by Price -->
                 <select onchange="setSortFilter(this.value)" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-gray-50 text-xs font-semibold text-gray-800 outline-none focus:border-brand-red">
                   <option value="featured" ${appState.filters.sortBy === 'featured' ? 'selected' : ''}>Sort: Featured</option>
                   <option value="price-asc" ${appState.filters.sortBy === 'price-asc' ? 'selected' : ''}>Price: Low to High</option>
@@ -1540,7 +1659,6 @@
               </div>
             </div>
 
-            <!-- Product Grid -->
             ${products.length === 0 ? `
               <div class="bg-white rounded-3xl p-12 text-center border border-gray-200">
                 <div class="w-14 h-14 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mx-auto mb-3">
@@ -1721,7 +1839,6 @@
       const prod = db.products.find(p => p.id === productId);
       if (!prod || prod.stock <= 0) return;
 
-      // Single-shop enforcement rule
       if (appState.cart.businessId && appState.cart.businessId !== prod.businessId && appState.cart.items.length > 0) {
         const currentShop = db.businesses.find(b => b.id === appState.cart.businessId);
         const newShop = db.businesses.find(b => b.id === prod.businessId);
@@ -1767,7 +1884,7 @@
       };
       saveCart();
       closeModal();
-      showToast(`Started new basket at ${prod.name}`, 'success');
+      showToast(`Started new basket with ${prod.name}`, 'success');
     }
 
     function updateCartQty(productId, delta) {
@@ -1997,7 +2114,7 @@
           <div class="flex items-center justify-between">
             <div>
               <h1 class="font-display font-extrabold text-2xl text-gray-900">Inbox &amp; Messages</h1>
-              <p class="text-xs text-gray-500">Order conversations &amp; Arcknowledge announcements</p>
+              <p class="text-xs text-gray-500">Order conversations &amp; Arcknowledge broadcast announcements</p>
             </div>
           </div>
 
@@ -2010,19 +2127,25 @@
               ${relevantMessages.map(msg => {
                 const isBroadcast = msg.recipientType !== 'direct';
                 const isSentByMe = msg.senderId === actor.data.id;
+                const audienceLabel = msg.recipientType === 'users'
+                  ? 'Shopper Broadcast'
+                  : msg.recipientType === 'businesses'
+                  ? 'Tuckshop Broadcast'
+                  : 'Official Broadcast';
+
                 return `
-                  <div class="bg-white rounded-3xl p-4 sm:p-5 border ${isBroadcast ? 'border-red-100 bg-brand-lightRed/20' : 'border-gray-200/80'} shadow-card space-y-2">
+                  <div class="bg-white rounded-3xl p-4 sm:p-5 border ${isBroadcast ? 'border-red-200 bg-brand-lightRed/25' : 'border-gray-200/80'} shadow-card space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2">
+                      <div class="flex items-center gap-2 flex-wrap">
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${isBroadcast ? 'bg-brand-red text-white' : (isSentByMe ? 'bg-gray-800 text-white' : 'bg-emerald-100 text-emerald-800')}">
-                          ${isBroadcast ? 'Announcement' : (isSentByMe ? 'Sent' : escapeHTML(msg.senderRole))}
+                          ${isBroadcast ? audienceLabel : (isSentByMe ? 'Sent' : escapeHTML(msg.senderRole))}
                         </span>
                         <span class="font-bold text-xs text-gray-900">${escapeHTML(msg.senderName)}</span>
                       </div>
                       <span class="text-[11px] text-gray-400">${new Date(msg.createdAt).toLocaleString()}</span>
                     </div>
                     <h4 class="font-display font-bold text-sm text-gray-900">${escapeHTML(msg.subject)}</h4>
-                    <p class="text-xs text-gray-600 leading-relaxed">${escapeHTML(msg.body)}</p>
+                    <p class="text-xs text-gray-600 leading-relaxed whitespace-pre-line">${escapeHTML(msg.body)}</p>
                     ${!isBroadcast && !isSentByMe ? `
                       <div class="pt-2">
                         <button onclick="openDirectMessageModal('${msg.senderId}', '${escapeHTML(msg.senderName)}', 'Re: ${escapeHTML(msg.subject)}')" class="text-xs font-bold text-brand-red hover:underline flex items-center gap-1">
@@ -2240,7 +2363,7 @@
               <i data-lucide="user-circle" class="w-8 h-8"></i>
             </div>
             <h2 class="font-display font-extrabold text-xl text-gray-900">Your Account</h2>
-            <p class="text-xs text-gray-500">Sign in as a Shopper to manage orders and delivery details, or register your Tuckshop for free.</p>
+            <p class="text-xs text-gray-500">Sign in as a Shopper to manage orders and delivery details, or register your Tuckshop for R31.00/month.</p>
             <div class="grid grid-cols-1 gap-2.5 pt-2">
               <button onclick="openAuthModal('user-login')" class="w-full py-3 rounded-xl bg-brand-red text-white text-xs font-bold shadow-sm">Shopper Sign In</button>
               <button onclick="openAuthModal('user-register')" class="w-full py-3 rounded-xl bg-gray-100 text-gray-800 text-xs font-bold">Create Shopper Account</button>
@@ -2312,11 +2435,11 @@
       const biz = actor.data;
       const db = loadDB();
       const myProducts = db.products.filter(p => p.businessId === biz.id);
-      const myOrders = db.orders.filter(o => o.businessId === biz.id);
+      const subStatus = biz.subscriptionStatus || (biz.verified ? 'Active' : 'Pending 1Voucher Verification');
+      const voucherVerified = Boolean(biz.voucherVerified);
 
       return `
         <div class="space-y-6 animate-fade-up">
-          <!-- Business Header Card -->
           <div class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200 shadow-card flex flex-col md:flex-row gap-5 items-start md:items-center justify-between">
             <div class="flex items-center gap-4">
               <img src="${escapeHTML(biz.exteriorImage)}" alt="${escapeHTML(biz.businessName)}" class="w-20 h-20 rounded-2xl object-cover border border-gray-200 shrink-0" />
@@ -2326,8 +2449,8 @@
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${biz.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
                     ${biz.verified ? 'Verified Tuckshop' : 'Pending Verification'}
                   </span>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${biz.subscriptionStatus === 'Active' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-red-50 text-brand-red border border-red-200'}">
-                    Plan: R31.00/mo (${escapeHTML(biz.subscriptionStatus || 'Active')})
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${subStatus === 'Active' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                    R31.00 1Voucher/mo: ${escapeHTML(subStatus)}
                   </span>
                 </div>
                 <p class="text-xs text-gray-500 mt-1">Reg: ${escapeHTML(biz.regNumber)} &bull; ${escapeHTML(biz.openHours)}</p>
@@ -2336,6 +2459,10 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
+              <button onclick="openBizVoucherModal()" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                <i data-lucide="ticket" class="w-4 h-4 text-brand-red"></i>
+                <span>${biz.voucherPin ? 'Update R31 1Voucher' : 'Submit R31 1Voucher'}</span>
+              </button>
               <button onclick="openBizTeamModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800 flex items-center gap-1.5">
                 <i data-lucide="users" class="w-4 h-4"></i> Founders &amp; Managers (${(biz.foundersAndManagers || []).length})
               </button>
@@ -2353,16 +2480,27 @@
             <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start gap-3">
               <i data-lucide="clock" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
               <div>
-                <strong>Awaiting Admin Verification:</strong> Once verified by an Arcknowledge administrator, you can publish up to 20 products to the live storefront.
+                <strong>Awaiting 1Voucher Verification &amp; Subscription Confirmation:</strong> Your R31.00 1Voucher PIN (<strong>${escapeHTML(biz.voucherPin || 'Not submitted')}</strong>) is currently <strong>${voucherVerified ? '1Voucher Verified' : 'Unverified'}</strong>. Once an Arcknowledge administrator verifies your 1Voucher and confirms your subscription, you can publish up to 20 products to the live storefront.
               </div>
             </div>
           ` : ''}
 
-          <!-- Quick KPI Row -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-              <span class="text-xs text-gray-500">Monthly Subscription</span>
-              <div class="font-display font-extrabold text-lg text-gray-900 mt-1">R31.00 <span class="text-xs font-semibold ${biz.subscriptionStatus === 'Active' ? 'text-emerald-600' : 'text-amber-600'}">(${escapeHTML(biz.subscriptionStatus || 'Active')})</span></div>
+              <span class="text-xs text-gray-500">Monthly 1Voucher Plan</span>
+              <div class="font-display font-extrabold text-lg text-gray-900 mt-1">R31.00 1Voucher <span class="text-xs font-semibold ${subStatus === 'Active' ? 'text-emerald-600' : 'text-amber-600'}">(${escapeHTML(subStatus)})</span></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs text-gray-500">Submitted 1Voucher PIN</span>
+                <div class="font-mono font-bold text-sm text-gray-900 mt-1">${escapeHTML(biz.voucherPin || 'None Submitted')}</div>
+                <div class="text-[11px] font-semibold ${voucherVerified ? 'text-emerald-600' : 'text-amber-600'}">
+                  ${voucherVerified ? '1Voucher Verified & Confirmed' : 'Pending Admin 1Voucher Check'}
+                </div>
+              </div>
+              <button onclick="openBizVoucherModal()" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[11px] font-bold text-gray-800 shrink-0">
+                Edit PIN
+              </button>
             </div>
             <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
               <span class="text-xs text-gray-500">Delivery Policy</span>
@@ -2372,7 +2510,6 @@
             </div>
           </div>
 
-          <!-- Product Catalogue List -->
           <div class="space-y-3">
             <h2 class="font-display font-extrabold text-lg text-gray-900">Your Tuckshop Catalogue (${myProducts.length}/20)</h2>
             ${myProducts.length === 0 ? `
@@ -2515,7 +2652,6 @@
             <textarea name="description" rows="3" required placeholder="Describe size, brand, flavour, or pack count..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none focus:border-brand-red">${existing ? escapeHTML(existing.description) : ''}</textarea>
           </div>
 
-          <!-- Up to 5 Product Images -->
           <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 space-y-2.5">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-gray-800">Product Images (Max 5 per item)</label>
@@ -2615,74 +2751,78 @@
       showToast('Product removed from catalogue.', 'info');
     }
 
-    function renderBusinessOrdersView() {
+    /**
+     * Allows a Tuckshop business to submit or renew its R31.00 1Voucher PIN
+     * for monthly subscription verification.
+     */
+    function openBizVoucherModal() {
       const actor = getCurrentActor();
-      if (!actor || actor.role !== 'business') return '';
-      const db = loadDB();
-      const orders = db.orders.filter(o => o.businessId === actor.data.id);
+      if (!actor || actor.role !== 'business') return;
+      const biz = actor.data;
+      const voucherVerified = Boolean(biz.voucherVerified);
 
-      return `
-        <div class="max-w-4xl mx-auto space-y-5 animate-fade-up">
-          <div>
-            <h1 class="font-display font-extrabold text-2xl text-gray-900">Incoming &amp; Past Orders</h1>
-            <p class="text-xs text-gray-500">Accept, decline, mark delivered (generates customer receipt), or message shoppers</p>
+      openModal('R31.00 Monthly 1Voucher Subscription', `
+        <div class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-brand-lightRed/70 border border-red-100 text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <strong class="text-brand-red text-sm">Monthly Rate: R31.00 via 1Voucher</strong>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${voucherVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${voucherVerified ? '1Voucher Verified' : 'Awaiting Admin Verification'}
+              </span>
+            </div>
+            <p class="text-gray-600">
+              Current Subscription Status: <strong>${escapeHTML(biz.subscriptionStatus || 'Pending 1Voucher Verification')}</strong>.
+              Updating your 1Voucher PIN submits the new R31.00 voucher for administrator verification and subscription confirmation.
+            </p>
+            ${biz.voucherConfirmedAt ? `<p class="text-[11px] text-emerald-700 font-medium">Confirmed on: ${new Date(biz.voucherConfirmedAt).toLocaleString()}</p>` : ''}
           </div>
 
-          ${orders.length === 0 ? `
-            <div class="bg-white rounded-3xl p-12 text-center border border-gray-200">
-              <p class="text-sm text-gray-500">No customer orders yet.</p>
+          <form onsubmit="submitBizVoucherPin(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">R31.00 1Voucher PIN *</label>
+              <input
+                type="text"
+                name="voucherPin"
+                required
+                value="${escapeHTML(biz.voucherPin || '')}"
+                placeholder="Enter R31.00 1Voucher PIN (e.g. 1VCH-9921-4408-1120)"
+                class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-brand-red outline-none text-sm font-mono uppercase"
+              />
             </div>
-          ` : `
-            <div class="space-y-4">
-              ${orders.map(ord => `
-                <div class="bg-white rounded-3xl p-5 border border-gray-200 shadow-card space-y-3">
-                  <div class="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <div class="flex items-center gap-2">
-                        <span class="font-extrabold text-sm text-brand-red">#${escapeHTML(ord.id)}</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-800">${escapeHTML(ord.status)}</span>
-                      </div>
-                      <h3 class="font-display font-bold text-base text-gray-900 mt-1">${escapeHTML(ord.userName)} &bull; ${escapeHTML(ord.userPhone)}</h3>
-                      <p class="text-xs text-gray-500">${escapeHTML(ord.fulfillmentType)}: ${escapeHTML(ord.userAddress)}</p>
-                    </div>
-                    <div class="text-right">
-                      <div class="font-display font-extrabold text-lg text-gray-900">${formatZAR(ord.total)}</div>
-                      <div class="text-[11px] text-gray-400">${new Date(ord.createdAt).toLocaleString()}</div>
-                    </div>
-                  </div>
-
-                  <div class="bg-gray-50 rounded-2xl p-3 text-xs space-y-1">
-                    ${ord.items.map(i => `
-                      <div class="flex justify-between">
-                        <span><strong>${i.qty}x</strong> ${escapeHTML(i.name)}</span>
-                        <span>${formatZAR(i.price * i.qty)}</span>
-                      </div>
-                    `).join('')}
-                  </div>
-
-                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-                    <button onclick="openDirectMessageModal('${ord.userId}', '${escapeHTML(ord.userName)}', 'Regarding Order #${ord.id}')" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                      <i data-lucide="message-circle" class="w-4 h-4"></i> Message Customer
-                    </button>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                      ${ord.status === 'Pending' ? `
-                        <button onclick="updateOrderStatus('${ord.id}', 'Accepted')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Accept Order</button>
-                        <button onclick="updateOrderStatus('${ord.id}', 'Declined')" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-brand-red text-xs font-bold">Decline Order</button>
-                      ` : ''}
-                      ${ord.status === 'Accepted' ? `
-                        <button onclick="updateOrderStatus('${ord.id}', 'Delivered')" class="px-4 py-2 rounded-xl bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold shadow-xs">
-                          Mark Delivered (Issue Receipt)
-                        </button>
-                      ` : ''}
-                    </div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          `}
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm shadow-md transition">
+              Submit R31.00 1Voucher for Admin Verification
+            </button>
+          </form>
         </div>
-      `;
+      `, 'max-w-md');
+    }
+
+    function submitBizVoucherPin(e) {
+      e.preventDefault();
+      const actor = getCurrentActor();
+      if (!actor || actor.role !== 'business') return;
+      const fd = new FormData(e.target);
+      const pin = (fd.get('voucherPin') || '').trim().toUpperCase();
+      if (!pin) {
+        showToast('Please enter a R31.00 1Voucher PIN.', 'error');
+        return;
+      }
+
+      const db = loadDB();
+      const idx = db.businesses.findIndex(b => b.id === actor.data.id);
+      if (idx !== -1) {
+        db.businesses[idx].voucherPin = pin;
+        db.businesses[idx].subscriptionMethod = '1Voucher';
+        db.businesses[idx].subscriptionAmount = 31.00;
+        db.businesses[idx].voucherVerified = false;
+        db.businesses[idx].voucherConfirmedAt = null;
+        db.businesses[idx].subscriptionStatus = 'Pending 1Voucher Verification';
+        saveDB(db);
+      }
+
+      closeModal();
+      renderAll();
+      showToast('R31.00 1Voucher PIN submitted for administrator verification.', 'success');
     }
 
     function updateOrderStatus(orderId, nextStatus) {
@@ -2693,7 +2833,6 @@
 
       if (nextStatus === 'Delivered') {
         ord.deliveredAt = new Date().toISOString();
-        // Decrement available product stock upon delivery
         ord.items.forEach(item => {
           const prod = db.products.find(p => p.id === item.productId);
           if (prod) {
@@ -2744,7 +2883,7 @@
           <div class="space-y-4 text-xs text-gray-600 leading-relaxed">
             <p class="font-semibold text-gray-900">Arcknowledge - Tuckshop Shopping Merchant &amp; Consumer Agreement</p>
             <h4 class="font-display font-bold text-sm text-gray-900">1. Business Subscription &amp; Participation (R31.00 / Month)</h4>
-            <p>Tuckshop business accounts on Arcknowledge - Tuckshop Shopping operate on a flat subscription fee of <strong>R31.00 per month</strong> with zero per-order commission fees. Verification requires an active R31.00/month subscription, a valid exterior photograph of the physical Tuckshop premises, and accurate business registration details.</p>
+            <p>Tuckshop business accounts on Arcknowledge - Tuckshop Shopping operate on a monthly subscription of <strong>R31.00 1Voucher per month</strong> with zero per-order commission fees. Verification requires a valid R31.00 1Voucher PIN verified and confirmed by an administrator, a valid exterior photograph of the physical Tuckshop premises, and accurate business registration details.</p>
             <h4 class="font-display font-bold text-sm text-gray-900">2. Delivery Fees, Free Delivery &amp; Collections</h4>
             <p>Each Tuckshop independently sets either a flat delivery fee (with an optional free-delivery order total threshold) or specifies that no delivery is provided (in-store collection only). These terms are displayed transparently prior to order placement.</p>
             <h4 class="font-display font-bold text-sm text-gray-900">3. Order Fulfillment &amp; Receipts</h4>
@@ -2856,7 +2995,6 @@
 
       return `
         <div class="space-y-4">
-          <!-- Business Account Email Search Bar -->
           <div class="bg-white rounded-2xl p-3.5 border border-gray-200 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -2885,33 +3023,45 @@
               <p class="text-xs text-gray-500 mt-1">Search by full or partial business email address.</p>
             </div>
           ` : filteredBusinesses.map(biz => {
-            const subStatus = biz.subscriptionStatus || 'Active';
+            const subStatus = biz.subscriptionStatus || (biz.verified ? 'Active' : 'Pending 1Voucher Verification');
+            const voucherVerified = Boolean(biz.voucherVerified);
+            const isConfirmedActive = voucherVerified && subStatus === 'Active';
+
             return `
             <div class="bg-white rounded-3xl p-5 border ${biz.suspended ? 'border-red-300 bg-red-50/30' : 'border-gray-200'} shadow-card flex flex-col lg:flex-row gap-4 justify-between">
               <div class="flex gap-4">
                 <img src="${escapeHTML(biz.exteriorImage)}" alt="${escapeHTML(biz.businessName)}" class="w-20 h-20 rounded-2xl object-cover border border-gray-200 shrink-0" />
-                <div class="space-y-1">
+                <div class="space-y-1.5">
                   <div class="flex flex-wrap items-center gap-2">
                     <h3 class="font-display font-bold text-base text-gray-900">${escapeHTML(biz.businessName)}</h3>
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${biz.verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                       ${biz.verified ? 'Verified' : 'Unverified'}
                     </span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${subStatus === 'Active' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-900'}">
-                      R31.00/mo &bull; ${escapeHTML(subStatus)}
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isConfirmedActive ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-900'}">
+                      R31.00 1Voucher/mo &bull; ${escapeHTML(subStatus)}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${voucherVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-brand-red'}">
+                      ${voucherVerified ? '1Voucher Verified' : '1Voucher Unverified'}
                     </span>
                     ${biz.suspended ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-red text-white">Suspended</span>` : ''}
                   </div>
                   <p class="text-xs text-gray-500">Reg: ${escapeHTML(biz.regNumber)} &bull; <strong class="text-gray-700">${escapeHTML(biz.contactEmail)}</strong> &bull; ${escapeHTML(biz.contactPhone)}</p>
                   <p class="text-xs text-gray-500">${escapeHTML(biz.address)} &bull; ${escapeHTML(biz.openHours)}</p>
+                  <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+                    <i data-lucide="ticket" class="w-3.5 h-3.5 text-brand-red"></i>
+                    <span class="text-gray-600">R31.00 1Voucher PIN:</span>
+                    <strong class="font-mono text-gray-900">${escapeHTML(biz.voucherPin || 'No PIN Submitted')}</strong>
+                    ${biz.voucherConfirmedAt ? `<span class="text-[10px] text-emerald-700">&bull; Confirmed ${new Date(biz.voucherConfirmedAt).toLocaleDateString()}</span>` : ''}
+                  </div>
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 self-start lg:self-center">
-                <button onclick="adminToggleBizSubscription('${biz.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${subStatus === 'Active' ? 'bg-blue-50 text-blue-800 border border-blue-200' : 'bg-blue-600 text-white'}">
-                  ${subStatus === 'Active' ? 'Set Sub Pending' : 'Mark R31 Paid'}
+                <button onclick="adminVerifyAndConfirmVoucher('${biz.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${isConfirmedActive ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'}">
+                  ${isConfirmedActive ? 'Reset 1Voucher Pending' : 'Verify 1Voucher & Confirm Sub'}
                 </button>
-                <button onclick="adminToggleBizVerify('${biz.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${biz.verified ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-600 text-white'}">
-                  ${biz.verified ? 'Revoke Verify' : 'Verify Shop'}
+                <button onclick="adminToggleBizVerify('${biz.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${biz.verified ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-blue-600 text-white'}">
+                  ${biz.verified ? 'Revoke Shop Verify' : 'Verify Shop'}
                 </button>
                 <button onclick="openAdminEditBizModal('${biz.id}')" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800">
                   Edit
@@ -2928,6 +3078,69 @@
           }).join('')}
         </div>
       `;
+    }
+
+    function handleAdminBizEmailSearch(val) {
+      appState.adminBizEmailSearch = val;
+      renderMainView();
+      const input = document.getElementById('admin-biz-email-search');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    /**
+     * Verifies the business's R31.00 1Voucher PIN, confirms the monthly subscription
+     * as Active, activates shop verification, and logs a confirmation message in the shop's Inbox.
+     */
+    function adminVerifyAndConfirmVoucher(bizId) {
+      const db = loadDB();
+      const biz = db.businesses.find(b => b.id === bizId);
+      if (!biz) return;
+
+      const currentlyConfirmed = Boolean(biz.voucherVerified) && (biz.subscriptionStatus === 'Active');
+      if (currentlyConfirmed) {
+        biz.voucherVerified = false;
+        biz.voucherConfirmedAt = null;
+        biz.subscriptionStatus = 'Pending 1Voucher Verification';
+        saveDB(db);
+        renderMainView();
+        showToast(`${biz.businessName} 1Voucher verification set back to Pending.`, 'info');
+        return;
+      }
+
+      if (!biz.voucherPin || !biz.voucherPin.trim()) {
+        showToast('No R31.00 1Voucher PIN has been submitted by this tuckshop yet.', 'error');
+        return;
+      }
+
+      biz.voucherVerified = true;
+      biz.voucherConfirmedAt = new Date().toISOString();
+      biz.subscriptionMethod = '1Voucher';
+      biz.subscriptionAmount = 31.00;
+      biz.subscriptionStatus = 'Active';
+      biz.verified = true;
+
+      db.messages.unshift({
+        id: 'msg_vch_' + Date.now(),
+        senderRole: 'admin',
+        senderId: 'admin',
+        senderName: 'Arcknowledge Official',
+        recipientType: 'direct',
+        recipientId: biz.id,
+        subject: 'R31.00 1Voucher Verified & Subscription Confirmed',
+        body: `Your R31.00 1Voucher (${biz.voucherPin}) has been verified and your monthly tuckshop subscription is now Active. Your storefront is verified and ready for up to 20 products.`,
+        createdAt: new Date().toISOString()
+      });
+
+      saveDB(db);
+      renderAll();
+      showToast(`1Voucher (${biz.voucherPin}) verified & R31.00/mo subscription confirmed for ${biz.businessName}!`, 'success');
+    }
+
+    function adminToggleBizSubscription(bizId) {
+      adminVerifyAndConfirmVoucher(bizId);
     }
 
     function handleAdminBizEmailSearch(val) {
@@ -3004,7 +3217,7 @@
             <label class="block font-bold text-gray-700 mb-1">Address</label>
             <input type="text" name="address" required value="${escapeHTML(biz.address)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
           </div>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block font-bold text-gray-700 mb-1">Contact Email</label>
               <input type="email" name="contactEmail" required value="${escapeHTML(biz.contactEmail)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
@@ -3012,6 +3225,10 @@
             <div>
               <label class="block font-bold text-gray-700 mb-1">Contact Phone</label>
               <input type="text" name="contactPhone" required value="${escapeHTML(biz.contactPhone)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold text-gray-700 mb-1">R31.00 1Voucher PIN</label>
+              <input type="text" name="voucherPin" value="${escapeHTML(biz.voucherPin || '')}" placeholder="1VCH-..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-mono uppercase" />
             </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-brand-red text-white font-bold text-sm">Save Changes</button>
@@ -3031,6 +3248,13 @@
         biz.address = fd.get('address').trim();
         biz.contactEmail = fd.get('contactEmail').trim();
         biz.contactPhone = fd.get('contactPhone').trim();
+        const nextPin = (fd.get('voucherPin') || '').trim().toUpperCase();
+        if (nextPin !== (biz.voucherPin || '')) {
+          biz.voucherPin = nextPin;
+          biz.voucherVerified = false;
+          biz.voucherConfirmedAt = null;
+          biz.subscriptionStatus = nextPin ? 'Pending 1Voucher Verification' : 'Pending 1Voucher Verification';
+        }
         saveDB(db);
       }
       closeModal();
@@ -3038,6 +3262,7 @@
       showToast('Business account updated.', 'success');
     }
 
+    // --- Admin Shoppers Tab & Helpers ---
     function renderAdminUsersTab(db) {
       const q = (appState.adminUserEmailSearch || '').trim().toLowerCase();
       const filteredUsers = q
@@ -3046,7 +3271,6 @@
 
       return `
         <div class="space-y-3">
-          <!-- User Account Email Search Bar -->
           <div class="bg-white rounded-2xl p-3.5 border border-gray-200 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -3107,16 +3331,430 @@
       }
     }
 
+    function openAdminEditUserModal(userId) {
+      const db = loadDB();
+      const usr = db.users.find(u => u.id === userId);
+      if (!usr) return;
+      openModal(`Edit Shopper: ${usr.fullName}`, `
+        <form onsubmit="submitAdminEditUser(event, '${usr.id}')" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Full Name</label>
+            <input type="text" name="fullName" required value="${escapeHTML(usr.fullName)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-gray-700 mb-1">Email Address</label>
+              <input type="email" name="email" required value="${escapeHTML(usr.email)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold text-gray-700 mb-1">Cell / WhatsApp</label>
+              <input type="text" name="phone" required value="${escapeHTML(usr.phone)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Delivery Address</label>
+            <input type="text" name="address" required value="${escapeHTML(usr.address)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-red text-white font-bold text-sm">Save Shopper Changes</button>
+        </form>
+      `, 'max-w-lg');
+    }
+
+    function submitAdminEditUser(e, userId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const db = loadDB();
+      const usr = db.users.find(u => u.id === userId);
+      if (usr) {
+        usr.fullName = fd.get('fullName').trim();
+        usr.email = fd.get('email').trim();
+        usr.phone = fd.get('phone').trim();
+        usr.address = fd.get('address').trim();
+        saveDB(db);
+      }
+      closeModal();
+      renderMainView();
+      showToast('Shopper account updated.', 'success');
+    }
+
+    function adminToggleUserSuspend(userId) {
+      const db = loadDB();
+      const usr = db.users.find(u => u.id === userId);
+      if (!usr) return;
+      usr.suspended = !usr.suspended;
+      saveDB(db);
+      renderMainView();
+      showToast(`${usr.fullName} ${usr.suspended ? 'suspended' : 'unsuspended'}.`, 'info');
+    }
+
+    function adminDeleteUser(userId) {
+      const db = loadDB();
+      db.users = db.users.filter(u => u.id !== userId);
+      saveDB(db);
+      renderMainView();
+      showToast('Shopper account deleted.', 'info');
+    }
+
+    // --- Admin Broadcast Messages Tab & Handlers ---
+    function renderAdminBroadcastTab(db) {
+      const broadcasts = db.messages
+        .filter(m => m.recipientType !== 'direct')
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      const targetBadges = {
+        all: { label: 'All Users & Tuckshops', cls: 'bg-brand-red text-white' },
+        users: { label: 'Shoppers Only', cls: 'bg-emerald-600 text-white' },
+        businesses: { label: 'Tuckshops Only', cls: 'bg-blue-600 text-white' }
+      };
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Compose Broadcast Form -->
+          <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-gray-200 shadow-card h-fit space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-brand-lightRed text-brand-red flex items-center justify-center">
+                <i data-lucide="megaphone" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-base text-gray-900">Send Broadcast Message</h3>
+                <p class="text-[11px] text-gray-500">Delivers straight to recipient Inboxes</p>
+              </div>
+            </div>
+
+            <form onsubmit="sendAdminBroadcast(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Target Audience *</label>
+                <select name="recipientType" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white text-sm outline-none focus:border-brand-red">
+                  <option value="all">All Users &amp; Tuckshops (${db.users.length} shoppers, ${db.businesses.length} shops)</option>
+                  <option value="users">Shoppers Only (${db.users.length} shoppers)</option>
+                  <option value="businesses">Tuckshops Only (${db.businesses.length} shops)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Broadcast Subject *</label>
+                <input type="text" name="subject" required placeholder="e.g. Weekend Tuckshop Promo & Trading Notice" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brand-red outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Message Body *</label>
+                <textarea name="body" rows="4" required placeholder="Write your announcement for shoppers and/or tuckshop partners..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brand-red outline-none text-sm"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Publish Broadcast Now</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Sent Broadcast History -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-base text-gray-900">Broadcast History (${broadcasts.length})</h3>
+              <span class="text-xs text-gray-500">Visible in user &amp; shop Inboxes</span>
+            </div>
+
+            ${broadcasts.length === 0 ? `
+              <div class="bg-white rounded-3xl p-10 text-center border border-gray-200">
+                <p class="text-sm text-gray-500">No broadcast messages sent yet.</p>
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${broadcasts.map(msg => {
+                  const badge = targetBadges[msg.recipientType] || targetBadges.all;
+                  return `
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 border border-gray-200 shadow-card space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge.cls}">${badge.label}</span>
+                          <span class="text-[11px] text-gray-400">${new Date(msg.createdAt).toLocaleString()}</span>
+                        </div>
+                        <button onclick="deleteAdminBroadcast('${msg.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-brand-red hover:bg-red-50 transition" title="Delete Broadcast">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                      <h4 class="font-display font-bold text-sm text-gray-900">${escapeHTML(msg.subject)}</h4>
+                      <p class="text-xs text-gray-600 leading-relaxed whitespace-pre-line">${escapeHTML(msg.body)}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function sendAdminBroadcast(e) {
+      e.preventDefault();
+      const actor = getCurrentActor();
+      if (!actor || actor.role !== 'admin') return;
+
+      const fd = new FormData(e.target);
+      const recipientType = fd.get('recipientType') || 'all';
+      const subject = (fd.get('subject') || '').trim();
+      const body = (fd.get('body') || '').trim();
+
+      if (!subject || !body) {
+        showToast('Please provide both a broadcast subject and message body.', 'error');
+        return;
+      }
+
+      const db = loadDB();
+      db.messages.unshift({
+        id: 'bcast_' + Date.now(),
+        senderRole: 'admin',
+        senderId: 'admin',
+        senderName: 'Arcknowledge Official',
+        recipientType,
+        recipientId: recipientType,
+        subject,
+        body,
+        createdAt: new Date().toISOString()
+      });
+
+      saveDB(db);
+      e.target.reset();
+      renderAll();
+
+      const audienceText = recipientType === 'users'
+        ? 'Shoppers'
+        : recipientType === 'businesses'
+        ? 'Tuckshops'
+        : 'All Users & Tuckshops';
+      showToast(`Broadcast sent to ${audienceText}!`, 'success');
+    }
+
+    function deleteAdminBroadcast(msgId) {
+      const db = loadDB();
+      db.messages = db.messages.filter(m => m.id !== msgId);
+      saveDB(db);
+      renderAll();
+      showToast('Broadcast message removed.', 'info');
+    }
+
+    // --- Admin Supabase Config Tab & Handlers ---
+    function renderAdminSupabaseTab() {
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.SB_URL) || '';
+      const savedKey = localStorage.getItem(STORAGE_KEYS.SB_KEY) || '';
+      const isConnected = Boolean(supabaseClient);
+
+      const sqlSnippet = `-- Run this in your Supabase SQL Editor to enable cloud sync:
+create table if not exists public.arcknowledge_state (
+  id text primary key,
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.arcknowledge_state enable row level security;
+
+drop policy if exists "Allow public read/write for app state" on public.arcknowledge_state;
+create policy "Allow public read/write for app state"
+  on public.arcknowledge_state
+  for all
+  using (true)
+  with check (true);`;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Connection Form & Actions -->
+          <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-gray-200 shadow-card space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl ${isConnected ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-700'} flex items-center justify-center">
+                  <i data-lucide="database" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-gray-900">Supabase Cloud Configuration</h3>
+                  <p class="text-[11px] text-gray-500">Status: <strong>${isConnected ? 'Connected' : 'Local Instant Mode'}</strong></p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${isConnected ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-700'}">
+                ${isConnected ? 'LIVE CLIENT' : 'LOCAL ONLY'}
+              </span>
+            </div>
+
+            <form onsubmit="saveSupabaseConfig(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Supabase Project URL *</label>
+                <input
+                  type="url"
+                  id="sb-url-input"
+                  name="sbUrl"
+                  required
+                  value="${escapeHTML(savedUrl)}"
+                  placeholder="https://your-project-ref.supabase.co"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brand-red outline-none text-sm"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Supabase Anon (Public) Key *</label>
+                <input
+                  type="password"
+                  id="sb-key-input"
+                  name="sbKey"
+                  required
+                  value="${escapeHTML(savedKey)}"
+                  placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brand-red outline-none text-sm"
+                />
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-red hover:bg-brand-darkRed text-white font-bold text-xs shadow-sm transition">
+                  Save &amp; Connect Supabase
+                </button>
+                <button type="button" onclick="testSupabaseConnection()" class="py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-xs transition">
+                  Test Connection
+                </button>
+              </div>
+            </form>
+
+            ${supabaseTestStatus.message ? `
+              <div class="p-3 rounded-2xl text-xs font-medium border ${
+                supabaseTestStatus.status === 'success'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : supabaseTestStatus.status === 'error'
+                  ? 'bg-red-50 text-brand-red border-red-200'
+                  : 'bg-blue-50 text-blue-800 border-blue-200'
+              }">
+                ${escapeHTML(supabaseTestStatus.message)}
+              </div>
+            ` : ''}
+
+            <!-- Bidirectional Sync Controls -->
+            <div class="pt-3 border-t border-gray-100 space-y-2.5">
+              <div class="text-xs font-bold text-gray-800">Bidirectional Data Sync</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="pushStateToSupabase(null, false)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i> Push Local
+                </button>
+                <button type="button" onclick="pullStateFromSupabase(false)" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                  <i data-lucide="download-cloud" class="w-4 h-4"></i> Pull Cloud
+                </button>
+                <button type="button" onclick="clearSupabaseConfig()" class="py-2.5 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-brand-red text-xs font-bold flex items-center justify-center gap-1.5">
+                  <i data-lucide="unlink" class="w-4 h-4"></i> Clear Config
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SQL Table Setup Helper -->
+          <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-gray-200 shadow-card space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-base text-gray-900">Required Supabase Table SQL</h3>
+                <p class="text-[11px] text-gray-500">Create <code class="text-brand-red font-semibold">arcknowledge_state</code> once in your Supabase SQL Editor</p>
+              </div>
+              <button type="button" onclick="copySQLSchema()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800 flex items-center gap-1.5 shrink-0">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy SQL
+              </button>
+            </div>
+
+            <pre id="sb-sql-code" class="p-4 rounded-2xl bg-brand-charcoal text-gray-100 text-[11px] leading-relaxed overflow-x-auto font-mono">${escapeHTML(sqlSnippet)}</pre>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveSupabaseConfig(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const url = (fd.get('sbUrl') || '').trim().replace(/\/+$/, '');
+      const key = (fd.get('sbKey') || '').trim();
+
+      if (!url.startsWith('https://') || !key) {
+        showToast('Enter a valid https:// Supabase Project URL and Anon Key.', 'error');
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.SB_URL, url);
+      localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
+
+      const ok = initSupabase();
+      supabaseTestStatus = ok
+        ? { status: 'success', message: 'Supabase credentials saved and client initialized. Click "Test Connection" or "Push Local" to verify cloud table access.' }
+        : { status: 'error', message: 'Failed to initialize Supabase client. Please verify your URL and Anon Key.' };
+
+      renderMainView();
+      renderTopNavAuth();
+      showToast(ok ? 'Supabase configuration saved!' : 'Supabase initialization failed.', ok ? 'success' : 'error');
+    }
+
+    async function testSupabaseConnection() {
+      const urlInput = document.getElementById('sb-url-input');
+      const keyInput = document.getElementById('sb-key-input');
+      const url = (urlInput ? urlInput.value : localStorage.getItem(STORAGE_KEYS.SB_URL) || '').trim().replace(/\/+$/, '');
+      const key = (keyInput ? keyInput.value : localStorage.getItem(STORAGE_KEYS.SB_KEY) || '').trim();
+
+      if (!url || !key || !window.supabase) {
+        supabaseTestStatus = { status: 'error', message: 'Please enter both Supabase Project URL and Anon Key first.' };
+        renderMainView();
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.SB_URL, url);
+      localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
+      initSupabase();
+
+      supabaseTestStatus = { status: 'info', message: 'Testing connection to Supabase...' };
+      renderMainView();
+
+      try {
+        const { error } = await supabaseClient
+          .from('arcknowledge_state')
+          .select('id')
+          .limit(1);
+
+        if (error) {
+          // If table doesn't exist yet, check REST endpoint reachability
+          const res = await fetch(`${url}/rest/v1/`, {
+            headers: { apikey: key, Authorization: `Bearer ${key}` }
+          });
+          if (res.ok) {
+            supabaseTestStatus = {
+              status: 'info',
+              message: `Project reachable (${res.status}), but table "arcknowledge_state" returned: ${error.message}. Run the SQL snippet on the right to create it.`
+            };
+          } else {
+            supabaseTestStatus = {
+              status: 'error',
+              message: `Connection failed (${res.status || error.message}). Check your Project URL and Anon Key.`
+            };
+          }
+        } else {
+          supabaseTestStatus = {
+            status: 'success',
+            message: 'Connection verified! Supabase project and "arcknowledge_state" table are ready.'
+          };
+        }
+      } catch (err) {
+        supabaseTestStatus = {
+          status: 'error',
+          message: `Network/Client error testing Supabase: ${err.message || err}`
+        };
+      }
+
+      renderMainView();
+      renderTopNavAuth();
+    }
+
     function clearSupabaseConfig() {
       localStorage.removeItem(STORAGE_KEYS.SB_URL);
       localStorage.removeItem(STORAGE_KEYS.SB_KEY);
+      supabaseTestStatus = { status: 'info', message: 'Supabase configuration cleared. Running in Local Instant Mode.' };
       initSupabase();
       renderMainView();
+      renderTopNavAuth();
       showToast('Disconnected Supabase. Switched to Local Instant Mode.', 'info');
     }
 
     function copySQLSchema() {
-      const code = document.getElementById('sb-sql-code').textContent;
+      const el = document.getElementById('sb-sql-code');
+      const code = el ? el.textContent : '';
+      if (!code) return;
       const ta = document.createElement('textarea');
       ta.value = code;
       document.body.appendChild(ta);
@@ -3144,7 +3782,6 @@
           main.innerHTML = renderBusinessHomeDashboard();
         }
       } else {
-        // User or Guest
         if (appState.view === 'inbox') {
           main.innerHTML = renderInboxView();
         } else if (appState.view === 'receipts') {
