@@ -1,0 +1,1807 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F0F12" />
+  <meta name="description" content="Arcknowledge - Global directory of 220+ curated online clothing stores across fashion, streetwear, luxury, sportswear, budget, and resale." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Arcknowledge" />
+  <title>Arcknowledge - Online Clothing Stores</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              black: '#0F0F12',
+              charcoal: '#18181B',
+              red: '#DC2626',
+              redHover: '#B91C1C',
+              redLight: '#FEF2F2',
+              surface: '#F9FAFB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base typography & smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F9FAFB;
+      color: #0F0F12;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbar for horizontal country chips */
+    .no-scrollbar::-webkit-scrollbar {
+      height: 5px;
+    }
+    .no-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #E5E7EB;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb:hover {
+      background-color: #D1D5DB;
+    }
+
+    /* Heart pop animation on toggle */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.32); }
+      80% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart-pop {
+      animation: heartPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Modal fade/slide transitions */
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .modal-panel-animate {
+      animation: modalIn 0.22s ease-out forwards;
+    }
+
+    /* Focus ring refinement for accessibility */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #DC2626;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="bg-brand-surface text-brand-black antialiased selection:bg-brand-red selection:text-white">
+
+  <!-- Offline Status Banner (hidden unless browser goes offline) -->
+  <div id="offlineBanner" role="status" aria-live="polite" class="hidden bg-brand-black text-white text-xs sm:text-sm py-2 px-4 text-center border-b border-red-600/40">
+    <span class="inline-flex items-center gap-2 font-medium">
+      <span class="w-2 h-2 rounded-full bg-brand-red animate-pulse"></span>
+      You are currently offline. Viewing cached Arcknowledge directory &amp; saved favourites.
+    </span>
+  </div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200/90 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        
+        <!-- Brand Logo & Title -->
+        <a href="#top" id="brandHomeLink" class="flex items-center gap-3 group focus:outline-none" aria-label="Arcknowledge - Online Clothing Stores Home">
+          <!-- Geometric Black / Red / White Emblem -->
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand-black flex items-center justify-center shadow-sm group-hover:bg-neutral-900 transition-colors relative overflow-hidden shrink-0">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M16 4L5 27H11.2L16 16.5L20.8 27H27L16 4Z" fill="#FFFFFF"/>
+              <path d="M16 18.5L13 25H19L16 18.5Z" fill="#DC2626"/>
+              <circle cx="16" cy="5.5" r="2" fill="#DC2626"/>
+            </svg>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-brand-black group-hover:text-brand-red transition-colors">
+              Arcknowledge
+            </span>
+            <span class="text-[11px] sm:text-xs font-medium text-gray-500 tracking-wide">
+              Online Clothing Stores
+            </span>
+          </div>
+        </a>
+
+        <!-- Navigation Actions -->
+        <nav aria-label="Primary Navigation" class="flex items-center gap-2 sm:gap-3">
+          <!-- Favourites View Toggle Button with Badge -->
+          <button
+            type="button"
+            id="navFavBtn"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 bg-white text-brand-black border border-gray-300 hover:border-brand-red hover:text-brand-red cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-brand-red shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span>Favourites</span>
+            <span
+              id="favCountBadge"
+              class="inline-flex items-center justify-center min-w-[1.35rem] h-5 px-1.5 text-[11px] font-bold rounded-full bg-brand-red text-white"
+            >
+              0
+            </span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="flex-1">
+    <!-- Hero / Filter Control Section -->
+    <section aria-label="Directory Search and Country Filters" class="bg-white border-b border-gray-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-6">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-red-50 border border-red-100 text-brand-red text-xs font-semibold mb-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>
+              Global Fashion &amp; Apparel Directory
+            </div>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl tracking-tight text-brand-black">
+              Discover Trusted Online Clothing Stores
+            </h1>
+            <p class="text-sm sm:text-base text-gray-600 mt-1.5">
+              Browse over 225 verified fashion, streetwear, luxury, activewear, kids’, plus-size, and resale destinations worldwide.
+            </p>
+
+            <!-- Hero Action Bar: Install App CTA + Live Store Counter -->
+            <div class="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                id="installAppBtn"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-red text-white hover:bg-brand-redHover shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer"
+                aria-label="Install Arcknowledge App"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+                </svg>
+                <span>Install App</span>
+              </button>
+
+              <!-- Live Results Counter Pill -->
+              <div class="inline-flex items-center gap-2 bg-gray-100 border border-gray-200 px-3.5 py-2 rounded-xl">
+                <span class="w-2 h-2 rounded-full bg-brand-red"></span>
+                <span id="resultsCounter" aria-live="polite" class="text-xs sm:text-sm font-semibold text-brand-black">
+                  Showing 0 stores
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Input & Country Dropdown Row -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
+          <!-- Search Input -->
+          <div class="md:col-span-7 lg:col-span-8 relative">
+            <label for="searchInput" class="sr-only">Search online clothing stores by name or country</label>
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+              </svg>
+            </div>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search stores by name (e.g., Superbalist, Zara, ASOS, Uniqlo, Nike)..."
+              autocomplete="off"
+              class="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-300 bg-gray-50/60 text-sm sm:text-base text-brand-black placeholder-gray-400 focus:bg-white focus:border-brand-black transition-colors"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              aria-label="Clear search query"
+              class="hidden absolute inset-y-0 right-0 pr-3.5 items-center text-gray-400 hover:text-brand-red cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Country Select Dropdown -->
+          <div class="md:col-span-5 lg:col-span-4 relative">
+            <label for="countrySelect" class="sr-only">Filter by country</label>
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-500">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/>
+              </svg>
+            </div>
+            <select
+              id="countrySelect"
+              aria-label="Filter stores by country"
+              class="w-full appearance-none pl-11 pr-10 py-3 rounded-xl border border-gray-300 bg-gray-50/60 text-sm sm:text-base font-medium text-brand-black focus:bg-white focus:border-brand-black transition-colors cursor-pointer"
+            >
+              <option value="ALL">All Countries</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-500">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal Scrollable Quick-Filter Country Chips -->
+        <div class="mt-4 pt-1">
+          <div
+            id="countryChipsContainer"
+            role="region"
+            aria-label="Quick country filter chips"
+            class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"
+          >
+            <!-- Dynamically populated country chips -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Store Directory Grid Section -->
+    <section aria-label="Clothing Stores Directory" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      
+      <!-- Active Filter Banner (shown when viewing Favourites or active filters) -->
+      <div id="activeFilterBar" class="hidden flex-wrap items-center justify-between gap-3 mb-5 p-3.5 rounded-2xl bg-white border border-gray-200 shadow-2xs">
+        <div class="flex items-center gap-2 text-sm text-gray-700">
+          <span id="activeFilterLabel" class="font-medium"></span>
+        </div>
+        <button
+          type="button"
+          id="resetFiltersQuickBtn"
+          class="text-xs sm:text-sm font-semibold text-brand-red hover:text-brand-redHover underline underline-offset-2 cursor-pointer"
+        >
+          Reset all filters
+        </button>
+      </div>
+
+      <!-- Responsive Store Cards Grid: 2 cols mobile, 3 cols tablet, 4-5 cols desktop -->
+      <div
+        id="storesGrid"
+        class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 lg:gap-5"
+      >
+        <!-- Store cards injected via JavaScript -->
+      </div>
+
+      <!-- Empty State (No Stores Found / No Favourites Yet) -->
+      <div
+        id="emptyState"
+        class="hidden flex-col items-center justify-center text-center bg-white border border-gray-200 rounded-3xl py-14 px-6 my-4 shadow-2xs"
+      >
+        <div id="emptyStateIcon" class="w-14 h-14 rounded-2xl bg-red-50 text-brand-red flex items-center justify-center mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+          </svg>
+        </div>
+        <h2 id="emptyStateTitle" class="font-display font-bold text-lg sm:text-xl text-brand-black">
+          No stores found
+        </h2>
+        <p id="emptyStateDesc" class="text-sm text-gray-600 max-w-md mt-1.5 mb-5">
+          We couldn’t find any online clothing stores matching your current search or country selection.
+        </p>
+        <button
+          type="button"
+          id="emptyStateActionBtn"
+          class="px-5 py-2.5 rounded-xl bg-brand-red text-white text-sm font-semibold hover:bg-brand-redHover transition-colors shadow-xs cursor-pointer"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-brand-black text-white border-t border-neutral-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-neutral-800">
+        
+        <!-- Footer Branding matching Navigation Bar -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-700 flex items-center justify-center shrink-0">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M16 4L5 27H11.2L16 16.5L20.8 27H27L16 4Z" fill="#FFFFFF"/>
+              <path d="M16 18.5L13 25H19L16 18.5Z" fill="#DC2626"/>
+              <circle cx="16" cy="5.5" r="2" fill="#DC2626"/>
+            </svg>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">
+              Arcknowledge
+            </span>
+            <span class="text-xs font-medium text-neutral-400 tracking-wide">
+              Online Clothing Stores
+            </span>
+          </div>
+        </div>
+
+        <!-- Legal Modal Triggers -->
+        <nav aria-label="Legal Documents" class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
+          <button
+            type="button"
+            data-legal-modal="privacy"
+            class="text-neutral-300 hover:text-brand-red transition-colors cursor-pointer"
+          >
+            Privacy Policy
+          </button>
+          <button
+            type="button"
+            data-legal-modal="termsOfUse"
+            class="text-neutral-300 hover:text-brand-red transition-colors cursor-pointer"
+          >
+            Terms of Use
+          </button>
+          <button
+            type="button"
+            data-legal-modal="termsAndConditions"
+            class="text-neutral-300 hover:text-brand-red transition-colors cursor-pointer"
+          >
+            Terms and Conditions
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Copyright & Disclaimer -->
+      <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-400">
+        <p>
+          &copy; <span id="currentYear"></span> Arcknowledge &ndash; Online Clothing Stores. All rights reserved.
+        </p>
+        <p class="text-neutral-500">
+          Independent global apparel directory. Trademarks belong to their respective owners.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Accessible Legal & Info Modal Dialog -->
+  <div
+    id="legalModalBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="legalModalTitle"
+    class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+  >
+    <div
+      id="legalModalPanel"
+      class="modal-panel-animate bg-white text-brand-black w-full max-w-3xl max-h-[90vh] rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden"
+    >
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 sm:px-7 py-4 sm:py-5 border-b border-gray-200 bg-gray-50/80 shrink-0">
+        <div>
+          <span id="legalModalEyebrow" class="text-[11px] font-bold uppercase tracking-wider text-brand-red">Arcknowledge Legal</span>
+          <h2 id="legalModalTitle" class="font-display font-extrabold text-lg sm:text-2xl text-brand-black">
+            Document Title
+          </h2>
+        </div>
+        <button
+          type="button"
+          id="closeLegalModalBtn"
+          aria-label="Close modal"
+          class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-gray-600 hover:text-white hover:bg-brand-red hover:border-brand-red flex items-center justify-center transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div
+        id="legalModalBody"
+        tabindex="0"
+        class="px-5 sm:px-7 py-5 sm:py-6 overflow-y-auto space-y-5 text-sm sm:text-[15px] leading-relaxed text-gray-700"
+      >
+        <!-- Injected legal prose -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 sm:px-7 py-3.5 border-t border-gray-200 bg-gray-50 flex items-center justify-between shrink-0">
+        <span class="text-xs text-gray-500">Effective Date: January 1, <span class="modal-year"></span></span>
+        <button
+          type="button"
+          id="doneLegalModalBtn"
+          class="px-5 py-2 rounded-xl bg-brand-black text-white text-sm font-semibold hover:bg-brand-red transition-colors cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic, Store Dataset (225+ Stores), PWA Manifest & Service Worker -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. CURATED GLOBAL DIRECTORY OF ONLINE CLOTHING STORES (225+ REAL STORES)
+         Clean array of { name, country, url } objects for easy maintenance.
+         ========================================================================= */
+      const CLOTHING_STORES = [
+        // --- SOUTH AFRICA (16) ---
+        { name: 'Superbalist', country: 'South Africa', url: 'https://superbalist.com' },
+        { name: 'Bash', country: 'South Africa', url: 'https://bash.com' },
+        { name: 'Zando', country: 'South Africa', url: 'https://www.zando.co.za' },
+        { name: 'Mr Price', country: 'South Africa', url: 'https://www.mrp.com' },
+        { name: 'Woolworths Fashion', country: 'South Africa', url: 'https://www.woolworths.co.za' },
+        { name: 'Foschini', country: 'South Africa', url: 'https://bash.com/foschini' },
+        { name: 'Markham', country: 'South Africa', url: 'https://bash.com/markham' },
+        { name: 'Truworths', country: 'South Africa', url: 'https://www.truworths.co.za' },
+        { name: 'Sportscene', country: 'South Africa', url: 'https://bash.com/sportscene' },
+        { name: 'Cotton On South Africa', country: 'South Africa', url: 'https://cottonon.com/ZA' },
+        { name: 'Poetry', country: 'South Africa', url: 'https://www.poetrystores.co.za' },
+        { name: 'Old Khaki', country: 'South Africa', url: 'https://www.oldkhaki.co.za' },
+        { name: 'YDE (Young Designers Emporium)', country: 'South Africa', url: 'https://www.yde.co.za' },
+        { name: 'Queenspark', country: 'South Africa', url: 'https://www.queenspark.com' },
+        { name: 'Cape Union Mart', country: 'South Africa', url: 'https://www.capeunionmart.co.za' },
+        { name: 'Shelflife', country: 'South Africa', url: 'https://www.shelflife.co.za' },
+
+        // --- UNITED STATES (50) ---
+        { name: 'Nordstrom', country: 'United States', url: 'https://www.nordstrom.com' },
+        { name: "Macy's", country: 'United States', url: 'https://www.macys.com' },
+        { name: 'Gap', country: 'United States', url: 'https://www.gap.com' },
+        { name: 'Old Navy', country: 'United States', url: 'https://oldnavy.gap.com' },
+        { name: 'Banana Republic', country: 'United States', url: 'https://bananarepublic.gap.com' },
+        { name: 'Abercrombie & Fitch', country: 'United States', url: 'https://www.abercrombie.com' },
+        { name: 'American Eagle', country: 'United States', url: 'https://www.ae.com' },
+        { name: 'Urban Outfitters', country: 'United States', url: 'https://www.urbanoutfitters.com' },
+        { name: 'Anthropologie', country: 'United States', url: 'https://www.anthropologie.com' },
+        { name: 'Free People', country: 'United States', url: 'https://www.freepeople.com' },
+        { name: 'Nike', country: 'United States', url: 'https://www.nike.com' },
+        { name: "Levi's", country: 'United States', url: 'https://www.levi.com' },
+        { name: 'Ralph Lauren', country: 'United States', url: 'https://www.ralphlauren.com' },
+        { name: 'Tommy Hilfiger', country: 'United States', url: 'https://usa.tommy.com' },
+        { name: 'Calvin Klein', country: 'United States', url: 'https://www.calvinklein.us' },
+        { name: 'Carhartt', country: 'United States', url: 'https://www.carhartt.com' },
+        { name: 'Supreme', country: 'United States', url: 'https://supreme.com' },
+        { name: 'Stüssy', country: 'United States', url: 'https://www.stussy.com' },
+        { name: 'StockX', country: 'United States', url: 'https://stockx.com' },
+        { name: 'GOAT', country: 'United States', url: 'https://www.goat.com' },
+        { name: 'Grailed', country: 'United States', url: 'https://www.grailed.com' },
+        { name: 'Poshmark', country: 'United States', url: 'https://poshmark.com' },
+        { name: 'ThredUp', country: 'United States', url: 'https://www.thredup.com' },
+        { name: 'Fashion Nova', country: 'United States', url: 'https://www.fashionnova.com' },
+        { name: 'Everlane', country: 'United States', url: 'https://www.everlane.com' },
+        { name: 'Reformation', country: 'United States', url: 'https://www.thereformation.com' },
+        { name: 'Madewell', country: 'United States', url: 'https://www.madewell.com' },
+        { name: 'J.Crew', country: 'United States', url: 'https://www.jcrew.com' },
+        { name: 'Express', country: 'United States', url: 'https://www.express.com' },
+        { name: "Victoria's Secret", country: 'United States', url: 'https://www.victoriassecret.com' },
+        { name: 'Under Armour', country: 'United States', url: 'https://www.underarmour.com' },
+        { name: 'Patagonia', country: 'United States', url: 'https://www.patagonia.com' },
+        { name: 'The North Face', country: 'United States', url: 'https://www.thenorthface.com' },
+        { name: 'Columbia Sportswear', country: 'United States', url: 'https://www.columbia.com' },
+        { name: 'PacSun', country: 'United States', url: 'https://www.pacsun.com' },
+        { name: 'Zumiez', country: 'United States', url: 'https://www.zumiez.com' },
+        { name: 'Torrid', country: 'United States', url: 'https://www.torrid.com' },
+        { name: 'Lane Bryant', country: 'United States', url: 'https://www.lanebryant.com' },
+        { name: "Carter's", country: 'United States', url: 'https://www.carters.com' },
+        { name: "OshKosh B'gosh", country: 'United States', url: 'https://www.oshkosh.com' },
+        { name: 'Zappos', country: 'United States', url: 'https://www.zappos.com' },
+        { name: 'REVOLVE', country: 'United States', url: 'https://www.revolve.com' },
+        { name: 'Shopbop', country: 'United States', url: 'https://www.shopbop.com' },
+        { name: 'Saks Fifth Avenue', country: 'United States', url: 'https://www.saksfifthavenue.com' },
+        { name: "Bloomingdale's", country: 'United States', url: 'https://www.bloomingdales.com' },
+        { name: 'Neiman Marcus', country: 'United States', url: 'https://www.neimanmarcus.com' },
+        { name: 'Kith', country: 'United States', url: 'https://kith.com' },
+        { name: 'Alo Yoga', country: 'United States', url: 'https://www.aloyoga.com' },
+        { name: 'SKIMS', country: 'United States', url: 'https://skims.com' },
+        { name: 'Hollister', country: 'United States', url: 'https://www.hollisterco.com' },
+
+        // --- UNITED KINGDOM (34) ---
+        { name: 'ASOS', country: 'United Kingdom', url: 'https://www.asos.com' },
+        { name: 'Boohoo', country: 'United Kingdom', url: 'https://www.boohoo.com' },
+        { name: 'PrettyLittleThing', country: 'United Kingdom', url: 'https://www.prettylittlething.com' },
+        { name: 'Next', country: 'United Kingdom', url: 'https://www.next.co.uk' },
+        { name: 'Marks & Spencer', country: 'United Kingdom', url: 'https://www.marksandspencer.com' },
+        { name: 'River Island', country: 'United Kingdom', url: 'https://www.riverisland.com' },
+        { name: 'New Look', country: 'United Kingdom', url: 'https://www.newlook.com' },
+        { name: 'JD Sports', country: 'United Kingdom', url: 'https://www.jdsports.co.uk' },
+        { name: 'Sports Direct', country: 'United Kingdom', url: 'https://www.sportsdirect.com' },
+        { name: 'Barbour', country: 'United Kingdom', url: 'https://www.barbour.com' },
+        { name: 'Burberry', country: 'United Kingdom', url: 'https://uk.burberry.com' },
+        { name: 'Ted Baker', country: 'United Kingdom', url: 'https://www.tedbaker.com' },
+        { name: 'AllSaints', country: 'United Kingdom', url: 'https://www.allsaints.com' },
+        { name: 'Reiss', country: 'United Kingdom', url: 'https://www.reiss.com' },
+        { name: 'Superdry', country: 'United Kingdom', url: 'https://www.superdry.com' },
+        { name: 'Gymshark', country: 'United Kingdom', url: 'https://www.gymshark.com' },
+        { name: 'END. Clothing', country: 'United Kingdom', url: 'https://www.endclothing.com' },
+        { name: 'FARFETCH', country: 'United Kingdom', url: 'https://www.farfetch.com' },
+        { name: 'NET-A-PORTER', country: 'United Kingdom', url: 'https://www.net-a-porter.com' },
+        { name: 'MR PORTER', country: 'United Kingdom', url: 'https://www.mrporter.com' },
+        { name: 'Boden', country: 'United Kingdom', url: 'https://www.boden.co.uk' },
+        { name: 'Joules', country: 'United Kingdom', url: 'https://www.joules.com' },
+        { name: 'Primark', country: 'United Kingdom', url: 'https://www.primark.com' },
+        { name: 'Selfridges', country: 'United Kingdom', url: 'https://www.selfridges.com' },
+        { name: 'Harrods', country: 'United Kingdom', url: 'https://www.harrods.com' },
+        { name: 'Sweaty Betty', country: 'United Kingdom', url: 'https://www.sweatybetty.com' },
+        { name: 'White Stuff', country: 'United Kingdom', url: 'https://www.whitestuff.com' },
+        { name: 'FatFace', country: 'United Kingdom', url: 'https://www.fatface.com' },
+        { name: 'Karen Millen', country: 'United Kingdom', url: 'https://www.karenmillen.com' },
+        { name: 'Depop', country: 'United Kingdom', url: 'https://www.depop.com' },
+        { name: 'Dr. Martens', country: 'United Kingdom', url: 'https://www.drmartens.com' },
+        { name: 'Fred Perry', country: 'United Kingdom', url: 'https://www.fredperry.com' },
+        { name: 'Paul Smith', country: 'United Kingdom', url: 'https://www.paulsmith.com' },
+        { name: 'Vivienne Westwood', country: 'United Kingdom', url: 'https://www.viviennewestwood.com' },
+
+        // --- CANADA (16) ---
+        { name: 'Aritzia', country: 'Canada', url: 'https://www.aritzia.com' },
+        { name: 'lululemon', country: 'Canada', url: 'https://shop.lululemon.com' },
+        { name: 'Roots', country: 'Canada', url: 'https://www.roots.com' },
+        { name: 'SSENSE', country: 'Canada', url: 'https://www.ssense.com' },
+        { name: 'Simons', country: 'Canada', url: 'https://www.simons.ca' },
+        { name: 'Joe Fresh', country: 'Canada', url: 'https://www.joefresh.com' },
+        { name: 'Dynamite', country: 'Canada', url: 'https://www.dynamiteclothing.com' },
+        { name: 'Garage', country: 'Canada', url: 'https://www.garageclothing.com' },
+        { name: 'Ardene', country: 'Canada', url: 'https://www.ardene.com' },
+        { name: 'Reitmans', country: 'Canada', url: 'https://www.reitmans.com' },
+        { name: 'ALDO', country: 'Canada', url: 'https://www.aldoshoes.com' },
+        { name: 'RW&CO.', country: 'Canada', url: 'https://www.rw-co.com' },
+        { name: 'Frank And Oak', country: 'Canada', url: 'https://www.frankandoak.com' },
+        { name: 'tentree', country: 'Canada', url: 'https://www.tentree.com' },
+        { name: 'Mackage', country: 'Canada', url: 'https://www.mackage.com' },
+        { name: 'Canada Goose', country: 'Canada', url: 'https://www.canadagoose.com' },
+
+        // --- AUSTRALIA (16) ---
+        { name: 'THE ICONIC', country: 'Australia', url: 'https://www.theiconic.com.au' },
+        { name: 'Cotton On', country: 'Australia', url: 'https://cottonon.com' },
+        { name: 'Culture Kings', country: 'Australia', url: 'https://www.culturekings.com.au' },
+        { name: 'Princess Polly', country: 'Australia', url: 'https://www.princesspolly.com.au' },
+        { name: 'Showpo', country: 'Australia', url: 'https://www.showpo.com' },
+        { name: 'White Fox Boutique', country: 'Australia', url: 'https://whitefoxboutique.com.au' },
+        { name: 'Zimmermann', country: 'Australia', url: 'https://www.zimmermann.com' },
+        { name: 'CAMILLA', country: 'Australia', url: 'https://camilla.com' },
+        { name: 'Country Road', country: 'Australia', url: 'https://www.countryroad.com.au' },
+        { name: 'Witchery', country: 'Australia', url: 'https://www.witchery.com.au' },
+        { name: 'Cue', country: 'Australia', url: 'https://www.cue.com' },
+        { name: 'Dangerfield', country: 'Australia', url: 'https://dangerfield.com.au' },
+        { name: 'City Chic', country: 'Australia', url: 'https://www.citychic.com.au' },
+        { name: 'Universal Store', country: 'Australia', url: 'https://www.universalstore.com' },
+        { name: 'Kookai', country: 'Australia', url: 'https://www.kookai.com.au' },
+        { name: 'Bonds', country: 'Australia', url: 'https://www.bonds.com.au' },
+
+        // --- INDIA (16) ---
+        { name: 'Myntra', country: 'India', url: 'https://www.myntra.com' },
+        { name: 'AJIO', country: 'India', url: 'https://www.ajio.com' },
+        { name: 'Tata CLiQ Fashion', country: 'India', url: 'https://www.tatacliq.com' },
+        { name: 'Nykaa Fashion', country: 'India', url: 'https://www.nykaafashion.com' },
+        { name: 'Fabindia', country: 'India', url: 'https://www.fabindia.com' },
+        { name: 'BIBA', country: 'India', url: 'https://www.biba.in' },
+        { name: 'W for Woman', country: 'India', url: 'https://wforwoman.com' },
+        { name: 'Bewakoof', country: 'India', url: 'https://www.bewakoof.com' },
+        { name: "Pernia's Pop-Up Shop", country: 'India', url: 'https://www.perniaspopupshop.com' },
+        { name: 'Jaypore', country: 'India', url: 'https://www.jaypore.com' },
+        { name: 'Max Fashion India', country: 'India', url: 'https://www.maxfashion.in' },
+        { name: 'Pantaloons', country: 'India', url: 'https://www.pantaloons.com' },
+        { name: 'Lifestyle Stores', country: 'India', url: 'https://www.lifestylestores.com' },
+        { name: 'Manyavar', country: 'India', url: 'https://www.manyavar.com' },
+        { name: 'The Souled Store', country: 'India', url: 'https://www.thesouledstore.com' },
+        { name: 'Snitch', country: 'India', url: 'https://www.snitch.co.in' },
+
+        // --- CHINA (13) ---
+        { name: 'SHEIN', country: 'China', url: 'https://www.shein.com' },
+        { name: 'AliExpress', country: 'China', url: 'https://www.aliexpress.com' },
+        { name: 'Temu', country: 'China', url: 'https://www.temu.com' },
+        { name: 'Taobao', country: 'China', url: 'https://world.taobao.com' },
+        { name: 'Tmall', country: 'China', url: 'https://www.tmall.com' },
+        { name: 'JD.com', country: 'China', url: 'https://global.jd.com' },
+        { name: 'ROMWE', country: 'China', url: 'https://www.romwe.com' },
+        { name: 'ZAFUL', country: 'China', url: 'https://www.zaful.com' },
+        { name: 'CIDER', country: 'China', url: 'https://www.shopcider.com' },
+        { name: 'YesStyle', country: 'China', url: 'https://www.yesstyle.com' },
+        { name: 'Li-Ning', country: 'China', url: 'https://en.lining.com' },
+        { name: 'ANTA', country: 'China', url: 'https://en.anta.com' },
+        { name: 'Urban Revivo', country: 'China', url: 'https://urbanrevivo.com' },
+
+        // --- JAPAN (14) ---
+        { name: 'UNIQLO', country: 'Japan', url: 'https://www.uniqlo.com' },
+        { name: 'GU', country: 'Japan', url: 'https://www.gu-global.com' },
+        { name: 'ZOZOTOWN', country: 'Japan', url: 'https://zozo.jp' },
+        { name: 'BEAMS', country: 'Japan', url: 'https://www.beams.co.jp' },
+        { name: 'UNITED ARROWS', country: 'Japan', url: 'https://store.united-arrows.co.jp' },
+        { name: 'Comme des Garçons', country: 'Japan', url: 'https://www.comme-des-garcons.com' },
+        { name: 'BAPE (A Bathing Ape)', country: 'Japan', url: 'https://bape.com' },
+        { name: 'KAPITAL', country: 'Japan', url: 'https://www.kapital-webshop.jp' },
+        { name: 'Yohji Yamamoto', country: 'Japan', url: 'https://theshopyohjiyamamoto.com' },
+        { name: 'ISSEY MIYAKE', country: 'Japan', url: 'https://www.isseymiyake.com' },
+        { name: 'MUJI', country: 'Japan', url: 'https://www.muji.com' },
+        { name: 'Rakuten Fashion', country: 'Japan', url: 'https://brandavenue.rakuten.co.jp' },
+        { name: 'SNIDEL', country: 'Japan', url: 'https://snidel.com' },
+        { name: 'NEIGHBORHOOD', country: 'Japan', url: 'https://www.neighborhood.jp' },
+
+        // --- GERMANY (14) ---
+        { name: 'Zalando', country: 'Germany', url: 'https://www.zalando.com' },
+        { name: 'ABOUT YOU', country: 'Germany', url: 'https://www.aboutyou.com' },
+        { name: 'adidas', country: 'Germany', url: 'https://www.adidas.com' },
+        { name: 'PUMA', country: 'Germany', url: 'https://www.puma.com' },
+        { name: 'HUGO BOSS', country: 'Germany', url: 'https://www.hugoboss.com' },
+        { name: 'Tom Tailor', country: 'Germany', url: 'https://www.tom-tailor.com' },
+        { name: 's.Oliver', country: 'Germany', url: 'https://www.soliver.com' },
+        { name: "Marc O'Polo", country: 'Germany', url: 'https://www.marc-o-polo.com' },
+        { name: 'bonprix', country: 'Germany', url: 'https://www.bonprix.de' },
+        { name: 'OTTO', country: 'Germany', url: 'https://www.otto.de' },
+        { name: 'Breuninger', country: 'Germany', url: 'https://www.breuninger.com' },
+        { name: 'Mytheresa', country: 'Germany', url: 'https://www.mytheresa.com' },
+        { name: 'ARMEDANGELS', country: 'Germany', url: 'https://www.armedangels.com' },
+        { name: 'Jack Wolfskin', country: 'Germany', url: 'https://www.jack-wolfskin.com' },
+
+        // --- FRANCE (18) ---
+        { name: 'La Redoute', country: 'France', url: 'https://www.laredoute.com' },
+        { name: 'Sézane', country: 'France', url: 'https://www.sezane.com' },
+        { name: 'Maje', country: 'France', url: 'https://www.maje.com' },
+        { name: 'Sandro', country: 'France', url: 'https://www.sandro-paris.com' },
+        { name: 'Claudie Pierlot', country: 'France', url: 'https://www.claudiepierlot.com' },
+        { name: 'Lacoste', country: 'France', url: 'https://www.lacoste.com' },
+        { name: 'Louis Vuitton', country: 'France', url: 'https://www.louisvuitton.com' },
+        { name: 'Dior', country: 'France', url: 'https://www.dior.com' },
+        { name: 'CHANEL', country: 'France', url: 'https://www.chanel.com' },
+        { name: 'Saint Laurent', country: 'France', url: 'https://www.ysl.com' },
+        { name: 'Balenciaga', country: 'France', url: 'https://www.balenciaga.com' },
+        { name: 'Jacquemus', country: 'France', url: 'https://www.jacquemus.com' },
+        { name: 'AMI Paris', country: 'France', url: 'https://www.amiparis.com' },
+        { name: 'A.P.C.', country: 'France', url: 'https://www.apc.fr' },
+        { name: 'Kiabi', country: 'France', url: 'https://www.kiabi.com' },
+        { name: 'Decathlon', country: 'France', url: 'https://www.decathlon.com' },
+        { name: 'Zadig & Voltaire', country: 'France', url: 'https://zadig-et-voltaire.com' },
+        { name: 'Petit Bateau', country: 'France', url: 'https://www.petit-bateau.com' },
+
+        // --- SPAIN (13) ---
+        { name: 'Zara', country: 'Spain', url: 'https://www.zara.com' },
+        { name: 'Mango', country: 'Spain', url: 'https://shop.mango.com' },
+        { name: 'Bershka', country: 'Spain', url: 'https://www.bershka.com' },
+        { name: 'Pull&Bear', country: 'Spain', url: 'https://www.pullandbear.com' },
+        { name: 'Stradivarius', country: 'Spain', url: 'https://www.stradivarius.com' },
+        { name: 'Massimo Dutti', country: 'Spain', url: 'https://www.massimodutti.com' },
+        { name: 'Oysho', country: 'Spain', url: 'https://www.oysho.com' },
+        { name: 'Desigual', country: 'Spain', url: 'https://www.desigual.com' },
+        { name: 'Springfield', country: 'Spain', url: 'https://myspringfield.com' },
+        { name: 'Cortefiel', country: 'Spain', url: 'https://cortefiel.com' },
+        { name: 'El Corte Inglés', country: 'Spain', url: 'https://www.elcorteingles.es' },
+        { name: 'BIMBA Y LOLA', country: 'Spain', url: 'https://www.bimbaylola.com' },
+        { name: 'LOEWE', country: 'Spain', url: 'https://www.loewe.com' },
+
+        // --- SWEDEN (13) ---
+        { name: 'H&M', country: 'Sweden', url: 'https://www2.hm.com' },
+        { name: 'COS', country: 'Sweden', url: 'https://www.cos.com' },
+        { name: '& Other Stories', country: 'Sweden', url: 'https://www.stories.com' },
+        { name: 'Weekday', country: 'Sweden', url: 'https://www.weekday.com' },
+        { name: 'Monki', country: 'Sweden', url: 'https://www.monki.com' },
+        { name: 'ARKET', country: 'Sweden', url: 'https://www.arket.com' },
+        { name: 'Acne Studios', country: 'Sweden', url: 'https://www.acnestudios.com' },
+        { name: 'Fjällräven', country: 'Sweden', url: 'https://www.fjallraven.com' },
+        { name: 'Nudie Jeans', country: 'Sweden', url: 'https://www.nudiejeans.com' },
+        { name: 'Filippa K', country: 'Sweden', url: 'https://www.filippa-k.com' },
+        { name: 'Tiger of Sweden', country: 'Sweden', url: 'https://www.tigerofsweden.com' },
+        { name: 'Gina Tricot', country: 'Sweden', url: 'https://www.ginatricot.com' },
+        { name: 'Boozt', country: 'Sweden', url: 'https://www.boozt.com' },
+
+        // --- ITALY (17) ---
+        { name: 'YOOX', country: 'Italy', url: 'https://www.yoox.com' },
+        { name: 'Gucci', country: 'Italy', url: 'https://www.gucci.com' },
+        { name: 'Prada', country: 'Italy', url: 'https://www.prada.com' },
+        { name: 'Versace', country: 'Italy', url: 'https://www.versace.com' },
+        { name: 'Armani', country: 'Italy', url: 'https://www.armani.com' },
+        { name: 'Dolce & Gabbana', country: 'Italy', url: 'https://www.dolcegabbana.com' },
+        { name: 'Valentino', country: 'Italy', url: 'https://www.valentino.com' },
+        { name: 'Bottega Veneta', country: 'Italy', url: 'https://www.bottegaveneta.com' },
+        { name: 'Off-White', country: 'Italy', url: 'https://www.off---white.com' },
+        { name: 'Stone Island', country: 'Italy', url: 'https://www.stoneisland.com' },
+        { name: 'Diesel', country: 'Italy', url: 'https://www.diesel.com' },
+        { name: 'United Colors of Benetton', country: 'Italy', url: 'https://www.benetton.com' },
+        { name: 'Calzedonia', country: 'Italy', url: 'https://www.calzedonia.com' },
+        { name: 'Intimissimi', country: 'Italy', url: 'https://www.intimissimi.com' },
+        { name: 'LUISAVIAROMA', country: 'Italy', url: 'https://www.luisaviaroma.com' },
+        { name: 'Max Mara', country: 'Italy', url: 'https://www.maxmara.com' },
+        { name: 'Moncler', country: 'Italy', url: 'https://www.moncler.com' },
+
+        // --- NETHERLANDS (9) ---
+        { name: 'G-Star RAW', country: 'Netherlands', url: 'https://www.g-star.com' },
+        { name: 'Scotch & Soda', country: 'Netherlands', url: 'https://www.scotch-soda.com' },
+        { name: 'Suitsupply', country: 'Netherlands', url: 'https://suitsupply.com' },
+        { name: 'WE Fashion', country: 'Netherlands', url: 'https://www.wefashion.com' },
+        { name: 'C&A', country: 'Netherlands', url: 'https://www.c-and-a.com' },
+        { name: 'de Bijenkorf', country: 'Netherlands', url: 'https://www.debijenkorf.nl' },
+        { name: 'Patta', country: 'Netherlands', url: 'https://www.patta.nl' },
+        { name: 'Daily Paper', country: 'Netherlands', url: 'https://www.dailypaperclothing.com' },
+        { name: 'Vinted', country: 'Netherlands', url: 'https://www.vinted.com' },
+
+        // --- NIGERIA (7) ---
+        { name: 'Jumia Fashion Nigeria', country: 'Nigeria', url: 'https://www.jumia.com.ng/fashion' },
+        { name: 'Konga Fashion', country: 'Nigeria', url: 'https://www.konga.com' },
+        { name: 'PayPorte', country: 'Nigeria', url: 'https://payporte.com' },
+        { name: 'Ashluxe', country: 'Nigeria', url: 'https://ashluxe.com' },
+        { name: 'Orange Culture', country: 'Nigeria', url: 'https://orangeculture.com.ng' },
+        { name: 'Lisa Folawiyo', country: 'Nigeria', url: 'https://lisafolawiyo.com' },
+        { name: "Ruff 'n' Tumble", country: 'Nigeria', url: 'https://www.ruffntumblekids.com' },
+
+        // --- BRAZIL (10) ---
+        { name: 'Dafiti', country: 'Brazil', url: 'https://www.dafiti.com.br' },
+        { name: 'Lojas Renner', country: 'Brazil', url: 'https://www.lojasrenner.com.br' },
+        { name: 'Riachuelo', country: 'Brazil', url: 'https://www.riachuelo.com.br' },
+        { name: 'C&A Brasil', country: 'Brazil', url: 'https://www.cea.com.br' },
+        { name: 'Marisa', country: 'Brazil', url: 'https://www.marisa.com.br' },
+        { name: 'FARM Rio', country: 'Brazil', url: 'https://www.farmrio.com' },
+        { name: 'Osklen', country: 'Brazil', url: 'https://www.osklen.com.br' },
+        { name: 'Havaianas', country: 'Brazil', url: 'https://www.havaianas.com' },
+        { name: 'Zattini', country: 'Brazil', url: 'https://www.zattini.com.br' },
+        { name: 'Melissa', country: 'Brazil', url: 'https://www.shopmelissa.com' },
+
+        // --- UAE (8) ---
+        { name: 'Namshi', country: 'UAE', url: 'https://www.namshi.com' },
+        { name: 'Ounass', country: 'UAE', url: 'https://www.ounass.ae' },
+        { name: 'SIVVI', country: 'UAE', url: 'https://www.sivvi.com' },
+        { name: 'Noon Fashion', country: 'UAE', url: 'https://www.noon.com' },
+        { name: 'Splash Fashions', country: 'UAE', url: 'https://www.splashfashions.com' },
+        { name: 'Centrepoint', country: 'UAE', url: 'https://www.centrepointstores.com' },
+        { name: 'Max Fashion UAE', country: 'UAE', url: 'https://www.maxfashion.com' },
+        { name: '6thStreet', country: 'UAE', url: 'https://en-ae.6thstreet.com' },
+
+        // --- ADDITIONAL GLOBAL DESTINATIONS (21) ---
+        { name: 'MUSINSA', country: 'South Korea', url: 'https://global.musinsa.com' },
+        { name: 'W Concept', country: 'South Korea', url: 'https://us.wconcept.com' },
+        { name: 'Gentle Monster', country: 'South Korea', url: 'https://www.gentlemonster.com' },
+        { name: 'VERO MODA', country: 'Denmark', url: 'https://www.veromoda.com' },
+        { name: 'JACK & JONES', country: 'Denmark', url: 'https://www.jackjones.com' },
+        { name: 'ONLY', country: 'Denmark', url: 'https://www.only.com' },
+        { name: 'GANNI', country: 'Denmark', url: 'https://www.ganni.com' },
+        { name: 'Samsøe Samsøe', country: 'Denmark', url: 'https://www.samsoe.com' },
+        { name: 'On Running', country: 'Switzerland', url: 'https://www.on.com' },
+        { name: 'Bally', country: 'Switzerland', url: 'https://www.bally.com' },
+        { name: 'Reserved', country: 'Poland', url: 'https://www.reserved.com' },
+        { name: 'Cropp', country: 'Poland', url: 'https://www.cropp.com' },
+        { name: 'Sinsay', country: 'Poland', url: 'https://www.sinsay.com' },
+        { name: 'Trendyol', country: 'Turkey', url: 'https://www.trendyol.com' },
+        { name: 'LC Waikiki', country: 'Turkey', url: 'https://www.lcwaikiki.com' },
+        { name: 'Koton', country: 'Turkey', url: 'https://www.koton.com' },
+        { name: 'Hallenstein Brothers', country: 'New Zealand', url: 'https://www.hallensteins.com' },
+        { name: 'Glassons', country: 'New Zealand', url: 'https://www.glassons.com' },
+        { name: 'Dunnes Stores', country: 'Ireland', url: 'https://www.dunnesstores.com' },
+        { name: 'Dries Van Noten', country: 'Belgium', url: 'https://www.driesvannoten.com' },
+        { name: 'Liverpool Moda', country: 'Mexico', url: 'https://www.liverpool.com.mx' }
+      ];
+
+      /* =========================================================================
+         2. APPLICATION STATE & STORAGE HELPERS
+         ========================================================================= */
+      const STORAGE_KEY = 'arcknowledge_favourites_v1';
+
+      // Create deterministic unique ID for each store based on name + country
+      const storesWithIds = CLOTHING_STORES.map((store, idx) => ({
+        ...store,
+        id: `${store.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${idx}`
+      }));
+
+      // Load saved favourites from localStorage safely
+      function loadFavourites() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return new Set();
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? new Set(parsed) : new Set();
+        } catch (err) {
+          console.warn('Unable to read favourites from localStorage:', err);
+          return new Set();
+        }
+      }
+
+      // Persist favourites to localStorage safely
+      function saveFavourites(favSet) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(favSet)));
+        } catch (err) {
+          console.warn('Unable to save favourites to localStorage:', err);
+        }
+      }
+
+      const state = {
+        selectedCountry: 'ALL',
+        searchQuery: '',
+        viewMode: 'ALL', // 'ALL' | 'FAVOURITES'
+        favourites: loadFavourites(),
+        deferredInstallPrompt: null,
+        lastFocusedElement: null
+      };
+
+      /* =========================================================================
+         3. DOM ELEMENT REFERENCES
+         ========================================================================= */
+      const dom = {
+        storesGrid: document.getElementById('storesGrid'),
+        countrySelect: document.getElementById('countrySelect'),
+        countryChipsContainer: document.getElementById('countryChipsContainer'),
+        searchInput: document.getElementById('searchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        resultsCounter: document.getElementById('resultsCounter'),
+        navFavBtn: document.getElementById('navFavBtn'),
+        favCountBadge: document.getElementById('favCountBadge'),
+        brandHomeLink: document.getElementById('brandHomeLink'),
+        activeFilterBar: document.getElementById('activeFilterBar'),
+        activeFilterLabel: document.getElementById('activeFilterLabel'),
+        resetFiltersQuickBtn: document.getElementById('resetFiltersQuickBtn'),
+        emptyState: document.getElementById('emptyState'),
+        emptyStateIcon: document.getElementById('emptyStateIcon'),
+        emptyStateTitle: document.getElementById('emptyStateTitle'),
+        emptyStateDesc: document.getElementById('emptyStateDesc'),
+        emptyStateActionBtn: document.getElementById('emptyStateActionBtn'),
+        installAppBtn: document.getElementById('installAppBtn'),
+        offlineBanner: document.getElementById('offlineBanner'),
+        legalModalBackdrop: document.getElementById('legalModalBackdrop'),
+        legalModalPanel: document.getElementById('legalModalPanel'),
+        legalModalEyebrow: document.getElementById('legalModalEyebrow'),
+        legalModalTitle: document.getElementById('legalModalTitle'),
+        legalModalBody: document.getElementById('legalModalBody'),
+        closeLegalModalBtn: document.getElementById('closeLegalModalBtn'),
+        doneLegalModalBtn: document.getElementById('doneLegalModalBtn'),
+        currentYear: document.getElementById('currentYear')
+      };
+
+      /* =========================================================================
+         4. COUNTRY LIST & FILTER INITIALIZATION
+         ========================================================================= */
+      // Compute country counts sorted alphabetically, with South Africa & major hubs easy to spot
+      function getCountryStats() {
+        const counts = new Map();
+        storesWithIds.forEach((store) => {
+          counts.set(store.country, (counts.get(store.country) || 0) + 1);
+        });
+        return Array.from(counts.entries())
+          .map(([country, count]) => ({ country, count }))
+          .sort((a, b) => a.country.localeCompare(b.country));
+      }
+
+      const countryStats = getCountryStats();
+
+      function populateCountryFilters() {
+        // 1. Populate <select> dropdown
+        dom.countrySelect.innerHTML = `<option value="ALL">All Countries (${storesWithIds.length})</option>`;
+        countryStats.forEach(({ country, count }) => {
+          const opt = document.createElement('option');
+          opt.value = country;
+          opt.textContent = `${country} (${count})`;
+          dom.countrySelect.appendChild(opt);
+        });
+
+        // 2. Populate horizontal quick-filter chips
+        renderCountryChips();
+      }
+
+      function renderCountryChips() {
+        dom.countryChipsContainer.innerHTML = '';
+
+        // "All Countries" chip first
+        const allChip = createChipButton('ALL', `All Countries`, storesWithIds.length);
+        dom.countryChipsContainer.appendChild(allChip);
+
+        // Individual country chips
+        countryStats.forEach(({ country, count }) => {
+          const chip = createChipButton(country, country, count);
+          dom.countryChipsContainer.appendChild(chip);
+        });
+      }
+
+      function createChipButton(value, label, count) {
+        const isActive = state.selectedCountry === value;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.country = value;
+        btn.setAttribute('aria-pressed', String(isActive));
+        btn.className = isActive
+          ? 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-brand-red text-white shadow-2xs transition-all cursor-pointer'
+          : 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-gray-100 text-gray-800 hover:bg-gray-200/80 hover:text-brand-black transition-all cursor-pointer';
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = label;
+
+        const countSpan = document.createElement('span');
+        countSpan.className = isActive
+          ? 'text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-white/20 text-white'
+          : 'text-[11px] font-semibold text-gray-500';
+        countSpan.textContent = count;
+
+        btn.appendChild(textSpan);
+        btn.appendChild(countSpan);
+
+        btn.addEventListener('click', () => {
+          setCountryFilter(value);
+        });
+
+        return btn;
+      }
+
+      function setCountryFilter(countryValue) {
+        state.selectedCountry = countryValue;
+        dom.countrySelect.value = countryValue;
+        renderCountryChips();
+        renderDirectory();
+      }
+
+      /* =========================================================================
+         5. FILTERING, FAVOURITES TOGGLE & CARD RENDERING
+         ========================================================================= */
+      function getFilteredStores() {
+        const query = state.searchQuery.trim().toLowerCase();
+
+        return storesWithIds.filter((store) => {
+          // Favourites mode filter
+          if (state.viewMode === 'FAVOURITES' && !state.favourites.has(store.id)) {
+            return false;
+          }
+
+          // Country filter
+          if (state.selectedCountry !== 'ALL' && store.country !== state.selectedCountry) {
+            return false;
+          }
+
+          // Search query filter (matches store name or country)
+          if (query) {
+            const matchesName = store.name.toLowerCase().includes(query);
+            const matchesCountry = store.country.toLowerCase().includes(query);
+            if (!matchesName && !matchesCountry) return false;
+          }
+
+          return true;
+        });
+      }
+
+      function toggleFavourite(storeId, heartBtnEl) {
+        if (state.favourites.has(storeId)) {
+          state.favourites.delete(storeId);
+        } else {
+          state.favourites.add(storeId);
+        }
+        saveFavourites(state.favourites);
+        updateFavouritesBadge();
+
+        // If user is currently in Favourites view and unfavourites an item, re-render grid
+        if (state.viewMode === 'FAVOURITES') {
+          renderDirectory();
+          return;
+        }
+
+        // Otherwise update the specific card heart button in place for snappy UX
+        if (heartBtnEl) {
+          const isFav = state.favourites.has(storeId);
+          heartBtnEl.setAttribute('aria-pressed', String(isFav));
+          heartBtnEl.setAttribute(
+            'aria-label',
+            isFav ? 'Remove from favourites' : 'Add to favourites'
+          );
+          heartBtnEl.className = isFav
+            ? 'w-9 h-9 rounded-xl flex items-center justify-center bg-red-50 text-brand-red border border-red-200 hover:bg-red-100 transition-colors cursor-pointer shrink-0 animate-heart-pop'
+            : 'w-9 h-9 rounded-xl flex items-center justify-center bg-gray-50 text-gray-400 border border-gray-200 hover:text-brand-red hover:border-red-200 hover:bg-red-50/50 transition-colors cursor-pointer shrink-0';
+
+          const svg = heartBtnEl.querySelector('svg');
+          if (svg) {
+            svg.setAttribute('fill', isFav ? 'currentColor' : 'none');
+          }
+        }
+      }
+
+      function updateFavouritesBadge() {
+        dom.favCountBadge.textContent = String(state.favourites.size);
+      }
+
+      function updateNavTabsUI() {
+        const isFavView = state.viewMode === 'FAVOURITES';
+
+        dom.navFavBtn.setAttribute('aria-pressed', String(isFavView));
+
+        if (isFavView) {
+          dom.navFavBtn.className =
+            'inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 bg-brand-black text-white border border-brand-black shadow-xs cursor-pointer';
+        } else {
+          dom.navFavBtn.className =
+            'inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 bg-white text-brand-black border border-gray-300 hover:border-brand-red hover:text-brand-red cursor-pointer';
+        }
+      }
+
+      function renderDirectory() {
+        const filtered = getFilteredStores();
+        const total = filtered.length;
+
+        // Update live counter
+        const noun = total === 1 ? 'store' : 'stores';
+        const contextSuffix = state.viewMode === 'FAVOURITES' ? ' in Favourites' : '';
+        dom.resultsCounter.textContent = `Showing ${total} ${noun}${contextSuffix}`;
+
+        // Update active filter status bar
+        const hasActiveFilters =
+          state.viewMode === 'FAVOURITES' ||
+          state.selectedCountry !== 'ALL' ||
+          state.searchQuery.trim() !== '';
+
+        if (hasActiveFilters) {
+          dom.activeFilterBar.classList.remove('hidden');
+          dom.activeFilterBar.classList.add('flex');
+          const parts = [];
+          if (state.viewMode === 'FAVOURITES') parts.push('Saved Favourites');
+          if (state.selectedCountry !== 'ALL') parts.push(`Country: ${state.selectedCountry}`);
+          if (state.searchQuery.trim() !== '') parts.push(`Search: "${state.searchQuery.trim()}"`);
+          dom.activeFilterLabel.textContent = `Active View — ${parts.join(' • ')}`;
+        } else {
+          dom.activeFilterBar.classList.add('hidden');
+          dom.activeFilterBar.classList.remove('flex');
+        }
+
+        // Toggle empty state vs grid
+        if (total === 0) {
+          dom.storesGrid.classList.add('hidden');
+          dom.emptyState.classList.remove('hidden');
+          dom.emptyState.classList.add('flex');
+
+          if (state.viewMode === 'FAVOURITES' && state.favourites.size === 0) {
+            dom.emptyStateIcon.innerHTML = `
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+              </svg>`;
+            dom.emptyStateTitle.textContent = 'No favourite stores saved yet';
+            dom.emptyStateDesc.textContent =
+              'Tap the heart icon on any clothing store card to bookmark it here for quick offline and online access.';
+            dom.emptyStateActionBtn.textContent = 'Browse All Stores';
+          } else {
+            dom.emptyStateIcon.innerHTML = `
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+              </svg>`;
+            dom.emptyStateTitle.textContent = 'No stores found';
+            dom.emptyStateDesc.textContent =
+              'No online clothing stores matched your current filter combination. Try clearing your search or switching countries.';
+            dom.emptyStateActionBtn.textContent = 'Reset Filters';
+          }
+          return;
+        }
+
+        dom.emptyState.classList.add('hidden');
+        dom.emptyState.classList.remove('flex');
+        dom.storesGrid.classList.remove('hidden');
+
+        // Build cards efficiently via DocumentFragment
+        const fragment = document.createDocumentFragment();
+
+        filtered.forEach((store) => {
+          const isFav = state.favourites.has(store.id);
+
+          const card = document.createElement('article');
+          card.className =
+            'group bg-white rounded-2xl border border-gray-200/90 p-3.5 sm:p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-brand-red/50 transition-all duration-200';
+
+          // Top row: Country badge + Favourite button
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-start justify-between gap-2 mb-3';
+
+          const countryBadge = document.createElement('span');
+          countryBadge.className =
+            'inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-gray-100 text-gray-700 group-hover:bg-neutral-900 group-hover:text-white transition-colors';
+          countryBadge.textContent = store.country;
+
+          const favBtn = document.createElement('button');
+          favBtn.type = 'button';
+          favBtn.setAttribute('aria-pressed', String(isFav));
+          favBtn.setAttribute(
+            'aria-label',
+            isFav ? `Remove ${store.name} from favourites` : `Add ${store.name} to favourites`
+          );
+          favBtn.className = isFav
+            ? 'w-9 h-9 rounded-xl flex items-center justify-center bg-red-50 text-brand-red border border-red-200 hover:bg-red-100 transition-colors cursor-pointer shrink-0'
+            : 'w-9 h-9 rounded-xl flex items-center justify-center bg-gray-50 text-gray-400 border border-gray-200 hover:text-brand-red hover:border-red-200 hover:bg-red-50/50 transition-colors cursor-pointer shrink-0';
+
+          favBtn.innerHTML = `
+            <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="${
+              isFav ? 'currentColor' : 'none'
+            }" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          `;
+
+          favBtn.addEventListener('click', () => toggleFavourite(store.id, favBtn));
+
+          topRow.appendChild(countryBadge);
+          topRow.appendChild(favBtn);
+
+          // Middle: Store Name & clean domain preview
+          const bodyBlock = document.createElement('div');
+          bodyBlock.className = 'mb-4';
+
+          const storeTitle = document.createElement('h2');
+          storeTitle.className =
+            'font-display font-bold text-sm sm:text-base lg:text-[17px] text-brand-black leading-snug line-clamp-2 group-hover:text-brand-red transition-colors';
+          storeTitle.textContent = store.name;
+
+          const domainText = document.createElement('p');
+          domainText.className = 'text-[11px] sm:text-xs text-gray-400 mt-1 truncate';
+          try {
+            domainText.textContent = new URL(store.url).hostname.replace(/^www\./, '');
+          } catch {
+            domainText.textContent = store.url;
+          }
+
+          bodyBlock.appendChild(storeTitle);
+          bodyBlock.appendChild(domainText);
+
+          // Bottom: Visit Store External Link Button
+          const visitLink = document.createElement('a');
+          visitLink.href = store.url;
+          visitLink.target = '_blank';
+          visitLink.rel = 'noopener noreferrer';
+          visitLink.setAttribute('aria-label', `Visit ${store.name} official store (opens in a new tab)`);
+          visitLink.className =
+            'w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-brand-black text-white hover:bg-brand-red transition-colors duration-150 shadow-2xs';
+          visitLink.innerHTML = `
+            <span>Visit Store</span>
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5m0 0v5m0-5L10 14M19 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h4"/>
+            </svg>
+          `;
+
+          card.appendChild(topRow);
+          card.appendChild(bodyBlock);
+          card.appendChild(visitLink);
+          fragment.appendChild(card);
+        });
+
+        dom.storesGrid.innerHTML = '';
+        dom.storesGrid.appendChild(fragment);
+      }
+
+      function resetAllFilters() {
+        state.selectedCountry = 'ALL';
+        state.searchQuery = '';
+        state.viewMode = 'ALL';
+        dom.countrySelect.value = 'ALL';
+        dom.searchInput.value = '';
+        dom.clearSearchBtn.classList.add('hidden');
+        dom.clearSearchBtn.classList.remove('flex');
+        updateNavTabsUI();
+        renderCountryChips();
+        renderDirectory();
+      }
+
+      /* =========================================================================
+         6. LEGAL DOCUMENTS CONTENT & ACCESSIBLE MODAL SYSTEM
+         ========================================================================= */
+      const YEAR = new Date().getFullYear();
+
+      const LEGAL_CONTENT = {
+        installGuide: {
+          eyebrow: 'Progressive Web App',
+          title: 'Install Arcknowledge App',
+          html: `
+            <p class="text-sm text-gray-600">
+              Install <strong>Arcknowledge &ndash; Online Clothing Stores</strong> directly onto your phone, tablet, or computer for instant home-screen launch, full-screen browsing, and offline directory access.
+            </p>
+
+            <div class="grid grid-cols-1 gap-4 pt-1">
+              <section class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-brand-black text-white text-[11px] font-bold uppercase">iPhone &amp; iPad</span>
+                  <h3 class="font-display font-bold text-base text-brand-black">iOS Safari</h3>
+                </div>
+                <ol class="list-decimal pl-5 space-y-1 text-sm text-gray-700">
+                  <li>Open this page in <strong>Safari</strong> on your iPhone or iPad.</li>
+                  <li>Tap the <strong>Share</strong> icon (square with an upward arrow) in the browser toolbar.</li>
+                  <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong> in the top-right corner.</li>
+                </ol>
+              </section>
+
+              <section class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-brand-red text-white text-[11px] font-bold uppercase">Android</span>
+                  <h3 class="font-display font-bold text-base text-brand-black">Android Chrome</h3>
+                </div>
+                <ol class="list-decimal pl-5 space-y-1 text-sm text-gray-700">
+                  <li>Tap the <strong>three-dot menu (&vellip;)</strong> in the top-right corner of Chrome.</li>
+                  <li>Select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+                  <li>Confirm by tapping <strong>Install</strong> to add the Arcknowledge icon to your app drawer.</li>
+                </ol>
+              </section>
+
+              <section class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-brand-black text-white text-[11px] font-bold uppercase">Windows &amp; Mac</span>
+                  <h3 class="font-display font-bold text-base text-brand-black">Desktop Chrome / Edge</h3>
+                </div>
+                <ol class="list-decimal pl-5 space-y-1 text-sm text-gray-700">
+                  <li>Look for the <strong>Install icon</strong> on the right side of the browser address bar, or open the browser menu (<strong>&vellip;</strong> / <strong>&hellip;</strong>).</li>
+                  <li>Click <strong>Install Arcknowledge - Online Clothing Stores</strong> (or <strong>Apps &rarr; Install this site as an app</strong>).</li>
+                  <li>Click <strong>Install</strong> to launch Arcknowledge in its own standalone desktop window.</li>
+                </ol>
+              </section>
+            </div>
+          `
+        },
+
+        privacy: {
+          title: 'Privacy Policy',
+          html: `
+            <p class="text-xs text-gray-500">Last Updated: January ${YEAR} &bull; Applies to Arcknowledge &ndash; Online Clothing Stores</p>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">1. Overview &amp; Zero-Account Commitment</h3>
+              <p>
+                <strong>Arcknowledge &ndash; Online Clothing Stores</strong> ("Arcknowledge", "we", "our", or "us") respects your privacy and is engineered as a client-side Progressive Web App (PWA). We do <strong>not</strong> require user registration, user accounts, passwords, or email sign-ups to browse our directory, and we <strong>never sell, rent, trade, or monetize personal data</strong>.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">2. Information We Collect</h3>
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li><strong>Local Storage Preferences (Favourites):</strong> When you tap the heart icon on a clothing store card, your selected store identifiers are saved exclusively inside your own browser’s <code>localStorage</code> on your device. This data is never transmitted to our servers.</li>
+                <li><strong>Basic Technical &amp; Hosting Logs:</strong> When you load the web application, standard static web hosting infrastructure may temporarily process non-identifying technical metadata (such as browser user-agent, device viewport size, HTTP status codes, and anonymized IP routing data) strictly to deliver the application reliably and protect against abuse.</li>
+                <li><strong>No Sensitive Personal Information:</strong> We do not collect names, physical addresses, payment card numbers, government identifiers, or precise GPS location data.</li>
+              </ul>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">3. How Information Is Used</h3>
+              <p>
+                Data stored locally on your device is used solely to remember your favourite online clothing stores across browser sessions and allow offline browsing via your browser’s Service Worker cache. Basic technical delivery logs are used exclusively to maintain uptime, security, and performance.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">4. Cookies, Local Storage &amp; Offline Caching</h3>
+              <p>
+                Arcknowledge does not use invasive advertising cookies or cross-site behavioral tracking pixels. Instead, we utilize standard browser <code>localStorage</code> (key: <code>arcknowledge_favourites_v1</code>) to store your saved favourites and the browser Cache API (via our Service Worker) to enable fast offline access. You may clear this storage at any time through your browser settings.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">5. Third-Party Links &amp; External Websites</h3>
+              <p>
+                Our directory provides outbound hyperlinks ("Visit Store") to independent third-party online clothing retailers worldwide. Once you click an external link and leave Arcknowledge, you are subject to the privacy policies, cookie practices, and data collection rules of that destination retailer. We encourage you to review the privacy policy of every retailer before submitting personal or payment details.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">6. Data Security</h3>
+              <p>
+                Because your saved favourites remain directly on your device rather than in a centralized cloud database, exposure risk is minimized. All outbound links use secure <code>rel="noopener noreferrer"</code> attributes to prevent reverse-tabnabbing vulnerabilities, and the application is served over encrypted HTTPS connections.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">7. Your Privacy Rights</h3>
+              <p>
+                Depending on your jurisdiction (including POPIA in South Africa, GDPR in the UK/EEA, and CCPA/CPRA in California), you have the right to access, control, and delete data associated with your usage. Because your favourites live locally in your browser, you hold complete, immediate control to add, remove, or erase all stored data at any time by clearing your site data.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">8. Children’s Privacy</h3>
+              <p>
+                Arcknowledge is a general-audience retail directory and is not directed toward children under the age of 13 (or 16 where applicable by local law). We do not knowingly collect personal information from children.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">9. Policy Updates &amp; Contact Information</h3>
+              <p>
+                We may update this Privacy Policy periodically to reflect improvements to the Progressive Web App or changes in legal requirements. Any revisions will be reflected by an updated effective date within this document. For privacy inquiries or directory feedback, please contact us at <strong>privacy@arcknowledge.app</strong>.
+              </p>
+            </section>
+          `
+        },
+
+        termsOfUse: {
+          title: 'Terms of Use',
+          html: `
+            <p class="text-xs text-gray-500">Last Updated: January ${YEAR} &bull; Arcknowledge &ndash; Online Clothing Stores</p>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">1. Acceptance &amp; Acceptable Use</h3>
+              <p>
+                By accessing, installing, or using <strong>Arcknowledge &ndash; Online Clothing Stores</strong> ("the Service"), you agree to comply with these Terms of Use. The Service is provided to help consumers discover, search, filter, and bookmark legitimate online clothing retailers around the world for personal, non-commercial discovery.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">2. Permitted &amp; Prohibited Activities</h3>
+              <p>You are permitted to browse the directory, filter stores by country, save favourites locally, and install the Progressive Web App on your personal devices. You agree <strong>not</strong> to:</p>
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li>Use automated scrapers, bots, spiders, or data-harvesting tools to extract directory data in a manner that degrades service availability.</li>
+                <li>Attempt to reverse-engineer, inject malicious scripts into, or disrupt the integrity and security of the application.</li>
+                <li>Misrepresent your affiliation with Arcknowledge or falsely claim endorsement by any listed retailer.</li>
+                <li>Use the Service for any unlawful, fraudulent, or infringing purpose.</li>
+              </ul>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">3. Intellectual Property Rights</h3>
+              <p>
+                The Arcknowledge brand name, geometric emblem, user interface layout, curated compilation structure, and original source code are protected by applicable copyright and intellectual property laws. All third-party store names, brand names, and domain trademarks listed in the directory remain the sole property of their respective owners and are used strictly for nominative identification.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">4. Disclaimers of Warranties</h3>
+              <p>
+                The Service is provided on an <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong> basis without warranties of any kind, whether express or implied, including implied warranties of merchantability, fitness for a particular purpose, uninterrupted uptime, or absolute accuracy of third-party store availability or shipping regions.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">5. Limitation of Liability</h3>
+              <p>
+                To the fullest extent permitted by applicable law, Arcknowledge and its creators shall not be liable for any direct, indirect, incidental, consequential, or special damages arising out of your access to or use of the directory, including any disputes, product defects, shipping delays, customs duties, or financial losses incurred on third-party retailer websites.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">6. Availability of Service &amp; Modifications</h3>
+              <p>
+                We reserve the right to add, update, or remove listed clothing stores, introduce new features, or modify or discontinue any aspect of the Service at any time without prior notice.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">7. Governing Law</h3>
+              <p>
+                These Terms of Use shall be governed by and construed in accordance with applicable commercial and digital service laws, without regard to conflict-of-law principles.
+              </p>
+            </section>
+          `
+        },
+
+        termsAndConditions: {
+          title: 'Terms and Conditions',
+          html: `
+            <p class="text-xs text-gray-500">Last Updated: January ${YEAR} &bull; Arcknowledge &ndash; Online Clothing Stores</p>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">1. Agreement to Terms</h3>
+              <p>
+                These Terms and Conditions constitute a binding agreement between you and <strong>Arcknowledge &ndash; Online Clothing Stores</strong> governing your use of our web application and Progressive Web App directory. If you do not agree with any provision herein, please discontinue use of the application.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">2. Informational &amp; Discovery Purpose Only</h3>
+              <p>
+                Arcknowledge operates exclusively as an informational retail index and discovery directory. We do not manufacture, warehouse, sell, price, ship, or fulfill any clothing, footwear, or fashion accessories listed by the retailers in our directory.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">3. No Affiliation or Endorsement</h3>
+              <p>
+                Unless explicitly stated otherwise, Arcknowledge is completely independent and is <strong>not</strong> affiliated with, sponsored by, authorized by, or officially endorsed by any of the online clothing stores, fashion houses, or parent corporations featured in this directory. Inclusion in the directory does not constitute an official guarantee or endorsement of a retailer’s business practices.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">4. Third-Party Purchases at User’s Own Risk</h3>
+              <p>
+                When you click "Visit Store," you are redirected to an external third-party merchant website. Any browsing, account creation, order placement, payment processing, sizing selection, return, refund, or customer service interaction takes place <strong>exclusively between you and that third-party retailer at your own risk</strong>. You are responsible for verifying currency, international shipping availability, import taxes, and return policies before completing a purchase.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">5. Accuracy of Links &amp; Store Information</h3>
+              <p>
+                While we strive to maintain accurate store names, country classifications, and official website URLs, retailers frequently update regional domains, rebrand, or change shipping territories. Arcknowledge does not warrant that every external link will remain uninterrupted or error-free at all times.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">6. User Responsibilities</h3>
+              <p>
+                You agree to exercise standard online consumer due diligence—such as verifying HTTPS padlock security on checkout pages and reviewing merchant terms—when transacting on external websites accessed via this directory.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">7. Termination of Access &amp; Changes to Terms</h3>
+              <p>
+                We reserve the right to restrict access to any user who violates these Terms and Conditions or engages in abusive automated traffic. We may revise these Terms and Conditions from time to time; continued use of Arcknowledge following updates constitutes acceptance of the revised terms.
+              </p>
+            </section>
+
+            <section class="space-y-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-brand-black">8. Contact Information</h3>
+              <p>
+                If you are a brand representative requesting a link update, or a user reporting a broken retailer URL or legal question, please reach out to <strong>support@arcknowledge.app</strong>.
+              </p>
+            </section>
+          `
+        }
+      };
+
+      function openLegalModal(docKey) {
+        const doc = LEGAL_CONTENT[docKey];
+        if (!doc) return;
+
+        state.lastFocusedElement = document.activeElement;
+        dom.legalModalEyebrow.textContent = doc.eyebrow || 'Arcknowledge Legal';
+        dom.legalModalTitle.textContent = doc.title;
+        dom.legalModalBody.innerHTML = doc.html;
+        dom.legalModalBody.scrollTop = 0;
+
+        dom.legalModalBackdrop.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // Move keyboard focus into modal
+        setTimeout(() => {
+          dom.closeLegalModalBtn.focus();
+        }, 20);
+      }
+
+      function closeLegalModal() {
+        if (dom.legalModalBackdrop.classList.contains('hidden')) return;
+        dom.legalModalBackdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+
+        if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+          state.lastFocusedElement.focus();
+        }
+      }
+
+      /* =========================================================================
+         7. DYNAMIC PWA APP ICONS, INLINE WEB APP MANIFEST & SERVICE WORKER
+         ========================================================================= */
+      function generateAppIconDataURL(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Rounded square black background
+        const radius = Math.round(size * 0.22);
+        ctx.fillStyle = '#0F0F12';
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(size - radius, 0);
+        ctx.quadraticCurveTo(size, 0, size, radius);
+        ctx.lineTo(size, size - radius);
+        ctx.quadraticCurveTo(size, size, size - radius, size);
+        ctx.lineTo(radius, size);
+        ctx.quadraticCurveTo(0, size, 0, size - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle red accent border
+        ctx.strokeStyle = '#DC2626';
+        ctx.lineWidth = Math.max(2, Math.round(size * 0.03));
+        ctx.stroke();
+
+        // Stylized geometric white "A" monogram
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5, size * 0.18);
+        ctx.lineTo(size * 0.2, size * 0.8);
+        ctx.lineTo(size * 0.36, size * 0.8);
+        ctx.lineTo(size * 0.5, size * 0.49);
+        ctx.lineTo(size * 0.64, size * 0.8);
+        ctx.lineTo(size * 0.8, size * 0.8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Red inner triangle & apex dot
+        ctx.fillStyle = '#DC2626';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5, size * 0.57);
+        ctx.lineTo(size * 0.41, size * 0.76);
+        ctx.lineTo(size * 0.59, size * 0.76);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.21, size * 0.045, 0, Math.PI * 2);
+        ctx.fill();
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function setupDynamicPWAManifest() {
+        try {
+          const icon192 = generateAppIconDataURL(192);
+          const icon512 = generateAppIconDataURL(512);
+
+          // Inject Favicon & Apple Touch Icon
+          const favicon = document.createElement('link');
+          favicon.rel = 'icon';
+          favicon.type = 'image/png';
+          favicon.href = icon192;
+          document.head.appendChild(favicon);
+
+          const appleIcon = document.createElement('link');
+          appleIcon.rel = 'apple-touch-icon';
+          appleIcon.href = icon192;
+          document.head.appendChild(appleIcon);
+
+          // Build Web App Manifest JSON
+          const manifestObj = {
+            name: 'Arcknowledge - Online Clothing Stores',
+            short_name: 'Arcknowledge',
+            description:
+              'Global directory of 225+ curated online clothing stores across fashion, streetwear, luxury, activewear, kids, and resale.',
+            start_url: window.location.href,
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait-primary',
+            background_color: '#FFFFFF',
+            theme_color: '#0F0F12',
+            categories: ['shopping', 'lifestyle', 'fashion'],
+            icons: [
+              {
+                src: icon192,
+                sizes: '192x192',
+                type: 'image/png',
+                purpose: 'any maskable'
+              },
+              {
+                src: icon512,
+                sizes: '512x512',
+                type: 'image/png',
+                purpose: 'any maskable'
+              }
+            ]
+          };
+
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], {
+            type: 'application/manifest+json'
+          });
+          const manifestURL = URL.createObjectURL(manifestBlob);
+
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = manifestURL;
+          document.head.appendChild(manifestLink);
+        } catch (err) {
+          console.warn('Dynamic manifest setup skipped:', err);
+        }
+      }
+
+      function registerInlineServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        // Blob service workers require http/https origin
+        if (!window.location.protocol.startsWith('http')) return;
+
+        const swCode = `
+          const CACHE_NAME = 'arcknowledge-pwa-shell-v1';
+          const APP_URL = '${window.location.href.split('#')[0]}';
+
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => {
+                return cache.addAll([APP_URL]).catch(() => {});
+              })
+            );
+            self.skipWaiting();
+          });
+
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(
+                  keys.map((key) => {
+                    if (key !== CACHE_NAME) return caches.delete(key);
+                  })
+                )
+              )
+            );
+            self.clients.claim();
+          });
+
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              caches.match(event.request).then((cachedResponse) => {
+                const fetchPromise = fetch(event.request)
+                  .then((networkResponse) => {
+                    if (networkResponse && networkResponse.status === 200) {
+                      const clone = networkResponse.clone();
+                      caches.open(CACHE_NAME).then((cache) => {
+                        cache.put(event.request, clone).catch(() => {});
+                      });
+                    }
+                    return networkResponse;
+                  })
+                  .catch(() => cachedResponse);
+
+                return cachedResponse || fetchPromise;
+              })
+            );
+          });
+        `;
+
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch((err) => {
+            // Gracefully ignore in sandboxed preview iframes where blob SW scope is restricted
+            console.info('Service Worker registration notice:', err.message);
+          });
+        } catch (err) {
+          console.info('Service Worker initialization skipped:', err);
+        }
+      }
+
+      /* =========================================================================
+         8. EVENT LISTENERS & INITIALIZATION
+         ========================================================================= */
+      function bindEvents() {
+        // Set current year in footer and legal modals
+        dom.currentYear.textContent = String(YEAR);
+        document.querySelectorAll('.modal-year').forEach((el) => {
+          el.textContent = String(YEAR);
+        });
+
+        // Search input live filtering
+        dom.searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          if (state.searchQuery.length > 0) {
+            dom.clearSearchBtn.classList.remove('hidden');
+            dom.clearSearchBtn.classList.add('flex');
+          } else {
+            dom.clearSearchBtn.classList.add('hidden');
+            dom.clearSearchBtn.classList.remove('flex');
+          }
+          renderDirectory();
+        });
+
+        // Clear search button
+        dom.clearSearchBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          dom.searchInput.value = '';
+          dom.clearSearchBtn.classList.add('hidden');
+          dom.clearSearchBtn.classList.remove('flex');
+          dom.searchInput.focus();
+          renderDirectory();
+        });
+
+        // Country dropdown change
+        dom.countrySelect.addEventListener('change', (e) => {
+          setCountryFilter(e.target.value);
+        });
+
+        // Navbar Favourites toggle ("Favourites" <-> "All Stores")
+        dom.navFavBtn.addEventListener('click', () => {
+          state.viewMode = state.viewMode === 'FAVOURITES' ? 'ALL' : 'FAVOURITES';
+          updateNavTabsUI();
+          renderDirectory();
+        });
+
+        dom.brandHomeLink.addEventListener('click', () => {
+          resetAllFilters();
+        });
+
+        // Quick reset buttons
+        dom.resetFiltersQuickBtn.addEventListener('click', resetAllFilters);
+        dom.emptyStateActionBtn.addEventListener('click', resetAllFilters);
+
+        // Legal modal triggers
+        document.querySelectorAll('[data-legal-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openLegalModal(btn.dataset.legalModal);
+          });
+        });
+
+        // Close modal via X button, Done button, Backdrop click, or Escape key
+        dom.closeLegalModalBtn.addEventListener('click', closeLegalModal);
+        dom.doneLegalModalBtn.addEventListener('click', closeLegalModal);
+
+        dom.legalModalBackdrop.addEventListener('click', (e) => {
+          if (e.target === dom.legalModalBackdrop) {
+            closeLegalModal();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !dom.legalModalBackdrop.classList.contains('hidden')) {
+            closeLegalModal();
+          }
+        });
+
+        // PWA Install Prompt Handling
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+
+        if (isStandalone) {
+          dom.installAppBtn.classList.add('hidden');
+          dom.installAppBtn.classList.remove('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          state.deferredInstallPrompt = e;
+          if (!isStandalone) {
+            dom.installAppBtn.classList.remove('hidden');
+            dom.installAppBtn.classList.add('inline-flex');
+          }
+        });
+
+        dom.installAppBtn.addEventListener('click', async () => {
+          if (state.deferredInstallPrompt) {
+            state.deferredInstallPrompt.prompt();
+            const choiceResult = await state.deferredInstallPrompt.userChoice;
+            if (choiceResult && choiceResult.outcome === 'accepted') {
+              dom.installAppBtn.classList.add('hidden');
+              dom.installAppBtn.classList.remove('inline-flex');
+            }
+            state.deferredInstallPrompt = null;
+          } else {
+            openLegalModal('installGuide');
+          }
+        });
+
+        window.addEventListener('appinstalled', () => {
+          state.deferredInstallPrompt = null;
+          dom.installAppBtn.classList.add('hidden');
+          dom.installAppBtn.classList.remove('inline-flex');
+        });
+
+        // Online / Offline status indicator
+        function updateNetworkStatus() {
+          if (navigator.onLine) {
+            dom.offlineBanner.classList.add('hidden');
+          } else {
+            dom.offlineBanner.classList.remove('hidden');
+          }
+        }
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+        updateNetworkStatus();
+      }
+
+      // Bootstrap Application
+      function init() {
+        setupDynamicPWAManifest();
+        registerInlineServiceWorker();
+        populateCountryFilters();
+        updateFavouritesBadge();
+        updateNavTabsUI();
+        bindEvents();
+        renderDirectory();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
+```
