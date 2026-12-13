@@ -104,7 +104,7 @@
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 truncate">
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-brand-red uppercase tracking-wide">Local &amp; Fast</span>
-          <span class="truncate font-medium">Support your neighbourhood Tuckshop — Free listing for all local shops!</span>
+          <span class="truncate font-medium">Support your neighbourhood Tuckshop — Partner listing only R31.00/month!</span>
         </div>
         <div class="hidden sm:flex items-center gap-3 shrink-0 text-white/90">
           <span id="db-mode-badge" class="inline-flex items-center gap-1.5 text-[11px] bg-black/20 px-2.5 py-0.5 rounded-full">
@@ -209,7 +209,7 @@
           </p>
           <div class="mt-4 inline-flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1.5 rounded-full">
             <i data-lucide="badge-check" class="w-4 h-4"></i>
-            <span>100% Free Listing &amp; Catalogue for All Tuckshop Businesses</span>
+            <span>Tuckshop Partner Plan: R31.00/month &bull; Up to 20 Products</span>
           </div>
         </div>
 
@@ -219,7 +219,7 @@
           <ul class="space-y-2.5 text-sm">
             <li><button onclick="navigateTo('home')" class="hover:text-white transition">Browse Tuckshops &amp; Deals</button></li>
             <li><button onclick="openAuthModal('user-register')" class="hover:text-white transition">Create Shopper Account</button></li>
-            <li><button onclick="openAuthModal('biz-register')" class="hover:text-white transition text-brand-red font-semibold">Register Your Tuckshop (Free)</button></li>
+            <li><button onclick="openAuthModal('biz-register')" class="hover:text-white transition text-brand-red font-semibold">Register Your Tuckshop (R31/mo)</button></li>
             <li><button onclick="openAuthModal('biz-login')" class="hover:text-white transition">Tuckshop Business Sign In</button></li>
           </ul>
         </div>
@@ -364,7 +364,37 @@
 
     async function triggerPWAInstall() {
       if (!deferredPrompt) {
-        showToast('To install: tap your browser menu and select "Add to Home Screen".', 'info');
+        openModal('Install Arcknowledge App', `
+          <div class="space-y-4 text-xs text-gray-600 leading-relaxed">
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-brand-lightRed/70 border border-red-100">
+              <div class="w-11 h-11 rounded-2xl bg-brand-red flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+                  <path d="M48 16C32 16 20 25 18 39C17.4 42.5 19 46 22 47.5C36 50 48 37.5 48 16Z" fill="#FFFFFF"/>
+                  <path d="M17 47C23.5 39.5 31 32.5 40.5 24.5" stroke="#E31837" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <div class="font-display font-bold text-sm text-gray-900">Arcknowledge - Tuckshop Shopping</div>
+                <div class="text-brand-red font-semibold">Install for instant home-screen access</div>
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200">
+                <strong class="text-gray-900 block mb-0.5">iPhone / iPad (Safari):</strong>
+                Tap the <strong>Share</strong> icon in the bottom toolbar, scroll down, and tap <strong>"Add to Home Screen"</strong>.
+              </div>
+              <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200">
+                <strong class="text-gray-900 block mb-0.5">Android (Chrome / Edge):</strong>
+                Tap the <strong>three-dots menu (&vellip;)</strong> in the top-right corner and select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.
+              </div>
+              <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200">
+                <strong class="text-gray-900 block mb-0.5">Desktop (Chrome / Edge):</strong>
+                Click the <strong>Install icon</strong> in the right side of the browser address bar.
+              </div>
+            </div>
+            <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-brand-red text-white font-bold text-xs">Got It</button>
+          </div>
+        `, 'max-w-md');
         return;
       }
       deferredPrompt.prompt();
@@ -446,6 +476,8 @@
             exteriorImage: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=900&q=80',
             password: 'Shop123!',
             verified: true,
+            subscriptionStatus: 'Active',
+            subscriptionAmount: 31.00,
             suspended: false,
             foundersAndManagers: [
               { name: 'Sipho Khumalo', role: 'Founder & Owner' },
@@ -467,6 +499,8 @@
             exteriorImage: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=900&q=80',
             password: 'Shop123!',
             verified: true,
+            subscriptionStatus: 'Active',
+            subscriptionAmount: 31.00,
             suspended: false,
             foundersAndManagers: [
               { name: 'Kabelo Molefe', role: 'Founder' },
@@ -488,6 +522,8 @@
             exteriorImage: 'https://images.unsplash.com/photo-1534723452862-4c874018d66d?auto=format&fit=crop&w=900&q=80',
             password: 'Shop123!',
             verified: true,
+            subscriptionStatus: 'Active',
+            subscriptionAmount: 31.00,
             suspended: false,
             foundersAndManagers: [
               { name: 'Zanele Maseko', role: 'Founder & Manager' }
@@ -697,6 +733,8 @@
         sortBy: 'featured' // 'featured', 'price-asc', 'price-desc'
       },
       adminTab: 'businesses', // 'businesses', 'users', 'broadcast', 'supabase'
+      adminBizEmailSearch: '',
+      adminUserEmailSearch: '',
       selectedShopDetailId: null
     };
 
@@ -1007,7 +1045,7 @@
           <div class="space-y-4">
             <div class="flex gap-2 p-1 bg-gray-100 rounded-2xl text-xs font-bold">
               <button onclick="openAuthModal('biz-login')" class="flex-1 py-2 rounded-xl bg-white text-brand-red shadow-xs">Tuckshop Sign In</button>
-              <button onclick="openAuthModal('biz-register')" class="flex-1 py-2 rounded-xl text-gray-600">Register Tuckshop (Free)</button>
+              <button onclick="openAuthModal('biz-register')" class="flex-1 py-2 rounded-xl text-gray-600">Register Tuckshop (R31/mo)</button>
             </div>
             <form onsubmit="submitBizLogin(event)" class="space-y-3.5">
               <div>
@@ -1026,11 +1064,14 @@
           </div>
         `, 'max-w-md');
       } else if (mode === 'biz-register') {
-        openModal('Register Your Tuckshop (100% Free)', `
+        openModal('Register Your Tuckshop (R31.00 / Month)', `
           <div class="space-y-4">
-            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-800 flex items-center gap-2.5">
-              <i data-lucide="sparkles" class="w-5 h-5 text-emerald-600 shrink-0"></i>
-              <span><strong>Zero Listing Fees!</strong> Arcknowledge - Tuckshop Shopping is completely free for any Tuckshop business. Upload up to 20 products once verified.</span>
+            <div class="bg-brand-lightRed border border-red-200 rounded-2xl p-3.5 text-xs text-gray-800 flex items-start gap-3">
+              <i data-lucide="credit-card" class="w-5 h-5 text-brand-red shrink-0 mt-0.5"></i>
+              <div>
+                <strong class="text-brand-red block text-sm">Tuckshop Partner Subscription: R31.00 / month</strong>
+                <span>Affordable flat monthly subscription with zero commission on orders. Upload up to 20 products (5 photos per item) once verified.</span>
+              </div>
             </div>
             <form onsubmit="submitBizRegister(event)" class="space-y-3.5">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1117,8 +1158,13 @@
                 <input type="password" name="password" required minlength="6" placeholder="Create a secure shop password" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brand-red outline-none text-sm" />
               </div>
 
+              <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 text-[11px] text-gray-600 flex items-center justify-between">
+                <span>Monthly Tuckshop Subscription Plan</span>
+                <strong class="text-gray-900 text-xs">R31.00 / month</strong>
+              </div>
+
               <button type="submit" class="w-full py-3 rounded-xl bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm shadow-md transition">
-                Submit Tuckshop Registration
+                Submit Tuckshop Registration (R31.00/mo)
               </button>
             </form>
           </div>
@@ -1279,6 +1325,8 @@
         exteriorImage: exteriorImg,
         password: fd.get('password'),
         verified: false, // Pending admin verification (or can be verified in Admin Dashboard)
+        subscriptionStatus: 'Pending Payment',
+        subscriptionAmount: 31.00,
         suspended: false,
         foundersAndManagers,
         createdAt: new Date().toISOString()
@@ -1290,7 +1338,7 @@
       closeModal();
       setSession({ role: 'business', id: newBiz.id });
       navigateTo('home');
-      showToast('Tuckshop registered! Status: Pending Admin Verification.', 'success');
+      showToast('Tuckshop registered (R31.00/mo plan)! Status: Pending Verification.', 'success');
     }
 
     function handleSignOut() {
@@ -1387,8 +1435,12 @@
                 <a href="#products-catalogue" class="px-5 py-2.5 rounded-full bg-white text-brand-red font-bold text-sm shadow-md hover:bg-gray-100 transition">
                   Start Shopping
                 </a>
+                <button onclick="triggerPWAInstall()" class="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-md transition inline-flex items-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Install App</span>
+                </button>
                 <button onclick="openAuthModal('biz-register')" class="px-5 py-2.5 rounded-full bg-black/30 hover:bg-black/45 border border-white/25 text-white font-semibold text-sm transition">
-                  List Your Tuckshop Free
+                  List Your Tuckshop (R31/mo)
                 </button>
               </div>
             </div>
@@ -2274,6 +2326,9 @@
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${biz.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
                     ${biz.verified ? 'Verified Tuckshop' : 'Pending Verification'}
                   </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${biz.subscriptionStatus === 'Active' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-red-50 text-brand-red border border-red-200'}">
+                    Plan: R31.00/mo (${escapeHTML(biz.subscriptionStatus || 'Active')})
+                  </span>
                 </div>
                 <p class="text-xs text-gray-500 mt-1">Reg: ${escapeHTML(biz.regNumber)} &bull; ${escapeHTML(biz.openHours)}</p>
                 <p class="text-xs text-gray-500">${escapeHTML(biz.address)}</p>
@@ -2306,16 +2361,8 @@
           <!-- Quick KPI Row -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-              <span class="text-xs text-gray-500">Catalogue Capacity</span>
-              <div class="font-display font-extrabold text-2xl text-gray-900 mt-1">${myProducts.length} <span class="text-xs font-normal text-gray-400">/ 20</span></div>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-              <span class="text-xs text-gray-500">Pending Orders</span>
-              <div class="font-display font-extrabold text-2xl text-amber-600 mt-1">${myOrders.filter(o => o.status === 'Pending').length}</div>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-              <span class="text-xs text-gray-500">Completed Deliveries</span>
-              <div class="font-display font-extrabold text-2xl text-emerald-600 mt-1">${myOrders.filter(o => o.status === 'Delivered').length}</div>
+              <span class="text-xs text-gray-500">Monthly Subscription</span>
+              <div class="font-display font-extrabold text-lg text-gray-900 mt-1">R31.00 <span class="text-xs font-semibold ${biz.subscriptionStatus === 'Active' ? 'text-emerald-600' : 'text-amber-600'}">(${escapeHTML(biz.subscriptionStatus || 'Active')})</span></div>
             </div>
             <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
               <span class="text-xs text-gray-500">Delivery Policy</span>
@@ -2696,8 +2743,8 @@
         openModal('Terms and Conditions', `
           <div class="space-y-4 text-xs text-gray-600 leading-relaxed">
             <p class="font-semibold text-gray-900">Arcknowledge - Tuckshop Shopping Merchant &amp; Consumer Agreement</p>
-            <h4 class="font-display font-bold text-sm text-gray-900">1. Free Business Participation</h4>
-            <p>Registration and product listing on Arcknowledge - Tuckshop Shopping is 100% free of subscription or listing charges for all qualifying neighbourhood Tuckshop businesses. Verification requires a valid exterior photograph of the physical Tuckshop premises and accurate registration details.</p>
+            <h4 class="font-display font-bold text-sm text-gray-900">1. Business Subscription &amp; Participation (R31.00 / Month)</h4>
+            <p>Tuckshop business accounts on Arcknowledge - Tuckshop Shopping operate on a flat subscription fee of <strong>R31.00 per month</strong> with zero per-order commission fees. Verification requires an active R31.00/month subscription, a valid exterior photograph of the physical Tuckshop premises, and accurate business registration details.</p>
             <h4 class="font-display font-bold text-sm text-gray-900">2. Delivery Fees, Free Delivery &amp; Collections</h4>
             <p>Each Tuckshop independently sets either a flat delivery fee (with an optional free-delivery order total threshold) or specifies that no delivery is provided (in-store collection only). These terms are displayed transparently prior to order placement.</p>
             <h4 class="font-display font-bold text-sm text-gray-900">3. Order Fulfillment &amp; Receipts</h4>
@@ -2802,9 +2849,44 @@
     }
 
     function renderAdminBusinessesTab(db) {
+      const q = (appState.adminBizEmailSearch || '').trim().toLowerCase();
+      const filteredBusinesses = q
+        ? db.businesses.filter(b => (b.contactEmail || '').toLowerCase().includes(q))
+        : db.businesses;
+
       return `
         <div class="space-y-4">
-          ${db.businesses.map(biz => `
+          <!-- Business Account Email Search Bar -->
+          <div class="bg-white rounded-2xl p-3.5 border border-gray-200 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="email"
+                id="admin-biz-email-search"
+                value="${escapeHTML(appState.adminBizEmailSearch || '')}"
+                oninput="handleAdminBizEmailSearch(this.value)"
+                placeholder="Search business accounts by email..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-gray-50 focus:bg-white border border-gray-200 focus:border-brand-red text-xs sm:text-sm outline-none transition"
+              />
+              ${q ? `
+                <button onclick="handleAdminBizEmailSearch('')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700" title="Clear search">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+            <div class="text-xs font-semibold text-gray-500 px-1 shrink-0">
+              Showing <strong class="text-gray-900">${filteredBusinesses.length}</strong> of ${db.businesses.length} businesses
+            </div>
+          </div>
+
+          ${filteredBusinesses.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-gray-200">
+              <p class="text-sm font-bold text-gray-800">No business accounts found matching "${escapeHTML(appState.adminBizEmailSearch)}"</p>
+              <p class="text-xs text-gray-500 mt-1">Search by full or partial business email address.</p>
+            </div>
+          ` : filteredBusinesses.map(biz => {
+            const subStatus = biz.subscriptionStatus || 'Active';
+            return `
             <div class="bg-white rounded-3xl p-5 border ${biz.suspended ? 'border-red-300 bg-red-50/30' : 'border-gray-200'} shadow-card flex flex-col lg:flex-row gap-4 justify-between">
               <div class="flex gap-4">
                 <img src="${escapeHTML(biz.exteriorImage)}" alt="${escapeHTML(biz.businessName)}" class="w-20 h-20 rounded-2xl object-cover border border-gray-200 shrink-0" />
@@ -2814,14 +2896,20 @@
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${biz.verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                       ${biz.verified ? 'Verified' : 'Unverified'}
                     </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${subStatus === 'Active' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-900'}">
+                      R31.00/mo &bull; ${escapeHTML(subStatus)}
+                    </span>
                     ${biz.suspended ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-red text-white">Suspended</span>` : ''}
                   </div>
-                  <p class="text-xs text-gray-500">Reg: ${escapeHTML(biz.regNumber)} &bull; ${escapeHTML(biz.contactEmail)} &bull; ${escapeHTML(biz.contactPhone)}</p>
+                  <p class="text-xs text-gray-500">Reg: ${escapeHTML(biz.regNumber)} &bull; <strong class="text-gray-700">${escapeHTML(biz.contactEmail)}</strong> &bull; ${escapeHTML(biz.contactPhone)}</p>
                   <p class="text-xs text-gray-500">${escapeHTML(biz.address)} &bull; ${escapeHTML(biz.openHours)}</p>
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 self-start lg:self-center">
+                <button onclick="adminToggleBizSubscription('${biz.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${subStatus === 'Active' ? 'bg-blue-50 text-blue-800 border border-blue-200' : 'bg-blue-600 text-white'}">
+                  ${subStatus === 'Active' ? 'Set Sub Pending' : 'Mark R31 Paid'}
+                </button>
                 <button onclick="adminToggleBizVerify('${biz.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${biz.verified ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-600 text-white'}">
                   ${biz.verified ? 'Revoke Verify' : 'Verify Shop'}
                 </button>
@@ -2836,9 +2924,31 @@
                 </button>
               </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `;
+    }
+
+    function handleAdminBizEmailSearch(val) {
+      appState.adminBizEmailSearch = val;
+      renderMainView();
+      const input = document.getElementById('admin-biz-email-search');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function adminToggleBizSubscription(bizId) {
+      const db = loadDB();
+      const biz = db.businesses.find(b => b.id === bizId);
+      if (!biz) return;
+      biz.subscriptionStatus = (biz.subscriptionStatus || 'Active') === 'Active' ? 'Pending Payment' : 'Active';
+      biz.subscriptionAmount = 31.00;
+      saveDB(db);
+      renderMainView();
+      showToast(`${biz.businessName} R31.00/mo subscription set to ${biz.subscriptionStatus}.`, 'success');
     }
 
     function adminToggleBizVerify(bizId) {
@@ -2929,16 +3039,49 @@
     }
 
     function renderAdminUsersTab(db) {
+      const q = (appState.adminUserEmailSearch || '').trim().toLowerCase();
+      const filteredUsers = q
+        ? db.users.filter(u => (u.email || '').toLowerCase().includes(q))
+        : db.users;
+
       return `
         <div class="space-y-3">
-          ${db.users.map(u => `
+          <!-- User Account Email Search Bar -->
+          <div class="bg-white rounded-2xl p-3.5 border border-gray-200 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="email"
+                id="admin-user-email-search"
+                value="${escapeHTML(appState.adminUserEmailSearch || '')}"
+                oninput="handleAdminUserEmailSearch(this.value)"
+                placeholder="Search user accounts by email..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-gray-50 focus:bg-white border border-gray-200 focus:border-brand-red text-xs sm:text-sm outline-none transition"
+              />
+              ${q ? `
+                <button onclick="handleAdminUserEmailSearch('')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700" title="Clear search">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+            <div class="text-xs font-semibold text-gray-500 px-1 shrink-0">
+              Showing <strong class="text-gray-900">${filteredUsers.length}</strong> of ${db.users.length} users
+            </div>
+          </div>
+
+          ${filteredUsers.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-gray-200">
+              <p class="text-sm font-bold text-gray-800">No user accounts found matching "${escapeHTML(appState.adminUserEmailSearch)}"</p>
+              <p class="text-xs text-gray-500 mt-1">Search by full or partial shopper email address.</p>
+            </div>
+          ` : filteredUsers.map(u => `
             <div class="bg-white rounded-3xl p-4 sm:p-5 border ${u.suspended ? 'border-red-300 bg-red-50/30' : 'border-gray-200'} shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div class="flex items-center gap-2">
                   <h3 class="font-display font-bold text-base text-gray-900">${escapeHTML(u.fullName)}</h3>
                   ${u.suspended ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-red text-white">Suspended</span>` : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Active</span>`}
                 </div>
-                <p class="text-xs text-gray-500 mt-0.5">${escapeHTML(u.email)} &bull; ${escapeHTML(u.phone)}</p>
+                <p class="text-xs text-gray-500 mt-0.5"><strong class="text-gray-700">${escapeHTML(u.email)}</strong> &bull; ${escapeHTML(u.phone)}</p>
                 <p class="text-xs text-gray-500">${escapeHTML(u.address)}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -2954,204 +3097,13 @@
       `;
     }
 
-    function openAdminEditUserModal(userId) {
-      const db = loadDB();
-      const u = db.users.find(x => x.id === userId);
-      if (!u) return;
-      openModal(`Edit Shopper: ${u.fullName}`, `
-        <form onsubmit="submitAdminEditUser(event, '${u.id}')" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-bold text-gray-700 mb-1">Full Name</label>
-            <input type="text" name="fullName" required value="${escapeHTML(u.fullName)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
-          </div>
-          <div>
-            <label class="block font-bold text-gray-700 mb-1">Email</label>
-            <input type="email" name="email" required value="${escapeHTML(u.email)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
-          </div>
-          <div>
-            <label class="block font-bold text-gray-700 mb-1">Phone / WhatsApp</label>
-            <input type="text" name="phone" required value="${escapeHTML(u.phone)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
-          </div>
-          <div>
-            <label class="block font-bold text-gray-700 mb-1">Address</label>
-            <input type="text" name="address" required value="${escapeHTML(u.address)}" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
-          </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-red text-white font-bold text-sm">Save Shopper Changes</button>
-        </form>
-      `, 'max-w-md');
-    }
-
-    function submitAdminEditUser(e, userId) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const db = loadDB();
-      const u = db.users.find(x => x.id === userId);
-      if (u) {
-        u.fullName = fd.get('fullName').trim();
-        u.email = fd.get('email').trim();
-        u.phone = fd.get('phone').trim();
-        u.address = fd.get('address').trim();
-        saveDB(db);
-      }
-      closeModal();
+    function handleAdminUserEmailSearch(val) {
+      appState.adminUserEmailSearch = val;
       renderMainView();
-      showToast('Shopper account updated.', 'success');
-    }
-
-    function adminToggleUserSuspend(userId) {
-      const db = loadDB();
-      const u = db.users.find(x => x.id === userId);
-      if (!u) return;
-      u.suspended = !u.suspended;
-      saveDB(db);
-      renderMainView();
-      showToast(`Shopper ${u.fullName} ${u.suspended ? 'suspended' : 'unsuspended'}.`, 'info');
-    }
-
-    function adminDeleteUser(userId) {
-      const db = loadDB();
-      db.users = db.users.filter(x => x.id !== userId);
-      saveDB(db);
-      renderMainView();
-      showToast('Shopper account deleted.', 'info');
-    }
-
-    function renderAdminBroadcastTab(db) {
-      const broadcasts = db.messages.filter(m => m.recipientType !== 'direct');
-      return `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white rounded-3xl p-6 border border-gray-200 shadow-card">
-            <h3 class="font-display font-bold text-base text-gray-900 mb-3">Send Platform Broadcast</h3>
-            <form onsubmit="submitAdminBroadcast(event)" class="space-y-3.5">
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Target Audience</label>
-                <select name="recipientType" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm outline-none">
-                  <option value="all">All Users &amp; Tuckshop Businesses</option>
-                  <option value="users">Shoppers (Users) Only</option>
-                  <option value="businesses">Tuckshop Businesses Only</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Announcement Subject</label>
-                <input type="text" name="subject" required placeholder="e.g. Weekend Free Delivery Promo!" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Broadcast Message</label>
-                <textarea name="body" rows="4" required placeholder="Write your message to users or businesses..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none"></textarea>
-              </div>
-              <button type="submit" class="w-full py-3 rounded-xl bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm shadow-md">
-                Send Broadcast Now
-              </button>
-            </form>
-          </div>
-
-          <div class="space-y-3">
-            <h3 class="font-display font-bold text-base text-gray-900">Sent Broadcast History (${broadcasts.length})</h3>
-            ${broadcasts.map(b => `
-              <div class="bg-white rounded-2xl p-4 border border-gray-200 text-xs space-y-1">
-                <div class="flex justify-between">
-                  <span class="px-2 py-0.5 rounded-full bg-brand-lightRed text-brand-red font-bold uppercase text-[10px]">To: ${escapeHTML(b.recipientType)}</span>
-                  <span class="text-gray-400">${new Date(b.createdAt).toLocaleString()}</span>
-                </div>
-                <div class="font-bold text-gray-900 pt-1">${escapeHTML(b.subject)}</div>
-                <p class="text-gray-600">${escapeHTML(b.body)}</p>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function submitAdminBroadcast(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const db = loadDB();
-      const target = fd.get('recipientType');
-      db.messages.unshift({
-        id: 'msg_' + Date.now(),
-        senderRole: 'admin',
-        senderId: 'admin',
-        senderName: 'Arcknowledge Official',
-        recipientType: target,
-        recipientId: target,
-        subject: fd.get('subject').trim(),
-        body: fd.get('body').trim(),
-        createdAt: new Date().toISOString()
-      });
-      saveDB(db);
-      renderMainView();
-      showToast('Broadcast message delivered to Inboxes!', 'success');
-    }
-
-    function renderAdminSupabaseTab() {
-      const currentUrl = localStorage.getItem(STORAGE_KEYS.SB_URL) || '';
-      const currentKey = localStorage.getItem(STORAGE_KEYS.SB_KEY) || '';
-      const sqlSchema = `-- Run this in your Supabase SQL Editor to enable live cloud sync
-create table if not exists public.arcknowledge_state (
-  id text primary key,
-  payload jsonb not null,
-  updated_at timestamptz default now()
-);
-
-alter table public.arcknowledge_state enable row level security;
-
-create policy "Allow public read/write for Arcknowledge PWA"
-  on public.arcknowledge_state
-  for all
-  using (true)
-  with check (true);`;
-
-      return `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white rounded-3xl p-6 border border-gray-200 shadow-card space-y-4">
-            <div>
-              <h3 class="font-display font-bold text-base text-gray-900">Supabase Project Configuration</h3>
-              <p class="text-xs text-gray-500 mt-1">Connect your live Supabase backend. When left blank, the app runs seamlessly in Instant Local Mode.</p>
-            </div>
-            <form onsubmit="saveSupabaseConfig(event)" class="space-y-3.5">
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Supabase Project URL</label>
-                <input type="url" name="sbUrl" value="${escapeHTML(currentUrl)}" placeholder="https://your-project-ref.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none focus:border-brand-red" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Supabase Anon Public Key</label>
-                <input type="text" name="sbKey" value="${escapeHTML(currentKey)}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none focus:border-brand-red" />
-              </div>
-              <div class="flex gap-2">
-                <button type="submit" class="flex-1 py-3 rounded-xl bg-brand-red hover:bg-brand-darkRed text-white font-bold text-xs shadow-sm">
-                  Save &amp; Connect Supabase
-                </button>
-                <button type="button" onclick="clearSupabaseConfig()" class="px-4 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs">
-                  Disconnect
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="bg-brand-charcoal text-gray-200 rounded-3xl p-6 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-display font-bold text-sm text-white">Supabase Table Setup SQL</h3>
-              <button onclick="copySQLSchema()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white">Copy SQL</button>
-            </div>
-            <pre id="sb-sql-code" class="text-[11px] bg-black/40 p-3.5 rounded-2xl overflow-x-auto text-emerald-300 leading-relaxed">${escapeHTML(sqlSchema)}</pre>
-          </div>
-        </div>
-      `;
-    }
-
-    function saveSupabaseConfig(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const url = fd.get('sbUrl').trim();
-      const key = fd.get('sbKey').trim();
-      localStorage.setItem(STORAGE_KEYS.SB_URL, url);
-      localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
-      const ok = initSupabase();
-      if (ok) {
-        syncToSupabaseIfConfigured(loadDB());
-        showToast('Supabase configuration saved and connected!', 'success');
-      } else {
-        showToast('Saved config. Enter both valid URL and Anon Key to connect.', 'info');
+      const input = document.getElementById('admin-user-email-search');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
       }
     }
 
