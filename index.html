@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#E31837" />
+  <meta name="description" content="Arcknowledge - Shop MODISHA: Same-hour groceries, local store errands, and community delivery across Shakung, Shakunyaneng, Moiletswane, and Dipompong." />
+  <title>Arcknowledge - Shop MODISHA | Community Errands &amp; Delivery</title>
+
+  <!-- Inline SVG Data-URI Favicon & Apple Touch Icon: Solid Red (#E31837) with Medium White Leaf Centered -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23E31837'/%3E%3Cpath d='M360 152C264 152 184 212 168 304C165 322 179 336 197 333C289 317 349 237 349 163C349 157 354 152 360 152Z' fill='%23FFFFFF'/%3E%3Cpath d='M162 348C198 302 248 260 312 218' stroke='%23E31837' stroke-width='18' stroke-linecap='round'/%3E%3Cpath d='M152 358C170 335 188 316 208 300' stroke='%23FFFFFF' stroke-width='20' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23E31837'/%3E%3Cpath d='M360 152C264 152 184 212 168 304C165 322 179 336 197 333C289 317 349 237 349 163C349 157 354 152 360 152Z' fill='%23FFFFFF'/%3E%3Cpath d='M162 348C198 302 248 260 312 218' stroke='%23E31837' stroke-width='18' stroke-linecap='round'/%3E%3Cpath d='M152 358C170 335 188 316 208 300' stroke='%23FFFFFF' stroke-width='20' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              red: '#E31837',
+              darkRed: '#C2122D',
+              softRed: '#FFF1F3',
+              green: '#10B981',
+              ink: '#0F172A',
+              slate: '#475569',
+              snow: '#F8FAFC',
+            }
+          },
+          boxShadow: {
+            'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
+            'card-hover': '0 14px 30px -6px rgba(227, 24, 55, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-brand-snow text-brand-ink antialiased selection:bg-brand-red selection:text-white">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- PWA INSTALL BANNER (Shown when beforeinstallprompt fires) -->
+  <div id="pwa-install-banner" class="hidden bg-slate-900 text-white px-4 py-2.5 text-xs sm:text-sm border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-6 h-6 rounded-lg bg-brand-red flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.5 4.5C13.5 4.5 8.2 8.3 7.2 14.2C7 15.4 7.9 16.4 9.1 16.2C15 15.2 18.8 9.9 18.8 5.2C18.8 4.8 19.1 4.5 19.5 4.5Z"/>
+          </svg>
+        </span>
+        <span class="truncate font-medium">Install <strong>Arcknowledge - Shop MODISHA</strong> on your device for instant errand updates.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="triggerPWAInstall()" class="bg-brand-red hover:bg-brand-darkRed text-white font-bold px-3 py-1 rounded-lg text-xs cursor-pointer transition">Install</button>
+        <button onclick="dismissInstallBanner()" class="text-slate-400 hover:text-white px-1.5 py-0.5 text-xs cursor-pointer">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPACT SINGLE-ROW STICKY TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Identity: Arcknowledge with Shop MODISHA stacked directly underneath -->
+      <a href="#" onclick="navigateHome(event)" class="flex items-center gap-2 sm:gap-2.5 group focus:outline-none shrink-0 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-red flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform shrink-0">
+          <!-- Medium White Leaf Centered -->
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.8 5.2C13.8 5.2 9.4 8.4 8.5 13.3C8.3 14.3 9.1 15.2 10.1 15C15 14.1 18.2 9.7 18.2 5.7C18.2 5.4 18.5 5.2 18.8 5.2Z"/>
+            <path d="M7.8 16.2C10 13.5 12.8 11 16.5 8.5" stroke="#E31837" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M7 17C8.2 15.5 9.5 14.2 11 13" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="flex flex-col leading-none">
+          <span class="font-display font-extrabold text-sm sm:text-lg tracking-tight text-slate-950 whitespace-nowrap">Arcknowledge</span>
+          <span class="text-[10px] sm:text-xs font-extrabold tracking-wider uppercase text-brand-red mt-0.5 whitespace-nowrap">Shop MODISHA</span>
+        </div>
+      </a>
+
+      <!-- Right Action Buttons (Compact single-row fit without wrapping) -->
+      <div id="header-auth-controls" class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Populated dynamically based on session state -->
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION VIEWPORT -->
+  <main id="app-main" class="flex-1">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- FOOTER WITH BRANDING & LEGAL MODALS -->
+  <footer class="bg-white border-t border-slate-200 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-100">
+        <!-- Brand Column: Arcknowledge with Shop MODISHA stacked underneath -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-red flex items-center justify-center shadow-xs shrink-0">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.8 5.2C13.8 5.2 9.4 8.4 8.5 13.3C8.3 14.3 9.1 15.2 10.1 15C15 14.1 18.2 9.7 18.2 5.7C18.2 5.4 18.5 5.2 18.8 5.2Z"/>
+                <path d="M7.8 16.2C10 13.5 12.8 11 16.5 8.5" stroke="#E31837" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M7 17C8.2 15.5 9.5 14.2 11 13" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="flex flex-col leading-none">
+              <span class="font-display font-extrabold text-xl text-slate-950">Arcknowledge</span>
+              <span class="text-xs font-extrabold tracking-wider uppercase text-brand-red mt-0.5">Shop MODISHA</span>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Fast local grocery shopping, store pickups, and community errand coordination built for local households and runners.
+          </p>
+          <button onclick="triggerPWAInstall()" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+            <svg class="w-4 h-4 text-brand-red" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+            <span>Install PWA App</span>
+          </button>
+        </div>
+
+        <!-- Communities -->
+        <div>
+          <h4 class="font-bold text-slate-950 text-xs uppercase tracking-wider mb-4">Communities Served</h4>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>Shakung</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>Shakunyaneng</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>Moiletswane</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>Dipompong</li>
+          </ul>
+        </div>
+
+        <!-- Accounts & Portals -->
+        <div>
+          <h4 class="font-bold text-slate-950 text-xs uppercase tracking-wider mb-4">Accounts &amp; Portals</h4>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li><button onclick="switchMainView('auth', 'user', 'signin')" class="hover:text-brand-red transition cursor-pointer">Customer Sign In / Register</button></li>
+            <li><button onclick="switchMainView('auth', 'runner', 'signin')" class="hover:text-brand-red transition cursor-pointer">Errand Runner Sign In / Register</button></li>
+            <li><button onclick="switchMainView('forgot', 'user')" class="hover:text-brand-red transition cursor-pointer">Forgot Password Recovery</button></li>
+          </ul>
+        </div>
+
+        <!-- Legal Modals -->
+        <div>
+          <h4 class="font-bold text-slate-950 text-xs uppercase tracking-wider mb-4">Legal &amp; Policies</h4>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li><button onclick="openModal('privacy-modal')" class="hover:text-brand-red transition cursor-pointer">Privacy Policy</button></li>
+            <li><button onclick="openModal('terms-use-modal')" class="hover:text-brand-red transition cursor-pointer">Terms of Use</button></li>
+            <li><button onclick="openModal('terms-conditions-modal')" class="hover:text-brand-red font-semibold text-slate-800 transition cursor-pointer">Terms and Conditions</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>&copy; <span id="current-year"></span> Arcknowledge - Shop MODISHA. All rights reserved.</p>
+        <p class="font-medium text-slate-600">Shakung &bull; Shakunyaneng &bull; Moiletswane &bull; Dipompong</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS: TASK MESSAGING, PRIVACY POLICY, TERMS OF USE, TERMS & ADMIN  -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. IN-APP TASK MESSAGING MODAL -->
+  <div id="chat-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh] animate-fade-up">
+      <div class="bg-brand-red text-white px-6 py-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[10px] uppercase tracking-wider font-extrabold bg-white/20 px-2.5 py-0.5 rounded-full">Task Messages</span>
+          <h3 id="chat-task-title" class="font-display font-bold text-lg mt-1 truncate">Task Title</h3>
+          <p id="chat-participants" class="text-xs text-red-100 truncate">Customer &amp; Errand Runner</p>
+        </div>
+        <button onclick="closeModal('chat-modal')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="chat-messages-list" class="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-50 min-h-[260px]"></div>
+
+      <form onsubmit="handleSendMessage(event)" class="p-4 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input type="hidden" id="chat-task-id" />
+        <input id="chat-input" type="text" required placeholder="Write a message about this task..." class="flex-1 bg-slate-100 border border-transparent focus:border-brand-red focus:bg-white rounded-2xl px-4 py-3 text-sm outline-none transition" />
+        <button type="submit" class="bg-brand-red hover:bg-brand-darkRed text-white font-bold px-5 py-3 rounded-2xl text-sm transition cursor-pointer shrink-0">
+          Send
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. PRIVACY POLICY MODAL (POPIA) -->
+  <div id="privacy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[88vh] animate-fade-up">
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-red">POPIA Compliant</span>
+          <h3 class="font-display font-bold text-xl text-slate-950">Privacy Policy</h3>
+        </div>
+        <button onclick="closeModal('privacy-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <p class="font-semibold text-slate-950">Arcknowledge - Shop MODISHA Privacy Policy</p>
+        <p>We process personal information in alignment with South Africa's Protection of Personal Information Act (POPIA). Information is collected strictly to operate local errand matching and community delivery across Shakung, Shakunyaneng, Moiletswane, and Dipompong.</p>
+        <h4 class="font-bold text-slate-950 pt-1">1. Personal Information Collected</h4>
+        <p>When registering as a Customer or Errand Runner, we collect your name, email address, WhatsApp/cell number, community origin, delivery transport mode (for runners), and password.</p>
+        <h4 class="font-bold text-slate-950 pt-1">2. Task Coordination &amp; Contact Sharing</h4>
+        <p>When a task is posted or accepted, relevant contact details and in-platform messages are made available to the involved Customer and Errand Runner to complete pickup and delivery safely.</p>
+        <h4 class="font-bold text-slate-950 pt-1">3. Data Protection &amp; Retention</h4>
+        <p>We take reasonable technical measures to safeguard account records and allow platform administrators to manage, suspend, or remove accounts when policy breaches occur.</p>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeModal('privacy-modal')" class="bg-slate-950 hover:bg-slate-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. TERMS OF USE MODAL -->
+  <div id="terms-use-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[88vh] animate-fade-up">
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-red">Acceptable Use</span>
+          <h3 class="font-display font-bold text-xl text-slate-950">Terms of Use</h3>
+        </div>
+        <button onclick="closeModal('terms-use-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <p>By using <strong>Arcknowledge - Shop MODISHA</strong>, Customers and Errand Runners agree to use the platform lawfully, honestly, and respectfully.</p>
+        <h4 class="font-bold text-slate-950 pt-1">1. Lawful Errands Only</h4>
+        <p>Users may only request legal grocery runs, store pickups, and local deliveries. Prohibited, dangerous, or unlawful items are strictly forbidden.</p>
+        <h4 class="font-bold text-slate-950 pt-1">2. Accurate Status Updates &amp; Messaging</h4>
+        <p>Errand Runners must keep task statuses current (<em>Job/Task Accepted</em>, <em>In Progress</em>, <em>Complete</em>, or <em>Canceled</em>) and communicate clearly with Customers via in-app messages or WhatsApp.</p>
+        <h4 class="font-bold text-slate-950 pt-1">3. Account Conduct</h4>
+        <p>Abusive messaging, fraudulent tasks, or repeated no-shows may result in account suspension or removal by an Administrator.</p>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeModal('terms-use-modal')" class="bg-slate-950 hover:bg-slate-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. TERMS AND CONDITIONS MODAL (Contains Discreet Admin Access with #PetalChain_25) -->
+  <div id="terms-conditions-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-up">
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-red">Platform Agreement</span>
+          <h3 class="font-display font-bold text-xl text-slate-950">Terms and Conditions</h3>
+        </div>
+        <button onclick="closeModal('terms-conditions-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <h4 class="font-bold text-slate-950">1. Marketplace Role</h4>
+        <p>Arcknowledge - Shop MODISHA provides a community task board and messaging tool connecting Customers with independent Errand Runners across Shakung, Shakunyaneng, Moiletswane, and Dipompong.</p>
+        <h4 class="font-bold text-slate-950">2. Remuneration &amp; Task Fulfillment</h4>
+        <p>Customers state the Task Remuneration in Rand (R) when posting a job. Runners who accept a task are expected to fulfill it diligently and update its status accurately.</p>
+        <h4 class="font-bold text-slate-950">3. Administration &amp; Governance</h4>
+        <p>Platform Administrators oversee account integrity, metrics, and database configuration to keep the community marketplace reliable.</p>
+
+        <!-- Discreet Admin Sign-In Section Inside Terms and Conditions Modal -->
+        <div class="mt-6 pt-5 border-t border-slate-200">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Administrator Console Access</span>
+              <span class="text-[11px] font-medium text-slate-400">Authorized Only</span>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="flex flex-col sm:flex-row gap-2.5">
+              <input id="admin-password-input" type="password" required placeholder="Enter admin password" class="flex-1 bg-white border border-slate-300 focus:border-brand-red rounded-xl px-3.5 py-2 text-sm outline-none" />
+              <button type="submit" class="bg-slate-950 hover:bg-brand-red text-white font-bold text-xs uppercase tracking-wider px-5 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+                Open Admin
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeModal('terms-conditions-modal')" class="bg-slate-200 hover:bg-slate-300 text-slate-900 text-sm font-bold px-5 py-2 rounded-xl transition cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ADMIN ADD / EDIT ACCOUNT MODAL -->
+  <div id="admin-account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-fade-up">
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="admin-account-modal-title" class="font-display font-bold text-lg text-slate-950">Add Account</h3>
+        <button onclick="closeModal('admin-account-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleAdminSaveAccount(event)" class="p-6 space-y-4">
+        <input type="hidden" id="admin-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Account Type</label>
+            <select id="admin-acc-role" onchange="toggleAdminTransportField()" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-3.5 py-2.5 text-sm outline-none bg-white">
+              <option value="user">Customer (User)</option>
+              <option value="runner">Errand Runner</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Community</label>
+            <select id="admin-acc-community" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-3.5 py-2.5 text-sm outline-none bg-white">
+              <option value="Shakung">Shakung</option>
+              <option value="Shakunyaneng">Shakunyaneng</option>
+              <option value="Moiletswane">Moiletswane</option>
+              <option value="Dipompong">Dipompong</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Full Name</label>
+          <input id="admin-acc-name" type="text" required placeholder="Full name" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Email Address</label>
+            <input id="admin-acc-email" type="email" required placeholder="email@example.com" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp / Mobile</label>
+            <input id="admin-acc-mobile" type="tel" required placeholder="072 000 0000" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+          </div>
+        </div>
+
+        <div id="admin-transport-wrapper" class="hidden">
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Runner Transport Mode</label>
+          <select id="admin-acc-transport" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-3.5 py-2.5 text-sm outline-none bg-white">
+            <option value="On Foot">On Foot</option>
+            <option value="Bicycle">Bicycle</option>
+            <option value="Motorbike">Motorbike</option>
+            <option value="Car / Bakkie">Car / Bakkie</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Password</label>
+          <input id="admin-acc-password" type="text" required placeholder="Account password" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('admin-account-modal')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+          <button type="submit" class="bg-brand-red hover:bg-brand-darkRed text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xs cursor-pointer">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. CONFIRMATION MODAL (No window.confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 animate-fade-up">
+      <h3 id="confirm-modal-title" class="font-display font-bold text-lg text-slate-950">Confirm Action</h3>
+      <p id="confirm-modal-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Are you sure?</p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button onclick="closeModal('confirm-modal')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+        <button id="confirm-modal-btn" class="bg-brand-red hover:bg-brand-darkRed text-white px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC, PWA MANIFEST/SW, SUPABASE + LOCALSTORAGE ENGINE   -->
+  <!-- ===================================================================== -->
+  <script>
+    // =======================================================================
+    // 1. PWA MANIFEST, ICON & SERVICE WORKER REGISTRATION
+    // =======================================================================
+    let deferredInstallPrompt = null;
+
+    (function setupPWA() {
+      // Red (#E31837) rounded square icon with crisp medium white leaf centered
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#E31837"/><path d="M360 152C264 152 184 212 168 304C165 322 179 336 197 333C289 317 349 237 349 163C349 157 354 152 360 152Z" fill="#FFFFFF"/><path d="M162 348C198 302 248 260 312 218" stroke="#E31837" stroke-width="18" stroke-linecap="round"/><path d="M152 358C170 335 188 316 208 300" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/></svg>`;
+      const iconUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const manifest = {
+        name: 'Arcknowledge - Shop MODISHA',
+        short_name: 'Shop MODISHA',
+        description: 'Same-hour groceries, local store errands, and community delivery across Shakung, Shakunyaneng, Moiletswane, and Dipompong.',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#FFFFFF',
+        theme_color: '#E31837',
+        icons: [
+          { src: iconUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      try {
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (err) {
+        // Safe fallback if blob manifest is restricted
+      }
+
+      if ('serviceWorker' in navigator) {
+        const swScript = `
+          self.addEventListener('install', (event) => self.skipWaiting());
+          self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (event) => {
+            event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+          });
+        `;
+        try {
+          const swBlob = new Blob([swScript], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (err) {
+          // Ignore in restricted sandboxed previews
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!sessionStorage.getItem('modisha_install_dismissed')) {
+          const banner = document.getElementById('pwa-install-banner');
+          if (banner) banner.classList.remove('hidden');
+        }
+      });
+    })();
+
+    function dismissInstallBanner() {
+      sessionStorage.setItem('modisha_install_dismissed', '1');
+      const banner = document.getElementById('pwa-install-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function triggerPWAInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+          dismissInstallBanner();
+        });
+      } else {
+        showToast('Use your browser menu ("Add to Home Screen" or "Install App") to install Arcknowledge - Shop MODISHA.', 'info');
+      }
+    }
+
+    // =======================================================================
+    // 2. CONSTANTS, SEED DATA & DUAL PERSISTENCE (SUPABASE + LOCALSTORAGE)
+    // =======================================================================
+    const COMMUNITIES = ['Shakung', 'Shakunyaneng', 'Moiletswane', 'Dipompong'];
+    const EXACT_RUNNER_STATUSES = ['Job/Task Accepted', 'In Progress', 'Complete', 'Canceled'];
+    const ADMIN_PASSWORD = '#PetalChain_25';
+
+    const KEYS = {
+      SB_URL: 'modisha_sb_url',
+      SB_KEY: 'modisha_sb_key',
+      USERS: 'modisha_users_v2',
+      TASKS: 'modisha_tasks_v2',
+      MESSAGES: 'modisha_messages_v2',
+      SESSION: 'modisha_session_v2'
+    };
+
+    let supabaseClient = null;
+    let isSupabaseConnected = false;
+
+    function seedSampleData() {
+      if (!localStorage.getItem(KEYS.USERS)) {
+        const seedUsers = [
+          {
+            id: 'usr-1',
+            full_name: 'Lerato Mokoena',
+            email: 'lerato@modisha.co.za',
+            mobile: '072 451 8890',
+            community: 'Shakung',
+            role: 'user',
+            transport_mode: null,
+            password: 'User1234',
+            suspended: false,
+            created_at: new Date(Date.now() - 86400000 * 5).toISOString()
+          },
+          {
+            id: 'usr-2',
+            full_name: 'Kagiso Molefe',
+            email: 'kagiso@modisha.co.za',
+            mobile: '083 912 3341',
+            community: 'Moiletswane',
+            role: 'user',
+            transport_mode: null,
+            password: 'User1234',
+            suspended: false,
+            created_at: new Date(Date.now() - 86400000 * 3).toISOString()
+          },
+          {
+            id: 'run-1',
+            full_name: 'Tshepo Nkosi',
+            email: 'tshepo.runner@modisha.co.za',
+            mobile: '061 778 2209',
+            community: 'Shakung',
+            role: 'runner',
+            transport_mode: 'Motorbike',
+            password: 'Runner1234',
+            suspended: false,
+            created_at: new Date(Date.now() - 86400000 * 6).toISOString()
+          },
+          {
+            id: 'run-2',
+            full_name: 'Boitumelo Sithole',
+            email: 'boitu.runner@modisha.co.za',
+            mobile: '079 340 5512',
+            community: 'Dipompong',
+            role: 'runner',
+            transport_mode: 'Bicycle',
+            password: 'Runner1234',
+            suspended: false,
+            created_at: new Date(Date.now() - 86400000 * 4).toISOString()
+          }
+        ];
+        localStorage.setItem(KEYS.USERS, JSON.stringify(seedUsers));
+      }
+
+      if (!localStorage.getItem(KEYS.TASKS)) {
+        // Strictly local grocery, store & household errands across the 4 communities (no clinic tasks)
+        const seedTasks = [
+          {
+            id: 'tsk-1',
+            title: 'Shop MODISHA Grocery Basket & Bread',
+            description: 'Pick up 10kg maize meal, 2L cooking oil, 2 brown loaves, fresh milk, and tomatoes from Shop MODISHA and deliver to Shakung Central.',
+            remuneration: 65,
+            user_mobile: '072 451 8890',
+            community: 'Shakung',
+            status: 'Open',
+            customer_id: 'usr-1',
+            customer_name: 'Lerato Mokoena',
+            runner_id: null,
+            runner_name: null,
+            runner_mobile: null,
+            created_at: new Date(Date.now() - 3600000 * 2).toISOString()
+          },
+          {
+            id: 'tsk-2',
+            title: 'Weekend Braai Pack & Cold Drinks Run',
+            description: 'Collect pre-paid boerewors, charcoal bag, and 2x 2L soft drinks from the local supermarket and deliver to Moiletswane Ext 2.',
+            remuneration: 55,
+            user_mobile: '083 912 3341',
+            community: 'Moiletswane',
+            status: 'In Progress',
+            customer_id: 'usr-2',
+            customer_name: 'Kagiso Molefe',
+            runner_id: 'run-1',
+            runner_name: 'Tshepo Nkosi',
+            runner_mobile: '061 778 2209',
+            created_at: new Date(Date.now() - 3600000 * 5).toISOString()
+          },
+          {
+            id: 'tsk-3',
+            title: 'Hardware Paint & Roller Delivery',
+            description: 'Delivered 5L interior paint, roller tray, and masking tape from the hardware store to Shakunyaneng.',
+            remuneration: 80,
+            user_mobile: '072 451 8890',
+            community: 'Shakunyaneng',
+            status: 'Complete',
+            customer_id: 'usr-1',
+            customer_name: 'Lerato Mokoena',
+            runner_id: 'run-2',
+            runner_name: 'Boitumelo Sithole',
+            runner_mobile: '079 340 5512',
+            created_at: new Date(Date.now() - 86400000).toISOString()
+          },
+          {
+            id: 'tsk-4',
+            title: 'School Stationery & Electricity Voucher',
+            description: 'Pick up 4 exercise books, pens, and a R50 prepaid electricity voucher from the mini-mart in Dipompong.',
+            remuneration: 40,
+            user_mobile: '083 912 3341',
+            community: 'Dipompong',
+            status: 'Open',
+            customer_id: 'usr-2',
+            customer_name: 'Kagiso Molefe',
+            runner_id: null,
+            runner_name: null,
+            runner_mobile: null,
+            created_at: new Date(Date.now() - 3600000).toISOString()
+          }
+        ];
+        localStorage.setItem(KEYS.TASKS, JSON.stringify(seedTasks));
+      }
+
+      if (!localStorage.getItem(KEYS.MESSAGES)) {
+        const seedMsgs = [
+          {
+            id: 'msg-1',
+            task_id: 'tsk-2',
+            sender_id: 'usr-2',
+            sender_name: 'Kagiso Molefe',
+            sender_role: 'user',
+            content: 'Hi Tshepo, thanks for taking this! Please confirm once you load the braai pack.',
+            created_at: new Date(Date.now() - 3600000 * 4).toISOString()
+          },
+          {
+            id: 'msg-2',
+            task_id: 'tsk-2',
+            sender_id: 'run-1',
+            sender_name: 'Tshepo Nkosi',
+            sender_role: 'runner',
+            content: 'Items loaded and secured. Heading toward Moiletswane Ext 2 now.',
+            created_at: new Date(Date.now() - 3600000 * 3).toISOString()
+          }
+        ];
+        localStorage.setItem(KEYS.MESSAGES, JSON.stringify(seedMsgs));
+      }
+    }
+
+    async function connectSupabaseIfConfigured() {
+      const url = (localStorage.getItem(KEYS.SB_URL) || '').trim();
+      const key = (localStorage.getItem(KEYS.SB_KEY) || '').trim();
+
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          const { error } = await supabaseClient.from('app_users').select('id').limit(1);
+          if (!error) {
+            isSupabaseConnected = true;
+            syncDBIndicator();
+            return true;
+          }
+        } catch (err) {
+          console.warn('Supabase connection check failed, using localStorage:', err);
+        }
+      }
+      isSupabaseConnected = false;
+      syncDBIndicator();
+      return false;
+    }
+
+    function syncDBIndicator() {
+      const dot = document.getElementById('admin-db-dot');
+      const txt = document.getElementById('admin-db-text');
+      if (!dot || !txt) return;
+      if (isSupabaseConnected) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        txt.textContent = 'Connected: Supabase Cloud';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        txt.textContent = 'Local Storage Mode';
+      }
+    }
+
+    async function handleSaveSupabaseConfig(e) {
+      e.preventDefault();
+      const url = document.getElementById('sb-url-input').value.trim();
+      const key = document.getElementById('sb-key-input').value.trim();
+      localStorage.setItem(KEYS.SB_URL, url);
+      localStorage.setItem(KEYS.SB_KEY, key);
+
+      const ok = await connectSupabaseIfConfigured();
+      if (ok) {
+        showToast('Supabase Cloud connected and verified!', 'success');
+      } else {
+        showToast('Saved credentials. Using Local Storage fallback until tables are reachable.', 'warning');
+      }
+      renderCurrentView();
+    }
+
+    async function handleTestSupabaseConnection() {
+      const url = document.getElementById('sb-url-input').value.trim();
+      const key = document.getElementById('sb-key-input').value.trim();
+      if (!url || !key) {
+        showToast('Enter both Supabase Project URL and Anon Key first.', 'warning');
+        return;
+      }
+      localStorage.setItem(KEYS.SB_URL, url);
+      localStorage.setItem(KEYS.SB_KEY, key);
+      const ok = await connectSupabaseIfConfigured();
+      showToast(ok ? 'Connection test passed: Supabase tables ready!' : 'Connection test used Local Storage fallback.', ok ? 'success' : 'info');
+      renderCurrentView();
+    }
+
+    function handleResetSupabaseConfig() {
+      localStorage.removeItem(KEYS.SB_URL);
+      localStorage.removeItem(KEYS.SB_KEY);
+      supabaseClient = null;
+      isSupabaseConnected = false;
+      syncDBIndicator();
+      showToast('Reset to Local Storage mode.', 'info');
+      renderCurrentView();
+    }
+
+    function copySqlSetup() {
+      const sql = document.getElementById('supabase-sql-snippet').innerText;
+      copyText(sql, 'Supabase SQL schema copied!');
+    }
+
+    // Unified Storage / Supabase Repository
+    const Store = {
+      async getUsers() {
+        if (isSupabaseConnected) {
+          const { data, error } = await supabaseClient.from('app_users').select('*').order('created_at', { ascending: false });
+          if (!error && Array.isArray(data)) return data;
+        }
+        return JSON.parse(localStorage.getItem(KEYS.USERS) || '[]');
+      },
+
+      async createUser(payload) {
+        const existing = await this.getUsers();
+        if (existing.some(u => u.email.toLowerCase() === payload.email.trim().toLowerCase())) {
+          throw new Error('An account with this email already exists.');
+        }
+        const record = {
+          id: (payload.role === 'runner' ? 'run-' : 'usr-') + Date.now(),
+          full_name: payload.full_name.trim(),
+          email: payload.email.trim(),
+          mobile: payload.mobile.trim(),
+          community: payload.community,
+          role: payload.role,
+          transport_mode: payload.role === 'runner' ? (payload.transport_mode || 'On Foot') : null,
+          password: payload.password,
+          suspended: false,
+          created_at: new Date().toISOString()
+        };
+        if (isSupabaseConnected) {
+          const { error } = await supabaseClient.from('app_users').insert([record]);
+          if (error) throw new Error(error.message);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.USERS) || '[]');
+        local.unshift(record);
+        localStorage.setItem(KEYS.USERS, JSON.stringify(local));
+        return record;
+      },
+
+      async updateUser(id, updates) {
+        if (isSupabaseConnected) {
+          const { error } = await supabaseClient.from('app_users').update(updates).eq('id', id);
+          if (error) throw new Error(error.message);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.USERS) || '[]');
+        const idx = local.findIndex(u => u.id === id);
+        if (idx !== -1) {
+          local[idx] = { ...local[idx], ...updates };
+          localStorage.setItem(KEYS.USERS, JSON.stringify(local));
+          return local[idx];
+        }
+        return null;
+      },
+
+      async deleteUser(id) {
+        if (isSupabaseConnected) {
+          const { error } = await supabaseClient.from('app_users').delete().eq('id', id);
+          if (error) throw new Error(error.message);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.USERS) || '[]').filter(u => u.id !== id);
+        localStorage.setItem(KEYS.USERS, JSON.stringify(local));
+      },
+
+      async getTasks() {
+        if (isSupabaseConnected) {
+          const { data, error } = await supabaseClient.from('tasks').select('*').order('created_at', { ascending: false });
+          if (!error && Array.isArray(data)) return data;
+        }
+        return JSON.parse(localStorage.getItem(KEYS.TASKS) || '[]');
+      },
+
+      async createTask(payload) {
+        const record = {
+          id: 'tsk-' + Date.now(),
+          title: payload.title.trim(),
+          description: payload.description.trim(),
+          remuneration: Number(payload.remuneration),
+          user_mobile: payload.user_mobile.trim(),
+          community: payload.community,
+          status: 'Open',
+          customer_id: payload.customer_id,
+          customer_name: payload.customer_name,
+          runner_id: null,
+          runner_name: null,
+          runner_mobile: null,
+          created_at: new Date().toISOString()
+        };
+        if (isSupabaseConnected) {
+          const { error } = await supabaseClient.from('tasks').insert([record]);
+          if (error) throw new Error(error.message);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.TASKS) || '[]');
+        local.unshift(record);
+        localStorage.setItem(KEYS.TASKS, JSON.stringify(local));
+        return record;
+      },
+
+      async updateTask(id, updates) {
+        if (isSupabaseConnected) {
+          const { error } = await supabaseClient.from('tasks').update(updates).eq('id', id);
+          if (error) throw new Error(error.message);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.TASKS) || '[]');
+        const idx = local.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          local[idx] = { ...local[idx], ...updates };
+          localStorage.setItem(KEYS.TASKS, JSON.stringify(local));
+          return local[idx];
+        }
+        return null;
+      },
+
+      async getMessages(taskId) {
+        if (isSupabaseConnected) {
+          const { data, error } = await supabaseClient
+            .from('messages')
+            .select('*')
+            .eq('task_id', taskId)
+            .order('created_at', { ascending: true });
+          if (!error && Array.isArray(data)) return data;
+        }
+        const all = JSON.parse(localStorage.getItem(KEYS.MESSAGES) || '[]');
+        return all.filter(m => m.task_id === taskId);
+      },
+
+      async createMessage(payload) {
+        const record = {
+          id: 'msg-' + Date.now(),
+          task_id: payload.task_id,
+          sender_id: payload.sender_id,
+          sender_name: payload.sender_name,
+          sender_role: payload.sender_role,
+          content: payload.content.trim(),
+          created_at: new Date().toISOString()
+        };
+        if (isSupabaseConnected) {
+          const { error } = await supabaseClient.from('messages').insert([record]);
+          if (error) throw new Error(error.message);
+        }
+        const all = JSON.parse(localStorage.getItem(KEYS.MESSAGES) || '[]');
+        all.push(record);
+        localStorage.setItem(KEYS.MESSAGES, JSON.stringify(all));
+        return record;
+      }
+    };
+
+    // =======================================================================
+    // 3. STATE & NAVIGATION
+    // =======================================================================
+    const state = {
+      view: 'landing', // 'landing' | 'auth' | 'forgot' | 'user-dashboard' | 'runner-dashboard' | 'admin-dashboard'
+      authRole: 'user', // 'user' | 'runner'
+      authMode: 'signin', // 'signin' | 'register'
+      session: JSON.parse(localStorage.getItem(KEYS.SESSION) || 'null'),
+      publicCommunity: 'All Communities',
+      userCommunity: 'All Communities',
+      userStatus: 'All',
+      runnerCommunity: 'All Communities',
+      runnerQuery: '',
+      adminSearch: '',
+      adminRoleFilter: 'All',
+      recoveredPasswordUser: null
+    };
+
+    function setSession(sess) {
+      state.session = sess;
+      if (sess) localStorage.setItem(KEYS.SESSION, JSON.stringify(sess));
+      else localStorage.removeItem(KEYS.SESSION);
+      renderHeader();
+    }
+
+    function signOut() {
+      setSession(null);
+      state.view = 'landing';
+      showToast('Signed out.', 'info');
+      renderCurrentView();
+    }
+
+    function navigateHome(e) {
+      if (e) e.preventDefault();
+      if (state.session) {
+        if (state.session.role === 'user') state.view = 'user-dashboard';
+        else if (state.session.role === 'runner') state.view = 'runner-dashboard';
+        else if (state.session.role === 'admin') state.view = 'admin-dashboard';
+      } else {
+        state.view = 'landing';
+      }
+      renderCurrentView();
+    }
+
+    function switchMainView(view, role = null, mode = 'signin') {
+      state.view = view;
+      if (role) state.authRole = role;
+      if (mode) state.authMode = mode;
+      state.recoveredPasswordUser = null;
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =======================================================================
+    // 4. HEADER RENDERER (SINGLE-ROW COMPACT FIT)
+    // =======================================================================
+    function renderHeader() {
+      const box = document.getElementById('header-auth-controls');
+      if (!box) return;
+
+      if (!state.session) {
+        box.innerHTML = `
+          <button onclick="switchMainView('auth', 'user', 'signin')" class="text-xs sm:text-sm font-bold text-slate-700 hover:text-brand-red px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition cursor-pointer whitespace-nowrap">
+            Sign In
+          </button>
+          <button onclick="switchMainView('auth', 'user', 'register')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs sm:text-sm font-bold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-xs transition cursor-pointer whitespace-nowrap">
+            Get Started
+          </button>
+        `;
+      } else {
+        const badge =
+          state.session.role === 'admin'
+            ? `<span class="bg-slate-900 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">ADMIN</span>`
+            : state.session.role === 'runner'
+            ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">RUNNER</span>`
+            : `<span class="bg-brand-softRed text-brand-red text-[10px] font-extrabold px-2 py-0.5 rounded-full">USER</span>`;
+
+        const shortName =
+          state.session.role === 'admin'
+            ? 'Admin'
+            : escapeHTML(state.session.user.full_name.split(' ')[0]);
+
+        box.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-full">
+            <span class="text-xs font-bold text-slate-900 whitespace-nowrap">${shortName}</span>
+            ${badge}
+          </div>
+          <button onclick="signOut()" class="inline-flex items-center gap-1 bg-slate-900 hover:bg-brand-red text-white text-xs sm:text-sm font-bold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full transition cursor-pointer whitespace-nowrap">
+            <span>Sign Out</span>
+          </button>
+        `;
+      }
+    }
+
+    // =======================================================================
+    // 5. VIEW RENDERERS
+    // =======================================================================
+    async function renderCurrentView() {
+      renderHeader();
+      const main = document.getElementById('app-main');
+      if (!main) return;
+
+      if (state.view === 'landing') {
+        main.innerHTML = await renderLanding();
+      } else if (state.view === 'auth') {
+        main.innerHTML = renderAuth();
+      } else if (state.view === 'forgot') {
+        main.innerHTML = renderForgotPassword();
+      } else if (state.view === 'user-dashboard') {
+        main.innerHTML = await renderUserDashboard();
+      } else if (state.view === 'runner-dashboard') {
+        main.innerHTML = await renderRunnerDashboard();
+      } else if (state.view === 'admin-dashboard') {
+        main.innerHTML = await renderAdminDashboard();
+        syncDBIndicator();
+      }
+    }
+
+    // --- LANDING VIEW ---
+    async function renderLanding() {
+      const tasks = await Store.getTasks();
+      const filtered = state.publicCommunity === 'All Communities'
+        ? tasks
+        : tasks.filter(t => t.community === state.publicCommunity);
+
+      return `
+        <section class="bg-white border-b border-slate-200/70">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div class="lg:col-span-7 space-y-5">
+                <div class="inline-flex items-center gap-2 bg-brand-softRed text-brand-red px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+                  <span class="w-2 h-2 rounded-full bg-brand-red"></span>
+                  Shop MODISHA &bull; Local Errands &amp; Delivery
+                </div>
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl text-slate-950 tracking-tight leading-[1.1]">
+                  Groceries &amp; errands delivered <span class="text-brand-red">the local way.</span>
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
+                  Post grocery lists, store pickups, and everyday errands across <strong class="text-slate-900">Shakung</strong>, <strong class="text-slate-900">Shakunyaneng</strong>, <strong class="text-slate-900">Moiletswane</strong>, and <strong class="text-slate-900">Dipompong</strong>.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                  <button onclick="switchMainView('auth', 'user', 'register')" class="bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-md shadow-red-500/20 transition cursor-pointer">
+                    Post a Task as Customer
+                  </button>
+                  <button onclick="switchMainView('auth', 'runner', 'register')" class="bg-slate-950 hover:bg-slate-800 text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl transition cursor-pointer">
+                    Join as Errand Runner
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 pt-5 border-t border-slate-100 max-w-lg">
+                  <div>
+                    <p class="font-display font-extrabold text-xl text-slate-950">4 Areas</p>
+                    <p class="text-xs text-slate-500 font-medium">Community Hub</p>
+                  </div>
+                  <div>
+                    <p class="font-display font-extrabold text-xl text-brand-red">In-App Chat</p>
+                    <p class="text-xs text-slate-500 font-medium">Direct Updates</p>
+                  </div>
+                  <div>
+                    <p class="font-display font-extrabold text-xl text-emerald-600">4 Stages</p>
+                    <p class="text-xs text-slate-500 font-medium">Live Status Flow</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5">
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-card">
+                  <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <div>
+                      <p class="text-[11px] font-extrabold uppercase tracking-wider text-brand-red">Arcknowledge</p>
+                      <p class="font-display font-extrabold text-lg text-slate-950">Shop MODISHA Dispatch</p>
+                    </div>
+                    <span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">Active</span>
+                  </div>
+                  <div class="space-y-3 mt-4">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+                      <div>
+                        <span class="text-[11px] font-bold text-brand-red uppercase">Shakung</span>
+                        <p class="font-bold text-sm text-slate-950">Shop MODISHA Grocery Basket</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Status: Open</p>
+                      </div>
+                      <span class="font-display font-extrabold text-base bg-white border border-slate-200 text-slate-950 px-3 py-1.5 rounded-xl">R65</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+                      <div>
+                        <span class="text-[11px] font-bold text-brand-red uppercase">Moiletswane</span>
+                        <p class="font-bold text-sm text-slate-950">Weekend Braai Pack &amp; Drinks</p>
+                        <p class="text-xs text-emerald-700 font-semibold mt-0.5">Status: In Progress</p>
+                      </div>
+                      <span class="font-display font-extrabold text-base bg-white border border-slate-200 text-slate-950 px-3 py-1.5 rounded-xl">R55</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Community Tasks Feed -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">Community Board</span>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-0.5">Jobs &amp; Errand Tasks</h2>
+            </div>
+
+            <!-- Community Filter Bar -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs">
+              ${['All Communities', ...COMMUNITIES].map(c => `
+                <button onclick="setPublicCommunity('${c}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${state.publicCommunity === c ? 'bg-brand-red text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'}">
+                  ${c}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${filtered.length === 0 ? `
+              <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+                <p class="font-bold text-slate-900">No tasks found for ${escapeHTML(state.publicCommunity)}</p>
+                <p class="text-sm text-slate-500 mt-1">Switch community filter or sign in to post a new task.</p>
+              </div>
+            ` : filtered.map(t => `
+              <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-extrabold text-brand-red bg-brand-softRed px-3 py-1 rounded-full">${escapeHTML(t.community)}</span>
+                    ${statusBadge(t.status)}
+                  </div>
+                  <h3 class="font-display font-bold text-lg text-slate-950">${escapeHTML(t.title)}</h3>
+                  <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHTML(t.description)}</p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Remuneration</span>
+                    <span class="font-display font-extrabold text-xl text-slate-950">R${Number(t.remuneration).toFixed(0)}</span>
+                  </div>
+                  <button onclick="switchMainView('auth', 'runner', 'signin')" class="bg-slate-950 hover:bg-brand-red text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                    ${t.status === 'Open' ? 'Accept Task' : 'Sign In to View'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // --- AUTH VIEW (CUSTOMER & ERRAND RUNNER SIGN IN / REGISTER) ---
+    function renderAuth() {
+      const isRunner = state.authRole === 'runner';
+      const isRegister = state.authMode === 'register';
+
+      return `
+        <section class="max-w-xl mx-auto px-4 sm:px-6 py-10 sm:py-14 animate-fade-up">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+            <div class="grid grid-cols-2 bg-slate-100 p-1.5 m-4 rounded-2xl">
+              <button onclick="switchMainView('auth', 'user', '${state.authMode}')" class="py-2.5 text-xs sm:text-sm font-bold rounded-xl transition cursor-pointer ${!isRunner ? 'bg-white text-brand-red shadow-2xs' : 'text-slate-600 hover:text-slate-950'}">
+                Customer Account
+              </button>
+              <button onclick="switchMainView('auth', 'runner', '${state.authMode}')" class="py-2.5 text-xs sm:text-sm font-bold rounded-xl transition cursor-pointer ${isRunner ? 'bg-white text-brand-red shadow-2xs' : 'text-slate-600 hover:text-slate-950'}">
+                Errand Runner
+              </button>
+            </div>
+
+            <div class="px-6 sm:px-8 pb-8 pt-2">
+              <h2 class="font-display font-extrabold text-2xl text-slate-950">
+                ${isRegister ? (isRunner ? 'Register Errand Runner' : 'Create Customer Account') : (isRunner ? 'Errand Runner Sign In' : 'Customer Sign In')}
+              </h2>
+              <p class="text-sm text-slate-500 mt-1">
+                ${isRegister ? 'Select your community origin to get started.' : 'Sign in to manage tasks and messages.'}
+              </p>
+
+              ${isRegister ? `
+                <form onsubmit="handleRegister(event)" class="mt-5 space-y-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Full Name</label>
+                    <input id="reg-name" type="text" required placeholder="e.g. Karabo Modisha" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Email Address</label>
+                      <input id="reg-email" type="email" required placeholder="name@example.com" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp / Cell Number</label>
+                      <input id="reg-mobile" type="tel" required placeholder="072 000 0000" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Community Origin</label>
+                    <select id="reg-community" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none bg-white">
+                      <option value="" disabled selected>Choose community...</option>
+                      ${COMMUNITIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                  </div>
+
+                  ${isRunner ? `
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Transport Mode</label>
+                      <select id="reg-transport" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none bg-white">
+                        <option value="On Foot">On Foot</option>
+                        <option value="Bicycle">Bicycle</option>
+                        <option value="Motorbike">Motorbike</option>
+                        <option value="Car / Bakkie">Car / Bakkie</option>
+                      </select>
+                    </div>
+                  ` : ''}
+
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Password</label>
+                    <input id="reg-password" type="password" required minlength="4" placeholder="Create password" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                  </div>
+
+                  <button type="submit" class="w-full bg-brand-red hover:bg-brand-darkRed text-white font-bold py-3.5 rounded-2xl text-sm shadow-sm transition cursor-pointer">
+                    ${isRunner ? 'Register Errand Runner' : 'Register Customer'}
+                  </button>
+                </form>
+
+                <p class="mt-5 text-center text-sm text-slate-600">
+                  Already registered?
+                  <button onclick="switchMainView('auth', '${state.authRole}', 'signin')" class="font-bold text-brand-red hover:underline ml-1 cursor-pointer">Sign In</button>
+                </p>
+              ` : `
+                <form onsubmit="handleSignIn(event)" class="mt-5 space-y-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Email Address</label>
+                    <input id="login-email" type="email" required placeholder="Enter registered email" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="block text-xs font-bold uppercase text-slate-700">Password</label>
+                      <button type="button" onclick="switchMainView('forgot', '${state.authRole}')" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">
+                        Forgot Password?
+                      </button>
+                    </div>
+                    <input id="login-password" type="password" required placeholder="Enter password" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                  </div>
+
+                  <button type="submit" class="w-full bg-brand-red hover:bg-brand-darkRed text-white font-bold py-3.5 rounded-2xl text-sm shadow-sm transition cursor-pointer">
+                    Sign In
+                  </button>
+                </form>
+
+                <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 flex items-center justify-between gap-2">
+                  <span class="truncate">Sample: <strong>${isRunner ? 'tshepo.runner@modisha.co.za' : 'lerato@modisha.co.za'}</strong></span>
+                  <button type="button" onclick="fillSampleCredentials('${state.authRole}')" class="text-brand-red font-bold hover:underline shrink-0 cursor-pointer">Fill</button>
+                </div>
+
+                <p class="mt-5 text-center text-sm text-slate-600">
+                  Need an account?
+                  <button onclick="switchMainView('auth', '${state.authRole}', 'register')" class="font-bold text-brand-red hover:underline ml-1 cursor-pointer">Create Account</button>
+                </p>
+              `}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- FORGOT PASSWORD VIEW ---
+    function renderForgotPassword() {
+      const found = state.recoveredPasswordUser;
+      return `
+        <section class="max-w-lg mx-auto px-4 sm:px-6 py-12 animate-fade-up">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-8">
+            <button onclick="switchMainView('auth', '${state.authRole}', 'signin')" class="text-xs font-bold text-slate-500 hover:text-slate-950 mb-4 inline-block cursor-pointer">
+              &larr; Back to Sign In
+            </button>
+            <h2 class="font-display font-extrabold text-2xl text-slate-950">Forgot Password</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Enter your Customer or Errand Runner email address to view your password on screen.
+            </p>
+
+            <form onsubmit="handleForgotPassword(event)" class="mt-5 space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Email Address</label>
+                <input id="forgot-email" type="email" required placeholder="you@example.com" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+              <button type="submit" class="w-full bg-brand-red hover:bg-brand-darkRed text-white font-bold py-3.5 rounded-2xl text-sm transition cursor-pointer">
+                Show My Password
+              </button>
+            </form>
+
+            ${found ? `
+              <div class="mt-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 animate-fade-up">
+                <div class="flex items-center justify-between text-xs font-bold text-emerald-800 uppercase">
+                  <span>Password Recovered</span>
+                  <span>${found.role === 'runner' ? 'Errand Runner' : 'Customer'}</span>
+                </div>
+                <p class="text-sm text-slate-700 mt-2">Account: <strong>${escapeHTML(found.full_name)}</strong> (${escapeHTML(found.email)})</p>
+                <div class="mt-3 bg-white border border-emerald-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                  <code class="font-mono font-extrabold text-base text-slate-950 select-all">${escapeHTML(found.password)}</code>
+                  <button type="button" onclick="copyText('${escapeJS(found.password)}', 'Password copied!')" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">Copy</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    // --- CUSTOMER (USER) DASHBOARD ---
+    async function renderUserDashboard() {
+      const user = state.session.user;
+      const tasks = await Store.getTasks();
+      const myTasks = tasks.filter(t => t.customer_id === user.id);
+      const filtered = myTasks.filter(t => {
+        const commOk = state.userCommunity === 'All Communities' || t.community === state.userCommunity;
+        const statusOk = state.userStatus === 'All' || t.status === state.userStatus;
+        return commOk && statusOk;
+      });
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-up">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-card mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-brand-softRed text-brand-red text-xs font-extrabold px-3 py-1 rounded-full">${escapeHTML(user.community)}</span>
+                <span class="text-xs text-slate-500 font-medium">${escapeHTML(user.mobile)}</span>
+              </div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-2">
+                ${escapeHTML(user.full_name)}
+              </h1>
+              <p class="text-sm text-slate-600 mt-0.5">Post jobs/tasks, filter by community, and chat directly with your errand runner.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200/80 text-center">
+                <p class="font-display font-extrabold text-xl text-slate-950">${myTasks.length}</p>
+                <p class="text-[11px] font-bold text-slate-500 uppercase">My Tasks</p>
+              </div>
+              <div class="bg-emerald-50 px-4 py-3 rounded-2xl border border-emerald-200/70 text-center">
+                <p class="font-display font-extrabold text-xl text-emerald-700">${myTasks.filter(t => t.status === 'Complete').length}</p>
+                <p class="text-[11px] font-bold text-emerald-700 uppercase">Complete</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Post Job/Task Form -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-card">
+              <h2 class="font-display font-bold text-xl text-slate-950 mb-1">Post a Job / Task</h2>
+              <p class="text-xs text-slate-500 mb-5">Fill in your task details and community location.</p>
+
+              <form onsubmit="handlePostTask(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Job / Task Name or Title</label>
+                  <input id="task-title" type="text" required placeholder="e.g. Shop MODISHA Weekly Groceries" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Task Description</label>
+                  <textarea id="task-desc" rows="3" required placeholder="Describe items, store location, and delivery details..." class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Task Remuneration (R)</label>
+                    <input id="task-rem" type="number" min="5" step="1" required placeholder="60" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp / Cell Number</label>
+                    <input id="task-mobile" type="tel" required value="${escapeHTML(user.mobile)}" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Community</label>
+                  <select id="task-community" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none bg-white">
+                    ${COMMUNITIES.map(c => `<option value="${c}" ${c === user.community ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                </div>
+
+                <button type="submit" class="w-full bg-brand-red hover:bg-brand-darkRed text-white font-bold py-3.5 rounded-2xl text-sm shadow-sm transition cursor-pointer">
+                  Post Job / Task
+                </button>
+              </form>
+            </div>
+
+            <!-- Posted Tasks List -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs">
+                ${['All Communities', ...COMMUNITIES].map(c => `
+                  <button onclick="setUserCommunity('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${state.userCommunity === c ? 'bg-brand-red text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                    ${c}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                ${['All', 'Open', ...EXACT_RUNNER_STATUSES].map(st => `
+                  <button onclick="setUserStatus('${st}')" class="px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${state.userStatus === st ? 'bg-slate-950 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
+                    ${st}
+                  </button>
+                `).join('')}
+              </div>
+
+              ${filtered.length === 0 ? `
+                <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+                  <p class="font-bold text-slate-900">No tasks match your current filters</p>
+                  <p class="text-sm text-slate-500 mt-1">Post a new task on the left or adjust filters above.</p>
+                </div>
+              ` : filtered.map(t => {
+                const wa = toWaDigits(t.runner_mobile || '');
+                return `
+                  <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-card">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          ${statusBadge(t.status)}
+                          <span class="text-xs font-bold text-brand-red bg-brand-softRed px-2.5 py-0.5 rounded-full">${escapeHTML(t.community)}</span>
+                          <span class="text-xs text-slate-400">${timeAgo(t.created_at)}</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-slate-950 mt-2">${escapeHTML(t.title)}</h3>
+                      </div>
+                      <span class="font-display font-extrabold text-lg bg-slate-100 text-slate-950 px-3.5 py-1.5 rounded-2xl">R${Number(t.remuneration).toFixed(0)}</span>
+                    </div>
+
+                    <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHTML(t.description)}</p>
+                    <p class="text-xs text-slate-500 mt-2">Contact: <strong class="text-slate-800">${escapeHTML(t.user_mobile)}</strong></p>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="text-xs text-slate-600">
+                        ${t.runner_name
+                          ? `Runner: <strong class="text-slate-950">${escapeHTML(t.runner_name)}</strong> (${escapeHTML(t.runner_mobile || '')})`
+                          : `<span class="text-amber-700 font-semibold">Waiting for an Errand Runner</span>`
+                        }
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button onclick="openTaskChat('${t.id}')" class="bg-slate-950 hover:bg-brand-red text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                          Message Runner
+                        </button>
+                        ${t.runner_mobile ? `
+                          <a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+                            WhatsApp
+                          </a>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- ERRAND RUNNER DASHBOARD ---
+    async function renderRunnerDashboard() {
+      const runner = state.session.user;
+      const tasks = await Store.getTasks();
+      const acceptedTasks = tasks.filter(t => t.runner_id === runner.id);
+      const openTasks = tasks.filter(t => {
+        if (t.status !== 'Open') return false;
+        const commOk = state.runnerCommunity === 'All Communities' || t.community === state.runnerCommunity;
+        const q = state.runnerQuery.trim().toLowerCase();
+        const qOk = !q || t.title.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || t.community.toLowerCase().includes(q);
+        return commOk && qOk;
+      });
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-up">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-card mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-emerald-50 text-emerald-700 text-xs font-extrabold px-3 py-1 rounded-full">Errand Runner &bull; ${escapeHTML(runner.transport_mode || 'On Foot')}</span>
+                <span class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1 rounded-full">${escapeHTML(runner.community)}</span>
+              </div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-2">
+                ${escapeHTML(runner.full_name)}
+              </h1>
+              <p class="text-sm text-slate-600 mt-0.5">Accept open tasks, update status stages, and message customers directly.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200/80 text-center">
+                <p class="font-display font-extrabold text-xl text-slate-950">${acceptedTasks.length}</p>
+                <p class="text-[11px] font-bold text-slate-500 uppercase">Accepted</p>
+              </div>
+              <div class="bg-emerald-50 px-4 py-3 rounded-2xl border border-emerald-200/70 text-center">
+                <p class="font-display font-extrabold text-xl text-emerald-700">${acceptedTasks.filter(t => t.status === 'Complete').length}</p>
+                <p class="text-[11px] font-bold text-emerald-700 uppercase">Complete</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Accepted Jobs & Exact 4 Status Controls -->
+            <div class="lg:col-span-6 space-y-4">
+              <h2 class="font-display font-bold text-xl text-slate-950">My Accepted Jobs (${acceptedTasks.length})</h2>
+              ${acceptedTasks.length === 0 ? `
+                <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-card">
+                  <p class="font-bold text-slate-900">No accepted jobs yet</p>
+                  <p class="text-sm text-slate-500 mt-1">Accept an open task from the right column to begin.</p>
+                </div>
+              ` : acceptedTasks.map(t => {
+                const wa = toWaDigits(t.user_mobile || '');
+                return `
+                  <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-card">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          ${statusBadge(t.status)}
+                          <span class="text-xs font-bold text-brand-red bg-brand-softRed px-2.5 py-0.5 rounded-full">${escapeHTML(t.community)}</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-slate-950 mt-2">${escapeHTML(t.title)}</h3>
+                      </div>
+                      <span class="font-display font-extrabold text-lg bg-emerald-50 text-emerald-700 px-3.5 py-1.5 rounded-2xl">R${Number(t.remuneration).toFixed(0)}</span>
+                    </div>
+
+                    <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHTML(t.description)}</p>
+                    <p class="text-xs text-slate-600 mt-2">Customer: <strong class="text-slate-900">${escapeHTML(t.customer_name)}</strong> &bull; Cell/WhatsApp: <strong class="text-slate-900">${escapeHTML(t.user_mobile)}</strong></p>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100">
+                      <span class="block text-[11px] font-bold uppercase text-slate-500 mb-2">Update Task Status</span>
+                      <div class="grid grid-cols-2 gap-2">
+                        ${EXACT_RUNNER_STATUSES.map(st => `
+                          <button onclick="handleRunnerStatus('${t.id}', '${st}')" class="px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${t.status === st ? 'bg-brand-red text-white border-brand-red' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'}">
+                            ${st}
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+
+                    <div class="mt-4 flex items-center gap-2">
+                      <button onclick="openTaskChat('${t.id}')" class="flex-1 bg-slate-950 hover:bg-brand-red text-white text-xs font-bold py-2.5 px-4 rounded-xl transition cursor-pointer">
+                        Message Customer
+                      </button>
+                      <a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition">
+                        WhatsApp
+                      </a>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Open Marketplace with Community Filter -->
+            <div class="lg:col-span-6 space-y-4">
+              <h2 class="font-display font-bold text-xl text-slate-950">Open Community Tasks (${openTasks.length})</h2>
+
+              <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs">
+                ${['All Communities', ...COMMUNITIES].map(c => `
+                  <button onclick="setRunnerCommunity('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${state.runnerCommunity === c ? 'bg-brand-red text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                    ${c}
+                  </button>
+                `).join('')}
+              </div>
+
+              <input type="text" value="${escapeHTML(state.runnerQuery)}" oninput="setRunnerQuery(this.value)" placeholder="Search open tasks..." class="w-full bg-white border border-slate-200 focus:border-brand-red rounded-2xl px-4 py-3 text-sm outline-none" />
+
+              ${openTasks.length === 0 ? `
+                <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-card">
+                  <p class="font-bold text-slate-900">No open tasks in ${escapeHTML(state.runnerCommunity)}</p>
+                </div>
+              ` : openTasks.map(t => `
+                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-card">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        ${statusBadge(t.status)}
+                        <span class="text-xs font-bold text-brand-red bg-brand-softRed px-2.5 py-0.5 rounded-full">${escapeHTML(t.community)}</span>
+                        <span class="text-xs text-slate-400">${timeAgo(t.created_at)}</span>
+                      </div>
+                      <h3 class="font-display font-bold text-lg text-slate-950 mt-2">${escapeHTML(t.title)}</h3>
+                    </div>
+                    <span class="font-display font-extrabold text-lg bg-slate-100 text-slate-950 px-3.5 py-1.5 rounded-2xl">R${Number(t.remuneration).toFixed(0)}</span>
+                  </div>
+                  <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHTML(t.description)}</p>
+                  <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <span class="text-xs text-slate-500">Customer: <strong class="text-slate-800">${escapeHTML(t.customer_name)}</strong></span>
+                    <button onclick="handleAcceptTask('${t.id}')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
+                      Accept Job/Task
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- ADMIN DASHBOARD (METRICS, SEARCH, ACCOUNT CRUD + SUPABASE CONFIG) ---
+    async function renderAdminDashboard() {
+      const users = await Store.getUsers();
+      const tasks = await Store.getTasks();
+
+      const totalCompleteTasks = tasks.filter(t => t.status === 'Complete').length;
+      const registeredUsersCount = users.filter(u => u.role === 'user').length;
+      const errandRunnersCount = users.filter(u => u.role === 'runner').length;
+
+      const q = state.adminSearch.trim().toLowerCase();
+      const filteredUsers = users.filter(u => {
+        const roleOk =
+          state.adminRoleFilter === 'All' ||
+          (state.adminRoleFilter === 'Users' && u.role === 'user') ||
+          (state.adminRoleFilter === 'Runners' && u.role === 'runner');
+        const searchOk =
+          !q ||
+          (u.email && u.email.toLowerCase().includes(q)) ||
+          (u.mobile && u.mobile.toLowerCase().includes(q));
+        return roleOk && searchOk;
+      });
+
+      const savedUrl = localStorage.getItem(KEYS.SB_URL) || '';
+      const savedKey = localStorage.getItem(KEYS.SB_KEY) || '';
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-up space-y-8">
+          <!-- Top Admin Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="bg-slate-950 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">Admin Dashboard</span>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-2">Arcknowledge - Shop MODISHA Admin</h1>
+              <p class="text-sm text-slate-600 mt-0.5">Manage accounts, view completion metrics, and configure Supabase.</p>
+            </div>
+            <button onclick="openAdminCreateModal()" class="bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-xs transition cursor-pointer shrink-0">
+              + Add Account
+            </button>
+          </div>
+
+          <!-- Required Metrics Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-card">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Complete Tasks</span>
+              <p class="font-display font-extrabold text-3xl text-emerald-700 mt-2">${totalCompleteTasks}</p>
+            </div>
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-card">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Registered Users</span>
+              <p class="font-display font-extrabold text-3xl text-slate-950 mt-2">${registeredUsersCount}</p>
+            </div>
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-card">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Errand Runners</span>
+              <p class="font-display font-extrabold text-3xl text-brand-red mt-2">${errandRunnersCount}</p>
+            </div>
+          </div>
+
+          <!-- Account Management & Search (By Email or Mobile Number) -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+            <div class="p-6 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <h2 class="font-display font-bold text-xl text-slate-950">Accounts Directory</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Search by email or mobile number; edit, delete, suspend, or unsuspend accounts.</p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <input id="admin-search-input" type="text" value="${escapeHTML(state.adminSearch)}" oninput="setAdminSearch(this.value)" placeholder="Search email or mobile number..." class="bg-slate-50 border border-slate-200 focus:border-brand-red focus:bg-white rounded-xl px-4 py-2.5 text-sm outline-none min-w-[240px]" />
+                <div class="flex bg-slate-100 p-1 rounded-xl">
+                  ${['All', 'Users', 'Runners'].map(rf => `
+                    <button onclick="setAdminRoleFilter('${rf}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${state.adminRoleFilter === rf ? 'bg-white text-slate-950 shadow-2xs' : 'text-slate-600'}">
+                      ${rf}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-6">Name</th>
+                    <th class="py-3.5 px-4">Role &amp; Community</th>
+                    <th class="py-3.5 px-4">Email &amp; Mobile</th>
+                    <th class="py-3.5 px-4">Account Status</th>
+                    <th class="py-3.5 px-6 text-right">Controls</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${filteredUsers.length === 0 ? `
+                    <tr><td colspan="5" class="py-8 text-center text-slate-500">No accounts match your search.</td></tr>
+                  ` : filteredUsers.map(u => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-4 px-6 font-bold text-slate-950">${escapeHTML(u.full_name)}</td>
+                      <td class="py-4 px-4">
+                        <span class="text-xs font-bold ${u.role === 'runner' ? 'text-emerald-700' : 'text-brand-red'}">${u.role === 'runner' ? 'Errand Runner' : 'Customer (User)'}</span>
+                        <span class="block text-xs text-slate-600">${escapeHTML(u.community)}</span>
+                      </td>
+                      <td class="py-4 px-4">
+                        <p class="text-slate-900 font-medium">${escapeHTML(u.email)}</p>
+                        <p class="text-xs text-slate-500">${escapeHTML(u.mobile)}</p>
+                      </td>
+                      <td class="py-4 px-4">
+                        ${u.suspended
+                          ? `<span class="bg-red-100 text-red-800 text-xs font-bold px-2.5 py-1 rounded-full">Suspended</span>`
+                          : `<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">Active</span>`
+                        }
+                      </td>
+                      <td class="py-4 px-6 text-right">
+                        <div class="inline-flex items-center gap-1.5">
+                          <button onclick="openAdminEditModal('${u.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">Edit</button>
+                          <button onclick="toggleSuspendUser('${u.id}', ${!u.suspended})" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${u.suspended ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700' : 'bg-amber-50 hover:bg-amber-100 text-amber-800'}">
+                            ${u.suspended ? 'Unsuspend' : 'Suspend'}
+                          </button>
+                          <button onclick="promptDeleteUser('${u.id}', '${escapeJS(u.full_name)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 hover:bg-brand-red text-brand-red hover:text-white cursor-pointer">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Supabase Configuration Inside Admin Dashboard -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+            <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-xl text-slate-950">Supabase Configuration</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Configure Supabase URL and Anon Key. Falls back to LocalStorage automatically if unconfigured.</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-slate-100 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-800 self-start sm:self-auto">
+                <span id="admin-db-dot" class="w-2.5 h-2.5 rounded-full ${isSupabaseConnected ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                <span id="admin-db-text">${isSupabaseConnected ? 'Connected: Supabase Cloud' : 'Local Storage Mode'}</span>
+              </div>
+            </div>
+
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form onsubmit="handleSaveSupabaseConfig(event)" class="lg:col-span-6 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Supabase Project URL</label>
+                  <input id="sb-url-input" type="url" value="${escapeHTML(savedUrl)}" placeholder="https://xyzcompany.supabase.co" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-2.5 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Supabase Anon Key</label>
+                  <input id="sb-key-input" type="text" value="${escapeHTML(savedKey)}" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-2.5 text-sm outline-none" />
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="submit" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">Save Config</button>
+                  <button type="button" onclick="handleTestSupabaseConnection()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">Test Connection</button>
+                  <button type="button" onclick="handleResetSupabaseConfig()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">Use LocalStorage</button>
+                </div>
+              </form>
+
+              <div class="lg:col-span-6 flex flex-col">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold uppercase text-slate-700">SQL Schema Setup</span>
+                  <button type="button" onclick="copySqlSetup()" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">Copy SQL</button>
+                </div>
+                <pre id="supabase-sql-snippet" class="flex-1 bg-slate-950 text-emerald-300 text-[11px] p-4 rounded-2xl overflow-x-auto font-mono leading-relaxed">create table if not exists app_users (
+  id text primary key,
+  full_name text not null,
+  email text unique not null,
+  mobile text not null,
+  community text not null,
+  role text not null check (role in ('user', 'runner')),
+  transport_mode text,
+  password text not null,
+  suspended boolean default false,
+  created_at timestamptz default now()
+);
+
+create table if not exists tasks (
+  id text primary key,
+  title text not null,
+  description text not null,
+  remuneration numeric not null,
+  user_mobile text not null,
+  community text not null,
+  status text not null default 'Open',
+  customer_id text not null,
+  customer_name text not null,
+  runner_id text,
+  runner_name text,
+  runner_mobile text,
+  created_at timestamptz default now()
+);
+
+create table if not exists messages (
+  id text primary key,
+  task_id text not null,
+  sender_id text not null,
+  sender_name text not null,
+  sender_role text not null,
+  content text not null,
+  created_at timestamptz default now()
+);</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =======================================================================
+    // 6. ACTION HANDLERS
+    // =======================================================================
+    function setPublicCommunity(c) {
+      state.publicCommunity = c;
+      renderCurrentView();
+    }
+
+    function setUserCommunity(c) {
+      state.userCommunity = c;
+      renderCurrentView();
+    }
+
+    function setUserStatus(st) {
+      state.userStatus = st;
+      renderCurrentView();
+    }
+
+    function setRunnerCommunity(c) {
+      state.runnerCommunity = c;
+      renderCurrentView();
+    }
+
+    function setRunnerQuery(q) {
+      state.runnerQuery = q;
+      renderCurrentView();
+    }
+
+    function fillSampleCredentials(role) {
+      document.getElementById('login-email').value = role === 'runner' ? 'tshepo.runner@modisha.co.za' : 'lerato@modisha.co.za';
+      document.getElementById('login-password').value = role === 'runner' ? 'Runner1234' : 'User1234';
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const role = state.authRole;
+      const full_name = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const mobile = document.getElementById('reg-mobile').value;
+      const community = document.getElementById('reg-community').value;
+      const password = document.getElementById('reg-password').value;
+      const transport_mode = role === 'runner' ? document.getElementById('reg-transport').value : null;
+
+      try {
+        const created = await Store.createUser({ full_name, email, mobile, community, role, transport_mode, password });
+        setSession({ role, user: created });
+        state.view = role === 'runner' ? 'runner-dashboard' : 'user-dashboard';
+        showToast(`Account created for ${created.full_name}!`, 'success');
+        renderCurrentView();
+      } catch (err) {
+        showToast(err.message || 'Registration error.', 'error');
+      }
+    }
+
+    async function handleSignIn(e) {
+      e.preventDefault();
+      const role = state.authRole;
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      const users = await Store.getUsers();
+      const match = users.find(u => u.email.toLowerCase() === email && u.role === role);
+
+      if (!match) {
+        showToast('Account not found for this role and email.', 'error');
+        return;
+      }
+      if (match.password !== password) {
+        showToast('Incorrect password.', 'error');
+        return;
+      }
+      if (match.suspended) {
+        showToast('Account Suspended: This account has been suspended by an Administrator.', 'error');
+        return;
+      }
+
+      setSession({ role, user: match });
+      state.view = role === 'runner' ? 'runner-dashboard' : 'user-dashboard';
+      showToast(`Welcome back, ${match.full_name}!`, 'success');
+      renderCurrentView();
+    }
+
+    async function handleForgotPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+      const users = await Store.getUsers();
+      const found = users.find(u => u.email.toLowerCase() === email);
+
+      if (!found) {
+        state.recoveredPasswordUser = null;
+        showToast('No account found with that email address.', 'error');
+        renderCurrentView();
+        return;
+      }
+      state.recoveredPasswordUser = found;
+      showToast('Password found and displayed below.', 'success');
+      renderCurrentView();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('admin-password-input').value;
+      if (pass === ADMIN_PASSWORD) {
+        document.getElementById('admin-password-input').value = '';
+        closeModal('terms-conditions-modal');
+        setSession({ role: 'admin', user: { full_name: 'Administrator' } });
+        state.view = 'admin-dashboard';
+        showToast('Admin dashboard unlocked.', 'success');
+        renderCurrentView();
+      } else {
+        showToast('Invalid admin password.', 'error');
+      }
+    }
+
+    async function handlePostTask(e) {
+      e.preventDefault();
+      const user = state.session.user;
+      const title = document.getElementById('task-title').value;
+      const description = document.getElementById('task-desc').value;
+      const remuneration = document.getElementById('task-rem').value;
+      const user_mobile = document.getElementById('task-mobile').value;
+      const community = document.getElementById('task-community').value;
+
+      try {
+        await Store.createTask({
+          title,
+          description,
+          remuneration,
+          user_mobile,
+          community,
+          customer_id: user.id,
+          customer_name: user.full_name
+        });
+        showToast('Job/task posted!', 'success');
+        renderCurrentView();
+      } catch (err) {
+        showToast(err.message || 'Could not post task.', 'error');
+      }
+    }
+
+    async function handleAcceptTask(taskId) {
+      const runner = state.session.user;
+      await Store.updateTask(taskId, {
+        status: 'Job/Task Accepted',
+        runner_id: runner.id,
+        runner_name: runner.full_name,
+        runner_mobile: runner.mobile
+      });
+      showToast('Status set to "Job/Task Accepted".', 'success');
+      renderCurrentView();
+    }
+
+    async function handleRunnerStatus(taskId, newStatus) {
+      await Store.updateTask(taskId, { status: newStatus });
+      showToast(`Task status updated: ${newStatus}`, 'success');
+      renderCurrentView();
+    }
+
+    async function openTaskChat(taskId) {
+      const tasks = await Store.getTasks();
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      document.getElementById('chat-task-id').value = task.id;
+      document.getElementById('chat-task-title').textContent = task.title;
+      document.getElementById('chat-participants').textContent = `Customer: ${task.customer_name} | Runner: ${task.runner_name || 'Unassigned'}`;
+      await renderChatList(taskId);
+      openModal('chat-modal');
+    }
+
+    async function renderChatList(taskId) {
+      const box = document.getElementById('chat-messages-list');
+      const msgs = await Store.getMessages(taskId);
+      const myId = state.session?.user?.id;
+
+      if (msgs.length === 0) {
+        box.innerHTML = `<p class="text-center text-xs text-slate-400 py-10">No messages yet. Start the conversation below.</p>`;
+        return;
+      }
+
+      box.innerHTML = msgs.map(m => {
+        const mine = m.sender_id === myId;
+        return `
+          <div class="flex flex-col ${mine ? 'items-end' : 'items-start'}">
+            <span class="text-[11px] font-bold text-slate-600 px-1 mb-0.5">${escapeHTML(m.sender_name)} (${m.sender_role === 'runner' ? 'Runner' : 'Customer'})</span>
+            <div class="max-w-[82%] rounded-2xl px-4 py-2.5 text-sm ${mine ? 'bg-brand-red text-white rounded-br-xs' : 'bg-white text-slate-900 border border-slate-200 rounded-bl-xs'}">
+              ${escapeHTML(m.content)}
+            </div>
+            <span class="text-[10px] text-slate-400 px-1 mt-0.5">${timeAgo(m.created_at)}</span>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function handleSendMessage(e) {
+      e.preventDefault();
+      const taskId = document.getElementById('chat-task-id').value;
+      const input = document.getElementById('chat-input');
+      const content = input.value.trim();
+      if (!content || !state.session?.user) return;
+
+      await Store.createMessage({
+        task_id: taskId,
+        sender_id: state.session.user.id,
+        sender_name: state.session.user.full_name,
+        sender_role: state.session.role,
+        content
+      });
+      input.value = '';
+      await renderChatList(taskId);
+    }
+
+    // Admin CRUD Handlers
+    function setAdminSearch(q) {
+      state.adminSearch = q;
+      renderCurrentView();
+      const inp = document.getElementById('admin-search-input');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(q.length, q.length);
+      }
+    }
+
+    function setAdminRoleFilter(rf) {
+      state.adminRoleFilter = rf;
+      renderCurrentView();
+    }
+
+    function toggleAdminTransportField() {
+      const role = document.getElementById('admin-acc-role').value;
+      const wrap = document.getElementById('admin-transport-wrapper');
+      if (role === 'runner') wrap.classList.remove('hidden');
+      else wrap.classList.add('hidden');
+    }
+
+    function openAdminCreateModal() {
+      document.getElementById('admin-account-modal-title').textContent = 'Add Account';
+      document.getElementById('admin-edit-id').value = '';
+      document.getElementById('admin-acc-role').value = 'user';
+      document.getElementById('admin-acc-community').value = 'Shakung';
+      document.getElementById('admin-acc-name').value = '';
+      document.getElementById('admin-acc-email').value = '';
+      document.getElementById('admin-acc-mobile').value = '';
+      document.getElementById('admin-acc-password').value = '';
+      toggleAdminTransportField();
+      openModal('admin-account-modal');
+    }
+
+    async function openAdminEditModal(id) {
+      const users = await Store.getUsers();
+      const u = users.find(item => item.id === id);
+      if (!u) return;
+
+      document.getElementById('admin-account-modal-title').textContent = 'Edit Account';
+      document.getElementById('admin-edit-id').value = u.id;
+      document.getElementById('admin-acc-role').value = u.role;
+      document.getElementById('admin-acc-community').value = u.community;
+      document.getElementById('admin-acc-name').value = u.full_name;
+      document.getElementById('admin-acc-email').value = u.email;
+      document.getElementById('admin-acc-mobile').value = u.mobile;
+      document.getElementById('admin-acc-transport').value = u.transport_mode || 'On Foot';
+      document.getElementById('admin-acc-password').value = u.password;
+      toggleAdminTransportField();
+      openModal('admin-account-modal');
+    }
+
+    async function handleAdminSaveAccount(e) {
+      e.preventDefault();
+      const id = document.getElementById('admin-edit-id').value;
+      const role = document.getElementById('admin-acc-role').value;
+      const community = document.getElementById('admin-acc-community').value;
+      const full_name = document.getElementById('admin-acc-name').value;
+      const email = document.getElementById('admin-acc-email').value;
+      const mobile = document.getElementById('admin-acc-mobile').value;
+      const password = document.getElementById('admin-acc-password').value;
+      const transport_mode = role === 'runner' ? document.getElementById('admin-acc-transport').value : null;
+
+      try {
+        if (id) {
+          await Store.updateUser(id, { role, community, full_name, email, mobile, password, transport_mode });
+          showToast('Account updated.', 'success');
+        } else {
+          await Store.createUser({ role, community, full_name, email, mobile, password, transport_mode });
+          showToast('Account added.', 'success');
+        }
+        closeModal('admin-account-modal');
+        renderCurrentView();
+      } catch (err) {
+        showToast(err.message || 'Error saving account.', 'error');
+      }
+    }
+
+    async function toggleSuspendUser(id, suspendFlag) {
+      await Store.updateUser(id, { suspended: suspendFlag });
+      showToast(suspendFlag ? 'Account suspended.' : 'Account unsuspended.', 'info');
+      renderCurrentView();
+    }
+
+    function promptDeleteUser(id, name) {
+      document.getElementById('confirm-modal-title').textContent = 'Delete Account';
+      document.getElementById('confirm-modal-message').textContent = `Delete ${name}'s account permanently?`;
+      document.getElementById('confirm-modal-btn').onclick = async () => {
+        await Store.deleteUser(id);
+        closeModal('confirm-modal');
+        showToast('Account deleted.', 'info');
+        renderCurrentView();
+      };
+      openModal('confirm-modal');
+    }
+
+    // =======================================================================
+    // 7. HELPERS (MODALS, TOASTS, BADGES, ESCAPING)
+    // =======================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-container');
+      if (!wrap) return;
+      const border = type === 'success' ? 'border-emerald-400' : type === 'error' ? 'border-brand-red' : type === 'warning' ? 'border-amber-400' : 'border-sky-400';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto bg-slate-950 text-white border-l-4 ${border} rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl animate-fade-up`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(label, 'success');
+    }
+
+    function statusBadge(st) {
+      if (st === 'Open') return `<span class="bg-amber-50 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full">Open</span>`;
+      if (st === 'Job/Task Accepted') return `<span class="bg-sky-50 text-sky-700 text-xs font-bold px-2.5 py-0.5 rounded-full">Job/Task Accepted</span>`;
+      if (st === 'In Progress') return `<span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2.5 py-0.5 rounded-full">In Progress</span>`;
+      if (st === 'Complete') return `<span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-0.5 rounded-full">Complete</span>`;
+      if (st === 'Canceled') return `<span class="bg-red-50 text-brand-red text-xs font-bold px-2.5 py-0.5 rounded-full">Canceled</span>`;
+      return `<span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHTML(st)}</span>`;
+    }
+
+    function toWaDigits(phone) {
+      const d = String(phone || '').replace(/\D/g, '');
+      if (d.startsWith('0') && d.length === 10) return '27' + d.slice(1);
+      return d;
+    }
+
+    function timeAgo(iso) {
+      if (!iso) return '';
+      const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+      if (s < 60) return 'Just now';
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m}m ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ago`;
+      return `${Math.floor(h / 24)}d ago`;
+    }
+
+    function escapeHTML(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJS(val) {
+      return String(val || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // =======================================================================
+    // 8. INIT ON LOAD
+    // =======================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('current-year').textContent = new Date().getFullYear();
+      seedSampleData();
+      await connectSupabaseIfConfigured();
+
+      if (state.session) {
+        if (state.session.role === 'user') state.view = 'user-dashboard';
+        else if (state.session.role === 'runner') state.view = 'runner-dashboard';
+        else if (state.session.role === 'admin') state.view = 'admin-dashboard';
+      }
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
