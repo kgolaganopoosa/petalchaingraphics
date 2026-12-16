@@ -1,0 +1,3374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#E31837" />
+  <meta name="description" content="Arcknowledge - MODISHA Event Hosting & Crowd Funding across Shakung, Shakunyaneng, Moiletswane, and Dipompong." />
+  <title>Arcknowledge - MODISHA | Event Hosting &amp; Crowd Funding</title>
+
+  <!-- Inline SVG Data-URI Favicon & Apple Touch Icon: Solid Red (#E31837) Rounded Square with Medium White Flag Centered -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23E31837'/%3E%3Cpath d='M168 136V384' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3Cpath d='M178 148H352L322 204L352 260H178V148Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23E31837'/%3E%3Cpath d='M168 136V384' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3Cpath d='M178 148H352L322 204L352 260H178V148Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              red: '#E31837',
+              darkRed: '#C2122D',
+              softRed: '#FFF1F3',
+              green: '#10B981',
+              ink: '#0F172A',
+              slate: '#475569',
+              snow: '#F8FAFC',
+            }
+          },
+          boxShadow: {
+            'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
+            'card-hover': '0 14px 30px -6px rgba(227, 24, 55, 0.12)',
+            'dock': '0 12px 36px -4px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(227, 24, 55, 0.10)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-brand-snow text-brand-ink antialiased selection:bg-brand-red selection:text-white pb-24">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- PWA INSTALL BANNER -->
+  <div id="pwa-install-banner" class="hidden bg-slate-900 text-white px-4 py-2.5 text-xs sm:text-sm border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-6 h-6 rounded-lg bg-brand-red flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none">
+            <path d="M7 4V20" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M8 5H19L17 9.5L19 14H8V5Z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="truncate font-medium">Install <strong>Arcknowledge - MODISHA</strong> on your device for instant event tickets &amp; receipts.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="triggerPWAInstall()" class="bg-brand-red hover:bg-brand-darkRed text-white font-bold px-3 py-1 rounded-lg text-xs cursor-pointer transition">Install</button>
+        <button onclick="dismissInstallBanner()" class="text-slate-400 hover:text-white px-1.5 py-0.5 text-xs cursor-pointer">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPACT SINGLE-ROW STICKY TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Identity: Solid Red (#E31837) Rounded Square with Medium White Flag Centered -->
+      <a href="#" onclick="navigateHome(event)" class="flex items-center gap-2 sm:gap-2.5 group focus:outline-none shrink-0 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-red flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform shrink-0">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
+            <path d="M7 4V20" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M8 5H19L17 9.5L19 14H8V5Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="flex flex-col leading-none">
+          <span class="font-display font-extrabold text-sm sm:text-lg tracking-tight text-slate-950 whitespace-nowrap">Arcknowledge</span>
+          <span class="text-[9px] sm:text-[11px] font-extrabold tracking-wider uppercase text-brand-red mt-0.5 whitespace-nowrap">MODISHA Events &amp; Funding</span>
+        </div>
+      </a>
+
+      <!-- Right Action Buttons -->
+      <div id="header-auth-controls" class="flex items-center gap-1.5 sm:gap-2.5 shrink-0"></div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION VIEWPORT -->
+  <main id="app-main" class="flex-1"></main>
+
+  <!-- FOOTER WITH BRANDING & LEGAL MODALS -->
+  <footer class="bg-white border-t border-slate-200 mt-16 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-100">
+        <!-- Brand Column -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-red flex items-center justify-center shadow-xs shrink-0">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
+                <path d="M7 4V20" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M8 5H19L17 9.5L19 14H8V5Z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <div class="flex flex-col leading-none">
+              <span class="font-display font-extrabold text-xl text-slate-950">Arcknowledge</span>
+              <span class="text-[11px] font-extrabold tracking-wider uppercase text-brand-red mt-0.5">MODISHA Events &amp; Funding</span>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Community-first event hosting, verified 6-digit hash ticketing, and transparent local crowdfunding built for MODISHA households and organizers.
+          </p>
+          <button onclick="triggerPWAInstall()" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+            <svg class="w-4 h-4 text-brand-red" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+            <span>Install PWA App</span>
+          </button>
+        </div>
+
+        <!-- Communities -->
+        <div>
+          <h4 class="font-bold text-slate-950 text-xs uppercase tracking-wider mb-4">MODISHA Communities</h4>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>Shakung</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>Shakunyaneng</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>Moiletswane</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>Dipompong</li>
+          </ul>
+        </div>
+
+        <!-- Quick Navigation -->
+        <div>
+          <h4 class="font-bold text-slate-950 text-xs uppercase tracking-wider mb-4">Platform Navigation</h4>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li><button onclick="handleBottomNav('home')" class="hover:text-brand-red transition cursor-pointer">Home &amp; Crowd Funding</button></li>
+            <li><button onclick="handleBottomNav('events')" class="hover:text-brand-red transition cursor-pointer">Events &amp; Host Tools</button></li>
+            <li><button onclick="handleBottomNav('tickets')" class="hover:text-brand-red transition cursor-pointer">My Tickets &amp; 6-Digit Hashes</button></li>
+            <li><button onclick="handleBottomNav('receipts')" class="hover:text-brand-red transition cursor-pointer">Donation Receipts</button></li>
+            <li><button onclick="switchMainView('auth', 'signin')" class="hover:text-brand-red transition cursor-pointer">Member Sign In / Register</button></li>
+          </ul>
+        </div>
+
+        <!-- Legal Modals -->
+        <div>
+          <h4 class="font-bold text-slate-950 text-xs uppercase tracking-wider mb-4">Legal &amp; Governance</h4>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li><button onclick="openModal('privacy-modal')" class="hover:text-brand-red transition cursor-pointer">Privacy Policy</button></li>
+            <li><button onclick="openModal('terms-use-modal')" class="hover:text-brand-red transition cursor-pointer">Terms of Use</button></li>
+            <li><button onclick="openModal('terms-conditions-modal')" class="hover:text-brand-red font-semibold text-slate-800 transition cursor-pointer">Terms and Conditions</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>&copy; <span id="current-year"></span> Arcknowledge - MODISHA Event Hosting &amp; Crowd Funding. All rights reserved.</p>
+        <p class="font-medium text-slate-600">Shakung &bull; Shakunyaneng &bull; Moiletswane &bull; Dipompong</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING PILL-SHAPED BOTTOM NAVIGATION BAR (5 ITEMS)                  -->
+  <!-- Home, Events, Tickets, Receipts, Inbox                                -->
+  <!-- ===================================================================== -->
+  <nav id="floating-bottom-nav" aria-label="Primary Bottom Navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-xl bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-full shadow-dock px-2 py-1.5">
+    <div id="floating-nav-items" class="grid grid-cols-5 items-center gap-0.5 sm:gap-1"></div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. POSTER PREVIEW & DOWNLOAD MODAL -->
+  <div id="poster-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-up">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="min-w-0">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-red">Official Poster</span>
+          <h3 id="poster-modal-title" class="font-display font-bold text-lg text-slate-950 truncate">Poster Preview</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="poster-modal-download" href="#" download="modisha-poster.png" class="inline-flex items-center gap-1.5 bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+            Download Poster
+          </a>
+          <button onclick="closeModal('poster-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto bg-slate-900 flex items-center justify-center">
+        <img id="poster-modal-img" src="" alt="Poster" class="max-h-[68vh] w-auto rounded-2xl shadow-lg object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PROOF OF PAYMENT (POP) VIEWER MODAL -->
+  <div id="pop-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-up">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="min-w-0">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-red">Proof of Payment Inspection</span>
+          <h3 id="pop-viewer-title" class="font-display font-bold text-lg text-slate-950 truncate">Proof of Payment</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="pop-viewer-download" href="#" download="proof-of-payment" class="inline-flex items-center gap-1.5 bg-slate-950 hover:bg-brand-red text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+            Download POP
+          </a>
+          <button onclick="closeModal('pop-viewer-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="pop-viewer-body" class="p-6 overflow-y-auto bg-slate-100 flex items-center justify-center min-h-[300px]"></div>
+    </div>
+  </div>
+
+  <!-- 3. EVENT TICKET BOOKING / PURCHASE MODAL -->
+  <div id="book-ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh] animate-fade-up">
+      <div class="bg-brand-red text-white px-6 py-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[10px] uppercase tracking-wider font-extrabold bg-white/20 px-2.5 py-0.5 rounded-full">Event Ticket Booking</span>
+          <h3 id="book-event-title" class="font-display font-bold text-lg mt-1 truncate">Event Name</h3>
+          <p id="book-event-meta" class="text-xs text-red-100 truncate">Community &bull; Host</p>
+        </div>
+        <button onclick="closeModal('book-ticket-modal')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleConfirmTicketBooking(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="book-event-id" />
+
+        <div id="book-category-wrapper">
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Select Ticket Category</label>
+          <select id="book-category-select" onchange="recalculateTicketTotal()" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none bg-white"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Ticket Quantity</label>
+            <input id="book-quantity" type="number" min="1" max="20" value="1" oninput="recalculateTicketTotal()" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 flex flex-col justify-center">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Total Payable</span>
+            <span id="book-total-amount" class="font-display font-extrabold text-xl text-slate-950">R0</span>
+          </div>
+        </div>
+
+        <!-- Paid Event Banking Details & Mandatory POP Upload -->
+        <div id="book-paid-section" class="space-y-4">
+          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 block mb-1">Ticket Sales Banking Details</span>
+            <p id="book-banking-details" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line font-medium leading-relaxed"></p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">
+              Upload Proof of Payment (PNG, JPG, JPEG, PDF) <span class="text-brand-red">*Required</span>
+            </label>
+            <input id="book-pop-file" type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" onchange="handleTicketPopChange(this)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-brand-red cursor-pointer border border-slate-200 rounded-xl p-1.5" />
+            <p id="book-pop-status" class="text-xs text-amber-700 font-semibold mt-1.5">
+              Please upload your Proof of Payment to enable the "Done with Payment" button.
+            </p>
+          </div>
+        </div>
+
+        <button id="book-submit-btn" type="submit" disabled class="w-full bg-brand-red hover:bg-brand-darkRed disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-2xl text-sm shadow-sm transition cursor-pointer">
+          Done with Payment &amp; Issue 6-Digit Hash
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. CROWD FUNDING DONATION MODAL -->
+  <div id="donate-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh] animate-fade-up">
+      <div class="bg-brand-red text-white px-6 py-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[10px] uppercase tracking-wider font-extrabold bg-white/20 px-2.5 py-0.5 rounded-full">MODISHA Crowd Funding</span>
+          <h3 id="donate-campaign-title" class="font-display font-bold text-lg mt-1 truncate">Campaign Purpose</h3>
+          <p id="donate-campaign-meta" class="text-xs text-red-100 truncate">Community &bull; Minimum R10</p>
+        </div>
+        <button onclick="closeModal('donate-modal')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleConfirmDonation(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="donate-campaign-id" />
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Donation Amount (Rands)</label>
+          <input id="donate-amount" type="number" min="1" step="1" required placeholder="Enter amount in Rands" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm font-bold outline-none" />
+          <p id="donate-min-hint" class="text-[11px] text-slate-500 mt-1">Minimum donation: R10</p>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="donate-anonymous" type="checkbox" onchange="toggleDonorAnonymous(this.checked)" class="w-4 h-4 accent-brand-red rounded" />
+            <span class="text-xs font-bold text-slate-800">Donate Anonymously (Hide my name on receipt)</span>
+          </label>
+
+          <div id="donate-name-wrapper">
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Donor Full Name</label>
+            <input id="donate-donor-name" type="text" placeholder="Enter your full name" class="w-full bg-white border border-slate-200 focus:border-brand-red rounded-xl px-4 py-2.5 text-sm outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 block mb-1">Campaign Banking Details</span>
+          <p id="donate-banking-details" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line font-medium leading-relaxed"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">
+            Upload Proof of Payment (PNG, JPG, JPEG, PDF) <span class="text-brand-red">*Required</span>
+          </label>
+          <input id="donate-pop-file" type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" onchange="handleDonationPopChange(this)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-brand-red cursor-pointer border border-slate-200 rounded-xl p-1.5" />
+          <p id="donate-pop-status" class="text-xs text-amber-700 font-semibold mt-1.5">
+            Upload Proof of Payment to unlock the "Done with Payment" button.
+          </p>
+        </div>
+
+        <button id="donate-submit-btn" type="submit" disabled class="w-full bg-brand-red hover:bg-brand-darkRed disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-2xl text-sm shadow-sm transition cursor-pointer">
+          Done with Payment &amp; Generate Receipt
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. 6-DIGIT HASH TICKET EVALUATION POPUP MODAL (FOR EVENT HOSTS) -->
+  <div id="hash-eval-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-fade-up">
+      <div class="bg-slate-950 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-red">Host Gate Check</span>
+          <h3 class="font-display font-bold text-lg">Ticket Hash Evaluation</h3>
+        </div>
+        <button onclick="closeModal('hash-eval-modal')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="hash-eval-body" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- 6. PRINTABLE / VIEWABLE RECEIPT MODAL -->
+  <div id="receipt-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">Official Donation Receipt</span>
+        <button onclick="closeModal('receipt-detail-modal')" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="receipt-detail-body" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- 7. ADMIN EDIT EVENT / CAMPAIGN MODAL -->
+  <div id="admin-edit-item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="admin-edit-item-title" class="font-display font-bold text-lg text-slate-950">Edit Record</h3>
+        <button onclick="closeModal('admin-edit-item-modal')" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleAdminSaveItem(event)" class="p-6 space-y-4">
+        <input type="hidden" id="admin-item-type" />
+        <input type="hidden" id="admin-item-id" />
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Title / Purpose</label>
+          <input id="admin-item-name" type="text" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-2.5 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Community</label>
+          <select id="admin-item-community" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-2.5 text-sm outline-none bg-white">
+            <option value="Shakung">Shakung</option>
+            <option value="Shakunyaneng">Shakunyaneng</option>
+            <option value="Moiletswane">Moiletswane</option>
+            <option value="Dipompong">Dipompong</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Description</label>
+          <textarea id="admin-item-desc" rows="3" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-2.5 text-sm outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Banking Details</label>
+          <textarea id="admin-item-bank" rows="2" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-2.5 text-sm outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('admin-edit-item-modal')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+          <button type="submit" class="bg-brand-red hover:bg-brand-darkRed text-white px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 8. PRIVACY POLICY MODAL (POPIA) -->
+  <div id="privacy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[88vh] animate-fade-up">
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-red">POPIA Compliant</span>
+          <h3 class="font-display font-bold text-xl text-slate-950">Privacy Policy</h3>
+        </div>
+        <button onclick="closeModal('privacy-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <p class="font-semibold text-slate-950">Arcknowledge - MODISHA Event Hosting &amp; Crowd Funding Privacy Policy</p>
+        <p>We process personal information in strict compliance with South Africa's Protection of Personal Information Act (POPIA) to operate community event ticketing, 6-digit hash gate verification, and local crowdfunding across Shakung, Shakunyaneng, Moiletswane, and Dipompong.</p>
+        <h4 class="font-bold text-slate-950 pt-1">1. Personal &amp; Payment Verification Data</h4>
+        <p>We collect member registration details (name, email, WhatsApp/cell number, community origin) as well as Proof of Payment (POP) files uploaded for ticket bookings and crowdfunding donations. Donors may choose to contribute anonymously on public campaign records while still receiving an itemized receipt.</p>
+        <h4 class="font-bold text-slate-950 pt-1">2. Host &amp; Admin Access to POP Records</h4>
+        <p>Uploaded Proofs of Payment are restricted to the respective Event Host, Campaign Author, and Arcknowledge Administrators solely for verifying payment legitimacy and issuing/confirming tickets or donation receipts.</p>
+        <h4 class="font-bold text-slate-950 pt-1">3. Data Security &amp; Governance</h4>
+        <p>We safeguard stored posters, 6-digit ticket hashes, receipts, and inbox messages, and empower Administrators to suspend or remove accounts or listings that violate community trust.</p>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeModal('privacy-modal')" class="bg-slate-950 hover:bg-slate-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. TERMS OF USE MODAL -->
+  <div id="terms-use-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[88vh] animate-fade-up">
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-red">Community Rules</span>
+          <h3 class="font-display font-bold text-xl text-slate-950">Terms of Use</h3>
+        </div>
+        <button onclick="closeModal('terms-use-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <p>By using <strong>Arcknowledge - MODISHA Event Hosting &amp; Crowd Funding</strong>, event hosts, ticket buyers, campaign authors, and donors agree to act truthfully and responsibly.</p>
+        <h4 class="font-bold text-slate-950 pt-1">1. Authentic Proof of Payment (POP)</h4>
+        <p>Submitting altered, forged, or duplicate Proofs of Payment (PNG, JPG, JPEG, or PDF) for paid event tickets or crowdfunding campaigns is strictly prohibited and will result in ticket invalidation and account suspension.</p>
+        <h4 class="font-bold text-slate-950 pt-1">2. Event Hosting &amp; 6-Digit Ticket Hashes</h4>
+        <p>Event hosts must provide accurate venue links (Google Maps or online platforms like Microsoft Teams), clear start/end schedules, and valid banking details. Each ticket generates a unique 6-digit hash number that hosts evaluate and mark as <em>Used</em> upon entry.</p>
+        <h4 class="font-bold text-slate-950 pt-1">3. Transparent Crowd Funding</h4>
+        <p>Campaign authors must state genuine community goals in Rands (R), honor minimum donation rules, and utilize funds solely for the stated purpose across Shakung, Shakunyaneng, Moiletswane, and Dipompong.</p>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeModal('terms-use-modal')" class="bg-slate-950 hover:bg-slate-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. TERMS AND CONDITIONS MODAL (Contains Discreet Admin Access with #PetalChain_25) -->
+  <div id="terms-conditions-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-up">
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-red">Platform Agreement</span>
+          <h3 class="font-display font-bold text-xl text-slate-950">Terms and Conditions</h3>
+        </div>
+        <button onclick="closeModal('terms-conditions-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <h4 class="font-bold text-slate-950">1. Platform Facilitation</h4>
+        <p>Arcknowledge - MODISHA provides digital infrastructure for hosting local events, issuing 6-digit ticket hashes, and running community crowdfunding initiatives across Shakung, Shakunyaneng, Moiletswane, and Dipompong.</p>
+        <h4 class="font-bold text-slate-950">2. Direct Banking &amp; POP Verification</h4>
+        <p>Payments for paid event tickets (Early bird, VIP, VVIP, At gate/entrance) and crowdfunding donations are deposited directly into the host's or author's listed bank account. Purchase verification occurs upon inspection of the uploaded Proof of Payment.</p>
+        <h4 class="font-bold text-slate-950">3. Administrative Moderation</h4>
+        <p>Arcknowledge Administrators reserve the right to edit, cancel, suspend, unsuspend, or delete any hosted event, crowdfunding campaign, or user account to protect community members.</p>
+
+        <!-- Discreet Admin Sign-In Section Inside Terms and Conditions Modal -->
+        <div class="mt-6 pt-5 border-t border-slate-200">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Administrator Console Access</span>
+              <span class="text-[11px] font-medium text-slate-400">Authorized Only</span>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="flex flex-col sm:flex-row gap-2.5">
+              <input id="admin-password-input" type="password" required placeholder="Enter admin password" class="flex-1 bg-white border border-slate-300 focus:border-brand-red rounded-xl px-3.5 py-2 text-sm outline-none" />
+              <button type="submit" class="bg-slate-950 hover:bg-brand-red text-white font-bold text-xs uppercase tracking-wider px-5 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+                Open Admin
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeModal('terms-conditions-modal')" class="bg-slate-200 hover:bg-slate-300 text-slate-900 text-sm font-bold px-5 py-2 rounded-xl cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 animate-fade-up">
+      <h3 id="confirm-modal-title" class="font-display font-bold text-lg text-slate-950">Confirm Action</h3>
+      <p id="confirm-modal-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Are you sure?</p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button onclick="closeModal('confirm-modal')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+        <button id="confirm-modal-btn" class="bg-brand-red hover:bg-brand-darkRed text-white px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC, PWA MANIFEST/SW, SUPABASE + LOCALSTORAGE ENGINE   -->
+  <!-- ===================================================================== -->
+  <script>
+    // =======================================================================
+    // 1. PWA MANIFEST, ICON (RED SQUARE + WHITE FLAG) & SERVICE WORKER
+    // =======================================================================
+    let deferredInstallPrompt = null;
+
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#E31837"/><path d="M168 136V384" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/><path d="M178 148H352L322 204L352 260H178V148Z" fill="#FFFFFF"/></svg>`;
+      const iconUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const manifest = {
+        name: 'Arcknowledge - MODISHA Event Hosting & Crowd Funding',
+        short_name: 'MODISHA Events',
+        description: 'Community event hosting, 6-digit ticket hashing, and crowdfunding across Shakung, Shakunyaneng, Moiletswane, and Dipompong.',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#FFFFFF',
+        theme_color: '#E31837',
+        icons: [
+          { src: iconUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      try {
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (err) {}
+
+      if ('serviceWorker' in navigator) {
+        const swScript = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        try {
+          const swBlob = new Blob([swScript], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (err) {}
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!sessionStorage.getItem('modisha_install_dismissed')) {
+          const banner = document.getElementById('pwa-install-banner');
+          if (banner) banner.classList.remove('hidden');
+        }
+      });
+    })();
+
+    function dismissInstallBanner() {
+      sessionStorage.setItem('modisha_install_dismissed', '1');
+      const banner = document.getElementById('pwa-install-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function triggerPWAInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+          dismissInstallBanner();
+        });
+      } else {
+        showToast('Use your browser menu ("Add to Home Screen" or "Install App") to install Arcknowledge - MODISHA.', 'info');
+      }
+    }
+
+    // =======================================================================
+    // 2. CONSTANTS, SAMPLE POSTER GENERATOR & DUAL PERSISTENCE ENGINE
+    // =======================================================================
+    const COMMUNITIES = ['Shakung', 'Shakunyaneng', 'Moiletswane', 'Dipompong'];
+    const TICKET_PRESETS = ['Early bird', 'VIP', 'VVIP', 'At gate/entrance'];
+    const ADMIN_PASSWORD = '#PetalChain_25';
+
+    const KEYS = {
+      SB_URL: 'modisha_ef_sb_url',
+      SB_KEY: 'modisha_ef_sb_key',
+      USERS: 'modisha_ef_users_v1',
+      EVENTS: 'modisha_ef_events_v1',
+      TICKETS: 'modisha_ef_tickets_v1',
+      CAMPAIGNS: 'modisha_ef_campaigns_v1',
+      RECEIPTS: 'modisha_ef_receipts_v1',
+      INBOX: 'modisha_ef_inbox_v1',
+      FAVOURITES: 'modisha_ef_favs_v1',
+      SESSION: 'modisha_ef_session_v1'
+    };
+
+    let supabaseClient = null;
+    let isSupabaseConnected = false;
+
+    // Generate crisp SVG Data-URI sample posters so every seeded event & campaign is viewable and downloadable
+    function makePosterDataUri(title, subtitle, community, accent = '#E31837') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0F172A"/>
+            <stop offset="100%" stop-color="#1E293B"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="500" fill="url(#bg)"/>
+        <circle cx="710" cy="90" r="170" fill="${accent}" fill-opacity="0.22"/>
+        <circle cx="90" cy="440" r="140" fill="${accent}" fill-opacity="0.16"/>
+        <rect x="48" y="48" width="180" height="36" rx="18" fill="${accent}"/>
+        <text x="138" y="71" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle">${community.toUpperCase()}</text>
+        <text x="48" y="155" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="38" font-weight="bold">${title.replace(/&/g, '&amp;')}</text>
+        <text x="48" y="205" fill="#CBD5E1" font-family="Arial, sans-serif" font-size="20">${subtitle.replace(/&/g, '&amp;')}</text>
+        <rect x="48" y="395" width="704" height="58" rx="16" fill="#FFFFFF" fill-opacity="0.08"/>
+        <text x="72" y="430" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="16" font-weight="bold">ARCKNOWLEDGE - MODISHA COMMUNITY PLATFORM</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function seedSampleData() {
+      if (!localStorage.getItem(KEYS.USERS)) {
+        const seedUsers = [
+          {
+            id: 'usr-1',
+            full_name: 'Lerato Mokoena',
+            email: 'lerato@modisha.co.za',
+            mobile: '072 451 8890',
+            community: 'Shakung',
+            password: 'User1234',
+            suspended: false,
+            created_at: new Date(Date.now() - 86400000 * 6).toISOString()
+          },
+          {
+            id: 'usr-2',
+            full_name: 'Kagiso Molefe',
+            email: 'kagiso@modisha.co.za',
+            mobile: '083 912 3341',
+            community: 'Moiletswane',
+            password: 'User1234',
+            suspended: false,
+            created_at: new Date(Date.now() - 86400000 * 4).toISOString()
+          }
+        ];
+        localStorage.setItem(KEYS.USERS, JSON.stringify(seedUsers));
+      }
+
+      if (!localStorage.getItem(KEYS.EVENTS)) {
+        const seedEvents = [
+          {
+            id: 'evt-1',
+            poster_data: makePosterDataUri('MODISHA Heritage & Music Festival', 'Live Local Artists, Food Stalls & Cultural Showcase', 'Shakung', '#E31837'),
+            poster_name: 'shakung-heritage-fest.svg',
+            name: 'MODISHA Heritage & Music Festival',
+            description: 'An afternoon celebration of local music, traditional food stalls, and youth talent at Shakung Community Grounds. Bring camp chairs and support local vendors.',
+            host_id: 'usr-1',
+            host_name: 'Lerato Mokoena',
+            venue_type: 'contact',
+            venue_link: 'https://maps.google.com/?q=Shakung+Community+Hall',
+            venue_label: 'Shakung Community Grounds (Google Maps)',
+            start_time: '2026-12-20T12:00',
+            end_time: '2026-12-20T21:00',
+            is_free: false,
+            categories: [
+              { name: 'Early bird', price: 50 },
+              { name: 'VIP', price: 150 },
+              { name: 'VVIP', price: 300 },
+              { name: 'At gate/entrance', price: 80 }
+            ],
+            community: 'Shakung',
+            banking_details: 'Bank: Capitec Bank\nAccount Holder: Lerato Mokoena\nAccount Number: 1489203341\nReference: Your Name + Ticket Hash',
+            status: 'Active', // 'Active' | 'Suspended' | 'Canceled'
+            created_at: new Date(Date.now() - 86400000 * 2).toISOString()
+          },
+          {
+            id: 'evt-2',
+            poster_data: makePosterDataUri('Youth Digital & Career Summit', 'Interactive Online Workshop via Microsoft Teams', 'Moiletswane', '#E31837'),
+            poster_name: 'moiletswane-youth-summit.svg',
+            name: 'MODISHA Youth Digital & Career Summit',
+            description: 'Free online career readiness, CV clinic, and entrepreneurship masterclass hosted live on Microsoft Teams for young leaders across Moiletswane and neighbouring villages.',
+            host_id: 'usr-2',
+            host_name: 'Kagiso Molefe',
+            venue_type: 'online',
+            venue_link: 'https://teams.microsoft.com/l/meetup-join/modisha-youth-summit',
+            venue_label: 'Microsoft Teams Live Event',
+            start_time: '2026-12-22T10:00',
+            end_time: '2026-12-22T13:30',
+            is_free: true,
+            categories: [],
+            community: 'Moiletswane',
+            banking_details: 'Free Entrance — No payment required',
+            status: 'Active',
+            created_at: new Date(Date.now() - 86400000).toISOString()
+          },
+          {
+            id: 'evt-3',
+            poster_data: makePosterDataUri('Dipompong New Year Picnic', 'Family Picnic, Kids Games & Acoustic Sessions', 'Dipompong', '#E31837'),
+            poster_name: 'dipompong-picnic.svg',
+            name: 'Dipompong Family Picnic & Braai',
+            description: 'Community family picnic with jumping castles, local acoustic performances, and secure parking.',
+            host_id: 'usr-1',
+            host_name: 'Lerato Mokoena',
+            venue_type: 'contact',
+            venue_link: 'https://maps.google.com/?q=Dipompong+Park',
+            venue_label: 'Dipompong Sports & Park Ground',
+            start_time: '2026-12-27T11:00',
+            end_time: '2026-12-27T19:00',
+            is_free: false,
+            categories: [
+              { name: 'Early bird', price: 40 },
+              { name: 'VIP', price: 120 }
+            ],
+            community: 'Dipompong',
+            banking_details: 'Bank: FNB\nAccount Holder: MODISHA Events\nAccount Number: 62891044210\nReference: Dipompong Picnic',
+            status: 'Active',
+            created_at: new Date(Date.now() - 3600000 * 10).toISOString()
+          }
+        ];
+        localStorage.setItem(KEYS.EVENTS, JSON.stringify(seedEvents));
+      }
+
+      if (!localStorage.getItem(KEYS.CAMPAIGNS)) {
+        const seedCampaigns = [
+          {
+            id: 'cmp-1',
+            poster_data: makePosterDataUri('Shakunyaneng Borehole & Clean Water', 'Solar Pump & Storage Tank Installation Drive', 'Shakunyaneng', '#E31837'),
+            poster_name: 'shakunyaneng-water-drive.svg',
+            purpose: 'Shakunyaneng Community Borehole & Solar Pump',
+            description: 'Raising R25,000 to equip the Shakunyaneng central borehole with a solar water pump and 5,000L JoJo tank so elderly residents and local crèches have reliable daily water.',
+            goal_amount: 25000,
+            raised_amount: 14850,
+            min_donation: 20,
+            community: 'Shakunyaneng',
+            banking_details: 'Bank: Nedbank\nAccount Holder: Shakunyaneng Water Committee\nAccount Number: 1190448210\nReference: WaterFund',
+            author_id: 'usr-1',
+            author_name: 'Lerato Mokoena',
+            email: 'lerato@modisha.co.za',
+            whatsapp: '072 451 8890',
+            status: 'Active', // 'Active' | 'Suspended' | 'Canceled'
+            created_at: new Date(Date.now() - 86400000 * 3).toISOString()
+          },
+          {
+            id: 'cmp-2',
+            poster_data: makePosterDataUri('Back-to-School Uniform & Book Drive', 'Supporting 60 Learners in Dipompong & Shakung', 'Dipompong', '#E31837'),
+            poster_name: 'modisha-school-drive.svg',
+            purpose: '2027 Back-to-School Uniforms & Stationery',
+            description: 'Help provide school shoes, jerseys, and stationery packs for 60 disadvantaged learners across Dipompong and Shakung ahead of the new school term.',
+            goal_amount: 15000,
+            raised_amount: 9200,
+            min_donation: 50,
+            community: 'Dipompong',
+            banking_details: 'Bank: Standard Bank\nAccount Holder: MODISHA Education Trust\nAccount Number: 042198332\nReference: School2027',
+            author_id: 'usr-2',
+            author_name: 'Kagiso Molefe',
+            email: 'kagiso@modisha.co.za',
+            whatsapp: '083 912 3341',
+            status: 'Active',
+            created_at: new Date(Date.now() - 86400000 * 2).toISOString()
+          }
+        ];
+        localStorage.setItem(KEYS.CAMPAIGNS, JSON.stringify(seedCampaigns));
+      }
+
+      if (!localStorage.getItem(KEYS.TICKETS)) {
+        const seedTickets = [
+          {
+            id: 'tkt-1',
+            hash_code: '482910',
+            event_id: 'evt-1',
+            event_name: 'MODISHA Heritage & Music Festival',
+            community: 'Shakung',
+            host_id: 'usr-1',
+            host_name: 'Lerato Mokoena',
+            buyer_id: 'usr-2',
+            buyer_name: 'Kagiso Molefe',
+            buyer_email: 'kagiso@modisha.co.za',
+            category_name: 'VIP',
+            unit_price: 150,
+            quantity: 2,
+            total_amount: 300,
+            is_free: false,
+            pop_data: makePosterDataUri('POP #482910 - R300 Paid', 'Capitec Instant EFT - Kagiso Molefe', 'Shakung', '#10B981'),
+            pop_name: 'pop-482910.svg',
+            pop_type: 'image/svg+xml',
+            pop_status: 'Verified', // 'Free Entry' | 'Pending Verification' | 'Verified'
+            ticket_status: 'Valid', // 'Valid' | 'Used'
+            used_at: null,
+            created_at: new Date(Date.now() - 3600000 * 5).toISOString()
+          }
+        ];
+        localStorage.setItem(KEYS.TICKETS, JSON.stringify(seedTickets));
+      }
+
+      if (!localStorage.getItem(KEYS.RECEIPTS)) {
+        const seedReceipts = [
+          {
+            id: 'rcp-1',
+            receipt_no: 'RCP-709421',
+            campaign_id: 'cmp-1',
+            campaign_purpose: 'Shakunyaneng Community Borehole & Solar Pump',
+            community: 'Shakunyaneng',
+            author_name: 'Lerato Mokoena',
+            donor_id: 'usr-2',
+            donor_display_name: 'Kagiso Molefe',
+            is_anonymous: false,
+            amount: 250,
+            pop_data: makePosterDataUri('POP RCP-709421 - R250', 'Nedbank EFT Confirmation', 'Shakunyaneng', '#10B981'),
+            pop_name: 'pop-rcp-709421.svg',
+            pop_type: 'image/svg+xml',
+            pop_status: 'Verified',
+            created_at: new Date(Date.now() - 3600000 * 8).toISOString()
+          }
+        ];
+        localStorage.setItem(KEYS.RECEIPTS, JSON.stringify(seedReceipts));
+      }
+
+      if (!localStorage.getItem(KEYS.INBOX)) {
+        const seedInbox = [
+          {
+            id: 'inb-1',
+            recipient_id: 'usr-2',
+            sender_name: 'Lerato Mokoena (Shakunyaneng Borehole Drive)',
+            subject: 'Thank You for Your R250 Contribution!',
+            body: 'Dear Kagiso Molefe, thank you for your generous donation of R250 toward "Shakunyaneng Community Borehole & Solar Pump" in Shakunyaneng. Your official receipt (RCP-709421) is saved in your Receipts tab.',
+            receipt_no: 'RCP-709421',
+            created_at: new Date(Date.now() - 3600000 * 8).toISOString()
+          }
+        ];
+        localStorage.setItem(KEYS.INBOX, JSON.stringify(seedInbox));
+      }
+
+      if (!localStorage.getItem(KEYS.FAVOURITES)) {
+        localStorage.setItem(KEYS.FAVOURITES, JSON.stringify(['evt-1']));
+      }
+    }
+
+    async function connectSupabaseIfConfigured() {
+      const url = (localStorage.getItem(KEYS.SB_URL) || '').trim();
+      const key = (localStorage.getItem(KEYS.SB_KEY) || '').trim();
+
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          const { error } = await supabaseClient.from('modisha_users').select('id').limit(1);
+          if (!error) {
+            isSupabaseConnected = true;
+            syncDBIndicator();
+            return true;
+          }
+        } catch (err) {}
+      }
+      isSupabaseConnected = false;
+      syncDBIndicator();
+      return false;
+    }
+
+    function syncDBIndicator() {
+      const dot = document.getElementById('admin-db-dot');
+      const txt = document.getElementById('admin-db-text');
+      if (!dot || !txt) return;
+      if (isSupabaseConnected) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        txt.textContent = 'Connected: Supabase Cloud';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        txt.textContent = 'Local Storage Mode';
+      }
+    }
+
+    async function handleSaveSupabaseConfig(e) {
+      e.preventDefault();
+      const url = document.getElementById('sb-url-input').value.trim();
+      const key = document.getElementById('sb-key-input').value.trim();
+      localStorage.setItem(KEYS.SB_URL, url);
+      localStorage.setItem(KEYS.SB_KEY, key);
+      const ok = await connectSupabaseIfConfigured();
+      showToast(ok ? 'Supabase Cloud connected!' : 'Saved credentials. Using Local Storage fallback until tables exist.', ok ? 'success' : 'info');
+      renderCurrentView();
+    }
+
+    async function handleTestSupabaseConnection() {
+      const url = document.getElementById('sb-url-input').value.trim();
+      const key = document.getElementById('sb-key-input').value.trim();
+      if (!url || !key) {
+        showToast('Enter both Supabase Project URL and Anon Key first.', 'warning');
+        return;
+      }
+      localStorage.setItem(KEYS.SB_URL, url);
+      localStorage.setItem(KEYS.SB_KEY, key);
+      const ok = await connectSupabaseIfConfigured();
+      showToast(ok ? 'Connection test passed: Supabase tables ready!' : 'Connection test using Local Storage fallback.', ok ? 'success' : 'info');
+      renderCurrentView();
+    }
+
+    function handleResetSupabaseConfig() {
+      localStorage.removeItem(KEYS.SB_URL);
+      localStorage.removeItem(KEYS.SB_KEY);
+      supabaseClient = null;
+      isSupabaseConnected = false;
+      syncDBIndicator();
+      showToast('Reset to Local Storage mode.', 'info');
+      renderCurrentView();
+    }
+
+    function copySqlSetup() {
+      const sql = document.getElementById('supabase-sql-snippet').innerText;
+      copyText(sql, 'Supabase SQL schema copied!');
+    }
+
+    // Dual Persistence Repository (Supabase + LocalStorage)
+    const Store = {
+      async getUsers() {
+        if (isSupabaseConnected) {
+          const { data, error } = await supabaseClient.from('modisha_users').select('*').order('created_at', { ascending: false });
+          if (!error && Array.isArray(data)) return data;
+        }
+        return JSON.parse(localStorage.getItem(KEYS.USERS) || '[]');
+      },
+      async createUser(payload) {
+        const existing = await this.getUsers();
+        if (existing.some(u => u.email.toLowerCase() === payload.email.trim().toLowerCase())) {
+          throw new Error('An account with this email already exists.');
+        }
+        const record = {
+          id: 'usr-' + Date.now(),
+          full_name: payload.full_name.trim(),
+          email: payload.email.trim(),
+          mobile: payload.mobile.trim(),
+          community: payload.community,
+          password: payload.password,
+          suspended: false,
+          created_at: new Date().toISOString()
+        };
+        if (isSupabaseConnected) {
+          const { error } = await supabaseClient.from('modisha_users').insert([record]);
+          if (error) throw new Error(error.message);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.USERS) || '[]');
+        local.unshift(record);
+        localStorage.setItem(KEYS.USERS, JSON.stringify(local));
+        return record;
+      },
+      async updateUser(id, updates) {
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_users').update(updates).eq('id', id);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.USERS) || '[]');
+        const idx = local.findIndex(u => u.id === id);
+        if (idx !== -1) {
+          local[idx] = { ...local[idx], ...updates };
+          localStorage.setItem(KEYS.USERS, JSON.stringify(local));
+        }
+      },
+      async deleteUser(id) {
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_users').delete().eq('id', id);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.USERS) || '[]').filter(u => u.id !== id);
+        localStorage.setItem(KEYS.USERS, JSON.stringify(local));
+      },
+
+      async getEvents() {
+        if (isSupabaseConnected) {
+          const { data, error } = await supabaseClient.from('modisha_events').select('*').order('created_at', { ascending: false });
+          if (!error && Array.isArray(data)) return data;
+        }
+        return JSON.parse(localStorage.getItem(KEYS.EVENTS) || '[]');
+      },
+      async createEvent(payload) {
+        const record = {
+          id: 'evt-' + Date.now(),
+          ...payload,
+          status: 'Active',
+          created_at: new Date().toISOString()
+        };
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_events').insert([record]);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.EVENTS) || '[]');
+        local.unshift(record);
+        localStorage.setItem(KEYS.EVENTS, JSON.stringify(local));
+        return record;
+      },
+      async updateEvent(id, updates) {
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_events').update(updates).eq('id', id);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.EVENTS) || '[]');
+        const idx = local.findIndex(e => e.id === id);
+        if (idx !== -1) {
+          local[idx] = { ...local[idx], ...updates };
+          localStorage.setItem(KEYS.EVENTS, JSON.stringify(local));
+        }
+      },
+      async deleteEvent(id) {
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_events').delete().eq('id', id);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.EVENTS) || '[]').filter(e => e.id !== id);
+        localStorage.setItem(KEYS.EVENTS, JSON.stringify(local));
+      },
+
+      async getTickets() {
+        if (isSupabaseConnected) {
+          const { data, error } = await supabaseClient.from('modisha_tickets').select('*').order('created_at', { ascending: false });
+          if (!error && Array.isArray(data)) return data;
+        }
+        return JSON.parse(localStorage.getItem(KEYS.TICKETS) || '[]');
+      },
+      async createTicket(payload) {
+        // Generate unique 6-digit hash number
+        const existing = await this.getTickets();
+        let hash = '';
+        do {
+          hash = String(Math.floor(100000 + Math.random() * 900000));
+        } while (existing.some(t => t.hash_code === hash));
+
+        const record = {
+          id: 'tkt-' + Date.now(),
+          hash_code: hash,
+          ...payload,
+          ticket_status: 'Valid',
+          used_at: null,
+          created_at: new Date().toISOString()
+        };
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_tickets').insert([record]);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.TICKETS) || '[]');
+        local.unshift(record);
+        localStorage.setItem(KEYS.TICKETS, JSON.stringify(local));
+        return record;
+      },
+      async updateTicket(id, updates) {
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_tickets').update(updates).eq('id', id);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.TICKETS) || '[]');
+        const idx = local.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          local[idx] = { ...local[idx], ...updates };
+          localStorage.setItem(KEYS.TICKETS, JSON.stringify(local));
+        }
+      },
+
+      async getCampaigns() {
+        if (isSupabaseConnected) {
+          const { data, error } = await supabaseClient.from('modisha_campaigns').select('*').order('created_at', { ascending: false });
+          if (!error && Array.isArray(data)) return data;
+        }
+        return JSON.parse(localStorage.getItem(KEYS.CAMPAIGNS) || '[]');
+      },
+      async createCampaign(payload) {
+        const record = {
+          id: 'cmp-' + Date.now(),
+          ...payload,
+          raised_amount: 0,
+          status: 'Active',
+          created_at: new Date().toISOString()
+        };
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_campaigns').insert([record]);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.CAMPAIGNS) || '[]');
+        local.unshift(record);
+        localStorage.setItem(KEYS.CAMPAIGNS, JSON.stringify(local));
+        return record;
+      },
+      async updateCampaign(id, updates) {
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_campaigns').update(updates).eq('id', id);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.CAMPAIGNS) || '[]');
+        const idx = local.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          local[idx] = { ...local[idx], ...updates };
+          localStorage.setItem(KEYS.CAMPAIGNS, JSON.stringify(local));
+        }
+      },
+      async deleteCampaign(id) {
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_campaigns').delete().eq('id', id);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.CAMPAIGNS) || '[]').filter(c => c.id !== id);
+        localStorage.setItem(KEYS.CAMPAIGNS, JSON.stringify(local));
+      },
+
+      async getReceipts() {
+        if (isSupabaseConnected) {
+          const { data, error } = await supabaseClient.from('modisha_receipts').select('*').order('created_at', { ascending: false });
+          if (!error && Array.isArray(data)) return data;
+        }
+        return JSON.parse(localStorage.getItem(KEYS.RECEIPTS) || '[]');
+      },
+      async createReceipt(payload) {
+        const receiptNo = 'RCP-' + Math.floor(100000 + Math.random() * 900000);
+        const record = {
+          id: 'rcp-' + Date.now(),
+          receipt_no: receiptNo,
+          ...payload,
+          pop_status: 'Submitted',
+          created_at: new Date().toISOString()
+        };
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_receipts').insert([record]);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.RECEIPTS) || '[]');
+        local.unshift(record);
+        localStorage.setItem(KEYS.RECEIPTS, JSON.stringify(local));
+        return record;
+      },
+
+      async getInbox() {
+        if (isSupabaseConnected) {
+          const { data, error } = await supabaseClient.from('modisha_inbox').select('*').order('created_at', { ascending: false });
+          if (!error && Array.isArray(data)) return data;
+        }
+        return JSON.parse(localStorage.getItem(KEYS.INBOX) || '[]');
+      },
+      async createInboxMessage(payload) {
+        const record = {
+          id: 'inb-' + Date.now(),
+          ...payload,
+          created_at: new Date().toISOString()
+        };
+        if (isSupabaseConnected) {
+          await supabaseClient.from('modisha_inbox').insert([record]);
+        }
+        const local = JSON.parse(localStorage.getItem(KEYS.INBOX) || '[]');
+        local.unshift(record);
+        localStorage.setItem(KEYS.INBOX, JSON.stringify(local));
+        return record;
+      },
+
+      getFavourites() {
+        return JSON.parse(localStorage.getItem(KEYS.FAVOURITES) || '[]');
+      },
+      toggleFavourite(eventId) {
+        const favs = this.getFavourites();
+        const idx = favs.indexOf(eventId);
+        let added = false;
+        if (idx === -1) {
+          favs.push(eventId);
+          added = true;
+        } else {
+          favs.splice(idx, 1);
+        }
+        localStorage.setItem(KEYS.FAVOURITES, JSON.stringify(favs));
+        return added;
+      }
+    };
+
+    // =======================================================================
+    // 3. STATE & NAVIGATION (5-ITEM FLOATING BOTTOM DOCK)
+    // =======================================================================
+    const state = {
+      view: 'home', // 'home' | 'events' | 'tickets' | 'receipts' | 'inbox' | 'auth' | 'forgot' | 'admin-dashboard'
+      activeBottomTab: 'home', // 'home' | 'events' | 'tickets' | 'receipts' | 'inbox'
+      authMode: 'signin', // 'signin' | 'register'
+      session: JSON.parse(localStorage.getItem(KEYS.SESSION) || 'null'),
+      communityFilter: 'All Communities',
+      onlyFavourites: false,
+      eventsSubTab: 'browse', // 'browse' | 'create-event' | 'host-manage'
+      homeSubTab: 'discover', // 'discover' | 'create-campaign'
+      createEventIsFree: false,
+      createEventCategories: [
+        { name: 'Early bird', price: 50 },
+        { name: 'VIP', price: 150 }
+      ],
+      tempEventPoster: null,
+      tempCampaignPoster: null,
+      tempBookingPop: null,
+      tempDonationPop: null,
+      hostEvalEventId: '',
+      hostEvalHashQuery: '',
+      adminSearch: '',
+      recoveredPasswordUser: null
+    };
+
+    function setSession(sess) {
+      state.session = sess;
+      if (sess) localStorage.setItem(KEYS.SESSION, JSON.stringify(sess));
+      else localStorage.removeItem(KEYS.SESSION);
+      renderHeader();
+      renderBottomNav();
+    }
+
+    function signOut() {
+      setSession(null);
+      state.view = 'home';
+      state.activeBottomTab = 'home';
+      showToast('Signed out.', 'info');
+      renderCurrentView();
+    }
+
+    function navigateHome(e) {
+      if (e) e.preventDefault();
+      handleBottomNav('home');
+    }
+
+    function switchMainView(view, mode = 'signin') {
+      state.view = view;
+      if (mode) state.authMode = mode;
+      state.recoveredPasswordUser = null;
+      if (['home', 'events', 'tickets', 'receipts', 'inbox'].includes(view)) {
+        state.activeBottomTab = view;
+      }
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function handleBottomNav(tab) {
+      state.activeBottomTab = tab;
+      state.view = tab;
+      await renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =======================================================================
+    // 4. HEADER & 5-ITEM FLOATING BOTTOM DOCK RENDERERS
+    // =======================================================================
+    function renderHeader() {
+      const box = document.getElementById('header-auth-controls');
+      if (!box) return;
+
+      if (!state.session) {
+        box.innerHTML = `
+          <button onclick="switchMainView('auth', 'signin')" class="text-xs sm:text-sm font-bold text-slate-700 hover:text-brand-red px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition cursor-pointer whitespace-nowrap">
+            Sign In
+          </button>
+          <button onclick="switchMainView('auth', 'register')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs sm:text-sm font-bold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-xs transition cursor-pointer whitespace-nowrap">
+            Register
+          </button>
+        `;
+      } else {
+        const isAdmin = state.session.role === 'admin';
+        const shortName = isAdmin ? 'Admin' : escapeHTML(state.session.user.full_name.split(' ')[0]);
+        box.innerHTML = `
+          ${isAdmin ? `
+            <button onclick="switchMainView('admin-dashboard')" class="bg-slate-950 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full cursor-pointer">
+              Admin Console
+            </button>
+          ` : `
+            <span class="hidden sm:inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full text-xs font-bold text-slate-900">
+              ${shortName} &bull; <span class="text-brand-red">${escapeHTML(state.session.user.community)}</span>
+            </span>
+          `}
+          <button onclick="signOut()" class="bg-slate-900 hover:bg-brand-red text-white text-xs sm:text-sm font-bold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full transition cursor-pointer whitespace-nowrap">
+            Sign Out
+          </button>
+        `;
+      }
+    }
+
+    async function renderBottomNav() {
+      const container = document.getElementById('floating-nav-items');
+      if (!container) return;
+
+      const tickets = await Store.getTickets();
+      const receipts = await Store.getReceipts();
+      const inbox = await Store.getInbox();
+
+      const uid = state.session?.user?.id;
+      const myTicketsCount = state.session?.role === 'admin'
+        ? tickets.length
+        : uid ? tickets.filter(t => t.buyer_id === uid).length : 0;
+
+      const myReceiptsCount = state.session?.role === 'admin'
+        ? receipts.length
+        : uid ? receipts.filter(r => r.donor_id === uid).length : 0;
+
+      const myInboxCount = state.session?.role === 'admin'
+        ? inbox.length
+        : uid ? inbox.filter(m => m.recipient_id === uid).length : 0;
+
+      const items = [
+        {
+          id: 'home',
+          label: 'Home',
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>`
+        },
+        {
+          id: 'events',
+          label: 'Events',
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`
+        },
+        {
+          id: 'tickets',
+          label: 'Tickets',
+          badge: myTicketsCount,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>`
+        },
+        {
+          id: 'receipts',
+          label: 'Receipts',
+          badge: myReceiptsCount,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`
+        },
+        {
+          id: 'inbox',
+          label: 'Inbox',
+          badge: myInboxCount,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`
+        }
+      ];
+
+      container.innerHTML = items.map(item => {
+        const isActive = state.activeBottomTab === item.id;
+        return `
+          <button
+            type="button"
+            onclick="handleBottomNav('${item.id}')"
+            aria-current="${isActive ? 'page' : 'false'}"
+            class="relative flex flex-col items-center justify-center py-2 px-1 rounded-full transition-all duration-200 cursor-pointer select-none ${
+              isActive
+                ? 'bg-brand-softRed text-brand-red shadow-2xs scale-[1.02]'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100/80'
+            }"
+          >
+            <div class="relative flex items-center justify-center">
+              ${item.icon}
+              ${
+                item.badge && item.badge > 0
+                  ? `<span class="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-red text-white text-[10px] font-extrabold flex items-center justify-center leading-none shadow-2xs">${item.badge}</span>`
+                  : ''
+              }
+            </div>
+            <span class="text-[10px] sm:text-[11px] mt-0.5 tracking-tight ${isActive ? 'font-extrabold text-brand-red' : 'font-semibold'}">
+              ${item.label}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =======================================================================
+    // 5. MAIN VIEW ROUTER
+    // =======================================================================
+    async function renderCurrentView() {
+      renderHeader();
+      await renderBottomNav();
+      const main = document.getElementById('app-main');
+      if (!main) return;
+
+      if (state.view === 'home') {
+        main.innerHTML = await renderHomeView();
+      } else if (state.view === 'events') {
+        main.innerHTML = await renderEventsView();
+      } else if (state.view === 'tickets') {
+        main.innerHTML = await renderTicketsView();
+      } else if (state.view === 'receipts') {
+        main.innerHTML = await renderReceiptsView();
+      } else if (state.view === 'inbox') {
+        main.innerHTML = await renderInboxView();
+      } else if (state.view === 'auth') {
+        main.innerHTML = renderAuth();
+      } else if (state.view === 'forgot') {
+        main.innerHTML = renderForgotPassword();
+      } else if (state.view === 'admin-dashboard') {
+        main.innerHTML = await renderAdminDashboard();
+        syncDBIndicator();
+      }
+    }
+
+    // =======================================================================
+    // 6. HOME VIEW (HERO + CROWD FUNDING HUB + FEATURED EVENTS)
+    // =======================================================================
+    async function renderHomeView() {
+      const campaigns = await Store.getCampaigns();
+      const events = await Store.getEvents();
+      const favs = Store.getFavourites();
+
+      const visibleCampaigns = campaigns.filter(c => {
+        if (c.status !== 'Active') return false;
+        return state.communityFilter === 'All Communities' || c.community === state.communityFilter;
+      });
+
+      const activeEvents = events.filter(e => e.status === 'Active').slice(0, 2);
+
+      return `
+        <section class="bg-white border-b border-slate-200/70">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-5">
+                <div class="inline-flex items-center gap-2 bg-brand-softRed text-brand-red px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+                  <span class="w-2 h-2 rounded-full bg-brand-red"></span>
+                  MODISHA Event Hosting &amp; Crowd Funding
+                </div>
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-slate-950 tracking-tight leading-[1.12]">
+                  Host community events &amp; <span class="text-brand-red">fund local dreams.</span>
+                </h1>
+                <p class="text-sm sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
+                  Create events with 6-digit hash tickets or launch transparent crowdfunding campaigns across <strong class="text-slate-900">Shakung</strong>, <strong class="text-slate-900">Shakunyaneng</strong>, <strong class="text-slate-900">Moiletswane</strong>, and <strong class="text-slate-900">Dipompong</strong>.
+                </p>
+
+                <div class="flex flex-wrap gap-3 pt-1">
+                  <button onclick="handleBottomNav('events')" class="bg-brand-red hover:bg-brand-darkRed text-white font-bold text-xs sm:text-sm px-5 sm:px-6 py-3.5 rounded-2xl shadow-md shadow-red-500/20 transition cursor-pointer">
+                    Explore &amp; Host Events
+                  </button>
+                  <button onclick="toggleHomeSubTab('create-campaign')" class="bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm px-5 sm:px-6 py-3.5 rounded-2xl transition cursor-pointer">
+                    + Start Crowd Funding
+                  </button>
+                </div>
+              </div>
+
+              <!-- Featured Events Quick Preview Card -->
+              <div class="lg:col-span-5">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-card">
+                  <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                    <div>
+                      <p class="text-[11px] font-extrabold uppercase tracking-wider text-brand-red">Upcoming in MODISHA</p>
+                      <p class="font-display font-extrabold text-lg text-slate-950">Featured Events</p>
+                    </div>
+                    <button onclick="handleBottomNav('events')" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">View All &rarr;</button>
+                  </div>
+                  <div class="space-y-3 mt-4">
+                    ${activeEvents.map(ev => `
+                      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-extrabold text-brand-red uppercase">${escapeHTML(ev.community)}</span>
+                            <span class="text-[10px] font-bold text-slate-500">${ev.is_free ? 'FREE ENTRY' : 'PAID TICKETS'}</span>
+                          </div>
+                          <p class="font-bold text-sm text-slate-950 truncate mt-0.5">${escapeHTML(ev.name)}</p>
+                          <p class="text-xs text-slate-500 truncate">${formatDateTime(ev.start_time)}</p>
+                        </div>
+                        <button onclick="openBookTicketModal('${ev.id}')" class="bg-slate-950 hover:bg-brand-red text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer shrink-0">
+                          Book
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CROWD FUNDING SECTION -->
+        <section id="crowdfunding-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">MODISHA Crowd Funding</span>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-0.5">Community Causes &amp; Campaigns</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleHomeSubTab('discover')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${state.homeSubTab === 'discover' ? 'bg-slate-950 text-white' : 'bg-white border border-slate-200 text-slate-700'}">
+                Browse Campaigns (${visibleCampaigns.length})
+              </button>
+              <button onclick="toggleHomeSubTab('create-campaign')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${state.homeSubTab === 'create-campaign' ? 'bg-brand-red text-white' : 'bg-brand-softRed text-brand-red'}">
+                + Create Crowd Funding
+              </button>
+            </div>
+          </div>
+
+          ${state.homeSubTab === 'create-campaign' ? renderCreateCampaignForm() : `
+            <!-- Community Filter Bar -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs w-fit">
+              ${['All Communities', ...COMMUNITIES].map(c => `
+                <button onclick="setCommunityFilter('${c}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${state.communityFilter === c ? 'bg-brand-red text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'}">
+                  ${c}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${visibleCampaigns.length === 0 ? `
+                <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+                  <p class="font-bold text-slate-900">No active crowdfunding campaigns in ${escapeHTML(state.communityFilter)}</p>
+                  <button onclick="toggleHomeSubTab('create-campaign')" class="mt-3 bg-brand-red text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Launch a Campaign</button>
+                </div>
+              ` : visibleCampaigns.map(cmp => {
+                const pct = Math.min(100, Math.round((Number(cmp.raised_amount || 0) / Math.max(1, Number(cmp.goal_amount))) * 100));
+                return `
+                  <div class="bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-card-hover transition overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <div class="relative h-48 bg-slate-900 overflow-hidden group">
+                        <img src="${cmp.poster_data}" alt="${escapeHTML(cmp.purpose)}" class="w-full h-full object-cover" />
+                        <div class="absolute top-3 left-3 flex items-center gap-2">
+                          <span class="bg-brand-red text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-xs">${escapeHTML(cmp.community)}</span>
+                        </div>
+                        <div class="absolute bottom-3 right-3 flex items-center gap-1.5">
+                          <button type="button" onclick="openPosterPreview('${escapeJS(cmp.purpose)}', '${cmp.id}', 'campaign')" class="bg-slate-950/85 hover:bg-slate-950 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl backdrop-blur-xs cursor-pointer">
+                            View Poster
+                          </button>
+                          <a href="${cmp.poster_data}" download="${escapeHTML(cmp.poster_name || 'campaign-poster.png')}" class="bg-white/95 hover:bg-white text-slate-950 text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-xs">
+                            Download
+                          </a>
+                        </div>
+                      </div>
+
+                      <div class="p-6">
+                        <h3 class="font-display font-bold text-xl text-slate-950">${escapeHTML(cmp.purpose)}</h3>
+                        <p class="text-xs text-slate-500 mt-1">
+                          By <strong class="text-slate-800">${escapeHTML(cmp.author_name)}</strong> &bull; WhatsApp: <strong class="text-slate-800">${escapeHTML(cmp.whatsapp)}</strong>
+                        </p>
+                        <p class="text-sm text-slate-600 mt-3 leading-relaxed">${escapeHTML(cmp.description)}</p>
+
+                        <!-- Progress Bar -->
+                        <div class="mt-5">
+                          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                            <span class="text-emerald-700">Raised: R${Number(cmp.raised_amount || 0).toLocaleString()}</span>
+                            <span class="text-slate-600">Goal: R${Number(cmp.goal_amount).toLocaleString()} (${pct}%)</span>
+                          </div>
+                          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-brand-red rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                          </div>
+                          <p class="text-[11px] text-slate-500 mt-1.5">Minimum Donation: <strong>R${Number(cmp.min_donation)}</strong> &bull; Email: ${escapeHTML(cmp.email)}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <a href="https://wa.me/${toWaDigits(cmp.whatsapp)}" target="_blank" rel="noopener" class="text-xs font-bold text-emerald-700 hover:underline">
+                        WhatsApp Author
+                      </a>
+                      <button onclick="openDonateModal('${cmp.id}')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+                        Donate Now
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderCreateCampaignForm() {
+      if (!state.session || state.session.role === 'admin') {
+        return `
+          <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-card text-center max-w-xl mx-auto">
+            <h3 class="font-display font-bold text-xl text-slate-950">Sign In to Launch a Crowd Funding Campaign</h3>
+            <p class="text-sm text-slate-600 mt-1.5">Please sign in or register an account to upload a poster and create a community fundraiser.</p>
+            <div class="mt-5 flex justify-center gap-3">
+              <button onclick="switchMainView('auth', 'signin')" class="bg-brand-red text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">Sign In</button>
+              <button onclick="switchMainView('auth', 'register')" class="bg-slate-950 text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">Register</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const u = state.session.user;
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-card max-w-3xl mx-auto animate-fade-up">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">New Fundraiser</span>
+              <h3 class="font-display font-extrabold text-2xl text-slate-950">Create Crowd Funding Campaign</h3>
+            </div>
+            <button onclick="toggleHomeSubTab('discover')" class="text-xs font-bold text-slate-500 hover:text-slate-950 cursor-pointer">&larr; Back to Campaigns</button>
+          </div>
+
+          <form onsubmit="handleCreateCampaign(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Upload Campaign Poster (Viewable &amp; Downloadable) *</label>
+              <input id="cmp-poster-input" type="file" accept="image/*" required onchange="handlePosterFileSelect(this, 'campaign')" class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-red file:text-white cursor-pointer border border-slate-200 rounded-xl p-1.5" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Crowd Funding Purpose *</label>
+                <input id="cmp-purpose" type="text" required placeholder="e.g. Shakung Community Library Books" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Community Name *</label>
+                <select id="cmp-community" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none bg-white">
+                  ${COMMUNITIES.map(c => `<option value="${c}" ${c === u.community ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Crowd Funding Description *</label>
+              <textarea id="cmp-desc" rows="3" required placeholder="Explain how funds will be used for the community..." class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Amount Goal (Rands) *</label>
+                <input id="cmp-goal" type="number" min="50" step="1" required placeholder="10000" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Minimum Donation Amount (Rands) *</label>
+                <input id="cmp-min" type="number" min="5" step="1" required placeholder="20" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Banking Details (For Receiving Donations) *</label>
+              <textarea id="cmp-bank" rows="3" required placeholder="Bank Name, Account Holder, Account Number, Branch Code, Reference..." class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Crowd Funding Author *</label>
+                <input id="cmp-author" type="text" required value="${escapeHTML(u.full_name)}" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Email Address *</label>
+                <input id="cmp-email" type="email" required value="${escapeHTML(u.email)}" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp Number *</label>
+                <input id="cmp-whatsapp" type="tel" required value="${escapeHTML(u.mobile)}" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-brand-red hover:bg-brand-darkRed text-white font-bold py-3.5 rounded-2xl text-sm shadow-sm transition cursor-pointer">
+              Publish Crowd Funding Campaign
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    // =======================================================================
+    // 7. EVENTS VIEW (BROWSE, FAVOURITES, CREATE EVENT, HOST 6-DIGIT HASH CHECK)
+    // =======================================================================
+    async function renderEventsView() {
+      const events = await Store.getEvents();
+      const tickets = await Store.getTickets();
+      const favs = Store.getFavourites();
+      const uid = state.session?.user?.id;
+
+      const myHostedEvents = uid ? events.filter(e => e.host_id === uid) : [];
+
+      const visibleEvents = events.filter(ev => {
+        if (ev.status !== 'Active') return false;
+        const commOk = state.communityFilter === 'All Communities' || ev.community === state.communityFilter;
+        const favOk = !state.onlyFavourites || favs.includes(ev.id);
+        return commOk && favOk;
+      });
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-up space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">MODISHA Events</span>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-0.5">Community Events &amp; Host Desk</h1>
+              <p class="text-sm text-slate-600 mt-0.5">Book tickets, download event posters, host events, and evaluate 6-digit ticket hashes.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setEventsSubTab('browse')" class="px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition ${state.eventsSubTab === 'browse' ? 'bg-slate-950 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                Browse Events
+              </button>
+              <button onclick="setEventsSubTab('create-event')" class="px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition ${state.eventsSubTab === 'create-event' ? 'bg-brand-red text-white' : 'bg-brand-softRed text-brand-red'}">
+                + Host New Event
+              </button>
+              <button onclick="setEventsSubTab('host-manage')" class="px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition ${state.eventsSubTab === 'host-manage' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-800'}">
+                Host Gate &amp; 6-Digit Hash (${myHostedEvents.length})
+              </button>
+            </div>
+          </div>
+
+          ${state.eventsSubTab === 'create-event' ? renderCreateEventForm() : ''}
+          ${state.eventsSubTab === 'host-manage' ? renderHostManagePanel(myHostedEvents, tickets) : ''}
+
+          ${state.eventsSubTab === 'browse' ? `
+            <!-- Filters: Community + Favourites -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs">
+                ${['All Communities', ...COMMUNITIES].map(c => `
+                  <button onclick="setCommunityFilter('${c}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${state.communityFilter === c ? 'bg-brand-red text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'}">
+                    ${c}
+                  </button>
+                `).join('')}
+              </div>
+
+              <button onclick="toggleOnlyFavourites()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold border transition cursor-pointer ${state.onlyFavourites ? 'bg-brand-red text-white border-brand-red' : 'bg-white text-slate-700 border-slate-200 hover:border-brand-red'}">
+                <span>${state.onlyFavourites ? '★ Showing Favourites' : '☆ Favourites Only'} (${favs.length})</span>
+              </button>
+            </div>
+
+            <!-- Events Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${visibleEvents.length === 0 ? `
+                <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+                  <p class="font-bold text-slate-900">No events match your current filter</p>
+                  <p class="text-sm text-slate-500 mt-1">Switch community filter or host a new community event.</p>
+                </div>
+              ` : visibleEvents.map(ev => {
+                const isFav = favs.includes(ev.id);
+                const priceSummary = ev.is_free
+                  ? 'Free Entrance'
+                  : (ev.categories || []).map(c => `${c.name}: R${c.price}`).join(' • ');
+
+                return `
+                  <div class="bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-card-hover transition overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <div class="relative h-48 bg-slate-900 overflow-hidden">
+                        <img src="${ev.poster_data}" alt="${escapeHTML(ev.name)}" class="w-full h-full object-cover" />
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                          <span class="bg-brand-red text-white text-[11px] font-extrabold px-3 py-1 rounded-full">${escapeHTML(ev.community)}</span>
+                          <span class="${ev.is_free ? 'bg-emerald-600 text-white' : 'bg-slate-950/90 text-white'} text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                            ${ev.is_free ? 'FREE' : 'TICKETED'}
+                          </span>
+                        </div>
+                        <button onclick="handleToggleFavourite('${ev.id}')" title="Favourite Event" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-white shadow-sm flex items-center justify-center text-base cursor-pointer transition">
+                          <span class="${isFav ? 'text-brand-red' : 'text-slate-400'}">${isFav ? '♥' : '♡'}</span>
+                        </button>
+                        <div class="absolute bottom-3 right-3 flex items-center gap-1.5">
+                          <button type="button" onclick="openPosterPreview('${escapeJS(ev.name)}', '${ev.id}', 'event')" class="bg-slate-950/85 hover:bg-slate-950 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">
+                            View Poster
+                          </button>
+                          <a href="${ev.poster_data}" download="${escapeHTML(ev.poster_name || 'event-poster.png')}" class="bg-white/95 hover:bg-white text-slate-950 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">
+                            Download
+                          </a>
+                        </div>
+                      </div>
+
+                      <div class="p-6">
+                        <h3 class="font-display font-bold text-lg text-slate-950">${escapeHTML(ev.name)}</h3>
+                        <p class="text-xs text-slate-500 mt-1">Hosted by <strong class="text-slate-800">${escapeHTML(ev.host_name)}</strong></p>
+                        <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">${escapeHTML(ev.description)}</p>
+
+                        <div class="mt-4 space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                          <p><strong>Period:</strong> ${formatDateTime(ev.start_time)}${ev.end_time ? ' &rarr; ' + formatDateTime(ev.end_time) : ''}</p>
+                          <p class="flex items-center gap-1.5 flex-wrap">
+                            <strong>Venue (${ev.venue_type === 'online' ? 'Online' : 'Contact'}):</strong>
+                            <a href="${escapeHTML(ev.venue_link)}" target="_blank" rel="noopener" class="text-brand-red font-bold hover:underline break-all">
+                              ${escapeHTML(ev.venue_label || ev.venue_link)} &nearr;
+                            </a>
+                          </p>
+                          <p><strong>Entry:</strong> <span class="text-slate-900 font-semibold">${escapeHTML(priceSummary)}</span></p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <button onclick="handleToggleFavourite('${ev.id}')" class="text-xs font-bold ${isFav ? 'text-brand-red' : 'text-slate-600 hover:text-brand-red'} cursor-pointer">
+                        ${isFav ? '♥ Favourited' : '♡ Favourite'}
+                      </button>
+                      <button onclick="openBookTicketModal('${ev.id}')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+                        ${ev.is_free ? 'Book Free Ticket' : 'Buy Tickets'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderCreateEventForm() {
+      if (!state.session || state.session.role === 'admin') {
+        return `
+          <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-card text-center max-w-xl mx-auto">
+            <h3 class="font-display font-bold text-xl text-slate-950">Sign In to Host an Event</h3>
+            <p class="text-sm text-slate-600 mt-1.5">Sign in or register an account to upload an event poster, configure ticket categories, and issue 6-digit ticket hashes.</p>
+            <div class="mt-5 flex justify-center gap-3">
+              <button onclick="switchMainView('auth', 'signin')" class="bg-brand-red text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">Sign In</button>
+              <button onclick="switchMainView('auth', 'register')" class="bg-slate-950 text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">Register</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const u = state.session.user;
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-card max-w-3xl mx-auto animate-fade-up">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">Event Hosting</span>
+              <h3 class="font-display font-extrabold text-2xl text-slate-950">Create MODISHA Event</h3>
+            </div>
+            <button onclick="setEventsSubTab('browse')" class="text-xs font-bold text-slate-500 hover:text-slate-950 cursor-pointer">&larr; Back to Events</button>
+          </div>
+
+          <form onsubmit="handleCreateEvent(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Upload Event Poster (Viewable &amp; Downloadable) *</label>
+              <input id="evt-poster-input" type="file" accept="image/*" required onchange="handlePosterFileSelect(this, 'event')" class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-red file:text-white cursor-pointer border border-slate-200 rounded-xl p-1.5" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Event Name *</label>
+                <input id="evt-name" type="text" required placeholder="e.g. Shakung Gospel & Soul Night" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Host Name *</label>
+                <input id="evt-host" type="text" required value="${escapeHTML(u.full_name)}" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Event Description *</label>
+              <textarea id="evt-desc" rows="3" required placeholder="Describe activities, lineup, dress code, and guest guidelines..." class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Community Name *</label>
+                <select id="evt-community" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none bg-white">
+                  ${COMMUNITIES.map(c => `<option value="${c}" ${c === u.community ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Venue Mode *</label>
+                <select id="evt-venue-type" onchange="updateVenuePlaceholder()" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none bg-white">
+                  <option value="contact">Contact / In-Person (Google Maps)</option>
+                  <option value="online">Online Platform (e.g. Microsoft Teams)</option>
+                </select>
+              </div>
+              <div>
+                <label id="evt-venue-label-text" class="block text-xs font-bold uppercase text-slate-700 mb-1">Google Maps Link *</label>
+                <input id="evt-venue-link" type="url" required placeholder="https://maps.google.com/?q=..." class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Start Time / Date *</label>
+                <input id="evt-start" type="datetime-local" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">End Time / Date (Optional)</label>
+                <input id="evt-end" type="datetime-local" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+            </div>
+
+            <!-- Free Entrance vs Paid Categories (up to 4) -->
+            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Entrance &amp; Ticketing Setup</span>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${state.createEventIsFree ? 'checked' : ''} onchange="toggleCreateEventFree(this.checked)" class="w-4 h-4 accent-brand-red" />
+                  <span class="text-xs font-bold text-slate-900">Label Event as Free Entrance</span>
+                </label>
+              </div>
+
+              ${state.createEventIsFree ? `
+                <p class="text-xs text-emerald-700 font-semibold">This event will be labelled as Free Entrance. Viewers can book free 6-digit hash tickets without uploading Proof of Payment.</p>
+              ` : `
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-600">Ticket Categories (Up to 4: Early bird, VIP, VVIP, At gate/entrance)</span>
+                    ${state.createEventCategories.length < 4 ? `
+                      <button type="button" onclick="addTicketCategoryRow()" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">+ Add Category</button>
+                    ` : ''}
+                  </div>
+                  ${state.createEventCategories.map((cat, idx) => `
+                    <div class="grid grid-cols-12 gap-2 items-center">
+                      <div class="col-span-7">
+                        <input type="text" list="ticket-preset-list" value="${escapeHTML(cat.name)}" oninput="updateTicketCategoryRow(${idx}, 'name', this.value)" required placeholder="Category (e.g. Early bird, VIP)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none" />
+                      </div>
+                      <div class="col-span-4">
+                        <input type="number" min="1" step="1" value="${cat.price}" oninput="updateTicketCategoryRow(${idx}, 'price', this.value)" required placeholder="Price (R)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none" />
+                      </div>
+                      <div class="col-span-1 text-right">
+                        ${state.createEventCategories.length > 1 ? `
+                          <button type="button" onclick="removeTicketCategoryRow(${idx})" class="text-xs font-bold text-slate-400 hover:text-brand-red cursor-pointer">✕</button>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                  <datalist id="ticket-preset-list">
+                    ${TICKET_PRESETS.map(p => `<option value="${p}"></option>`).join('')}
+                  </datalist>
+                </div>
+              `}
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Tickets Sales Banking Details ${state.createEventIsFree ? '(Optional for Free Event)' : '*'}</label>
+              <textarea id="evt-bank" rows="3" ${state.createEventIsFree ? '' : 'required'} placeholder="Bank Name, Account Holder, Account Number, Branch Code, Payment Reference..." class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-brand-red hover:bg-brand-darkRed text-white font-bold py-3.5 rounded-2xl text-sm shadow-sm transition cursor-pointer">
+              Publish Event
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    // HOST GATE & 6-DIGIT HASH EVALUATION + POP VERIFICATION PANEL
+    function renderHostManagePanel(myHostedEvents, allTickets) {
+      if (!state.session || state.session.role === 'admin') {
+        return `
+          <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-card text-center max-w-xl mx-auto">
+            <h3 class="font-display font-bold text-xl text-slate-950">Host Sign-In Required</h3>
+            <p class="text-sm text-slate-600 mt-1.5">Sign in as the event host to evaluate 6-digit ticket hash numbers, verify Proofs of Payment, and mark tickets as used.</p>
+            <button onclick="switchMainView('auth', 'signin')" class="mt-4 bg-brand-red text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">Sign In</button>
+          </div>
+        `;
+      }
+
+      if (myHostedEvents.length === 0) {
+        return `
+          <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-card text-center max-w-xl mx-auto">
+            <h3 class="font-display font-bold text-xl text-slate-950">You Haven't Hosted Any Events Yet</h3>
+            <p class="text-sm text-slate-600 mt-1.5">Create an event first to access its 6-digit ticket hash evaluator and POP verification list.</p>
+            <button onclick="setEventsSubTab('create-event')" class="mt-4 bg-brand-red text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">+ Host New Event</button>
+          </div>
+        `;
+      }
+
+      const selectedEventId = state.hostEvalEventId && myHostedEvents.some(e => e.id === state.hostEvalEventId)
+        ? state.hostEvalEventId
+        : myHostedEvents[0].id;
+      const selectedEvent = myHostedEvents.find(e => e.id === selectedEventId);
+      const eventTickets = allTickets.filter(t => t.event_id === selectedEvent.id);
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <!-- 6-Digit Hash Evaluation Search Bar (Strictly for this Event Host) -->
+          <div class="bg-slate-950 text-white rounded-3xl p-6 sm:p-7 shadow-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-red">Event Host Gate Scanner</span>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl mt-0.5">6-Digit Hash Number Evaluation</h2>
+                <p class="text-xs text-slate-400 mt-0.5">Select your hosted event and enter a guest's 6-digit hash number to inspect &amp; mark ticket as used.</p>
+              </div>
+              <select onchange="setHostEvalEvent(this.value)" class="bg-slate-900 border border-slate-700 text-white rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold outline-none">
+                ${myHostedEvents.map(ev => `<option value="${ev.id}" ${ev.id === selectedEvent.id ? 'selected' : ''}>${escapeHTML(ev.name)} (${escapeHTML(ev.community)})</option>`).join('')}
+              </select>
+            </div>
+
+            <form onsubmit="handleEvaluateHash(event, '${selectedEvent.id}')" class="mt-5 flex flex-col sm:flex-row gap-3">
+              <input id="host-hash-search-input" type="text" maxlength="6" pattern="[0-9]{6}" required value="${escapeHTML(state.hostEvalHashQuery)}" placeholder="Enter 6-digit ticket hash (e.g. 482910)" class="flex-1 bg-white text-slate-950 font-mono font-extrabold text-base rounded-2xl px-4 py-3.5 outline-none" />
+              <button type="submit" class="bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm px-6 py-3.5 rounded-2xl transition cursor-pointer shrink-0">
+                Evaluate Ticket Hash
+              </button>
+            </form>
+          </div>
+
+          <!-- Hosted Event Ticket Bookings & POP Verification -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-bold text-lg text-slate-950">Ticket Bookings for "${escapeHTML(selectedEvent.name)}"</h3>
+                <p class="text-xs text-slate-500">Verify uploaded Proofs of Payment and track used tickets.</p>
+              </div>
+              <span class="bg-slate-100 text-slate-900 text-xs font-extrabold px-3 py-1.5 rounded-full">${eventTickets.length} Bookings</span>
+            </div>
+
+            ${eventTickets.length === 0 ? `
+              <div class="p-8 text-center text-sm text-slate-500">No tickets booked for this event yet.</div>
+            ` : `
+              <div class="divide-y divide-slate-100">
+                ${eventTickets.map(t => `
+                  <div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono font-extrabold text-sm bg-slate-950 text-white px-3 py-1 rounded-lg">#${escapeHTML(t.hash_code)}</span>
+                        <span class="text-xs font-bold ${t.ticket_status === 'Used' ? 'bg-slate-200 text-slate-700' : 'bg-emerald-50 text-emerald-700'} px-2.5 py-0.5 rounded-full">
+                          ${escapeHTML(t.ticket_status)}
+                        </span>
+                        <span class="text-xs font-bold ${t.pop_status === 'Verified' || t.is_free ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-800'} px-2.5 py-0.5 rounded-full">
+                          ${escapeHTML(t.pop_status)}
+                        </span>
+                      </div>
+                      <p class="font-bold text-sm text-slate-950 mt-1">
+                        ${escapeHTML(t.buyer_name)} &bull; ${escapeHTML(t.category_name)} &times; ${t.quantity} (R${Number(t.total_amount)})
+                      </p>
+                      <p class="text-xs text-slate-500">Booked ${timeAgo(t.created_at)}${t.used_at ? ' • Marked Used ' + timeAgo(t.used_at) : ''}</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${t.pop_data ? `
+                        <button onclick="openPopViewer('${t.id}', 'ticket')" class="bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+                          View POP
+                        </button>
+                      ` : ''}
+                      ${!t.is_free && t.pop_status !== 'Verified' ? `
+                        <button onclick="verifyTicketPop('${t.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+                          Verify Purchase
+                        </button>
+                      ` : ''}
+                      ${t.ticket_status !== 'Used' ? `
+                        <button onclick="markTicketUsed('${t.id}')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+                          Mark as Used
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =======================================================================
+    // 8. TICKETS VIEW (6-DIGIT HASH NUMBERS & POP STATUS)
+    // =======================================================================
+    async function renderTicketsView() {
+      const tickets = await Store.getTickets();
+      const uid = state.session?.user?.id;
+      const myTickets = state.session?.role === 'admin'
+        ? tickets
+        : uid ? tickets.filter(t => t.buyer_id === uid) : [];
+
+      return `
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-up space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">Event Passes</span>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-0.5">My Tickets &amp; 6-Digit Hashes</h1>
+              <p class="text-sm text-slate-600 mt-0.5">Present your unique 6-digit hash number to the event host at check-in.</p>
+            </div>
+            <button onclick="handleBottomNav('events')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-5 py-3 rounded-2xl cursor-pointer self-start sm:self-auto">
+              Book More Tickets
+            </button>
+          </div>
+
+          ${!state.session ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+              <p class="font-bold text-slate-900">Sign in to view your booked event tickets</p>
+              <button onclick="switchMainView('auth', 'signin')" class="mt-4 bg-brand-red text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">Sign In</button>
+            </div>
+          ` : myTickets.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+              <p class="font-bold text-slate-900">No tickets booked yet</p>
+              <p class="text-sm text-slate-500 mt-1">Browse upcoming events in Shakung, Shakunyaneng, Moiletswane &amp; Dipompong to book your pass.</p>
+              <button onclick="handleBottomNav('events')" class="mt-4 bg-brand-red text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">Browse Events</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              ${myTickets.map(t => `
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden flex flex-col justify-between">
+                  <div class="bg-slate-950 text-white px-6 py-4 flex items-center justify-between">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Unique 6-Digit Hash</span>
+                      <span class="font-mono font-extrabold text-2xl tracking-widest text-white select-all">#${escapeHTML(t.hash_code)}</span>
+                    </div>
+                    <button onclick="copyText('${t.hash_code}', '6-digit hash copied!')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">
+                      Copy Hash
+                    </button>
+                  </div>
+
+                  <div class="p-6 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-extrabold text-brand-red bg-brand-softRed px-2.5 py-0.5 rounded-full">${escapeHTML(t.community)}</span>
+                      <span class="text-xs font-bold ${t.ticket_status === 'Used' ? 'bg-slate-200 text-slate-700' : 'bg-emerald-50 text-emerald-700'} px-2.5 py-0.5 rounded-full">
+                        ${escapeHTML(t.ticket_status)}
+                      </span>
+                      <span class="text-xs font-bold ${t.pop_status === 'Verified' || t.is_free ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-800'} px-2.5 py-0.5 rounded-full">
+                        ${escapeHTML(t.pop_status)}
+                      </span>
+                    </div>
+
+                    <h3 class="font-display font-bold text-lg text-slate-950">${escapeHTML(t.event_name)}</h3>
+                    <p class="text-xs text-slate-600"><strong>Category:</strong> ${escapeHTML(t.category_name)} &times; ${t.quantity}</p>
+                    <p class="text-xs text-slate-600"><strong>Total Paid:</strong> ${t.is_free ? 'R0 (Free Entrance)' : 'R' + Number(t.total_amount)}</p>
+                    <p class="text-xs text-slate-600"><strong>Host:</strong> ${escapeHTML(t.host_name)}</p>
+                  </div>
+
+                  <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>Issued ${timeAgo(t.created_at)}</span>
+                    ${t.pop_data ? `
+                      <button onclick="openPopViewer('${t.id}', 'ticket')" class="font-bold text-brand-red hover:underline cursor-pointer">View Uploaded POP</button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // =======================================================================
+    // 9. RECEIPTS VIEW (CROWD FUNDING DONATION RECEIPTS)
+    // =======================================================================
+    async function renderReceiptsView() {
+      const receipts = await Store.getReceipts();
+      const uid = state.session?.user?.id;
+      const myReceipts = state.session?.role === 'admin'
+        ? receipts
+        : uid ? receipts.filter(r => r.donor_id === uid) : [];
+
+      return `
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-up space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">Crowd Funding Records</span>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-0.5">Donation Receipts</h1>
+              <p class="text-sm text-slate-600 mt-0.5">Official receipts issued after uploading Proof of Payment for MODISHA campaigns.</p>
+            </div>
+            <button onclick="handleBottomNav('home')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-5 py-3 rounded-2xl cursor-pointer self-start sm:self-auto">
+              Support a Cause
+            </button>
+          </div>
+
+          ${!state.session ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+              <p class="font-bold text-slate-900">Sign in to view your donation receipts</p>
+              <button onclick="switchMainView('auth', 'signin')" class="mt-4 bg-brand-red text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">Sign In</button>
+            </div>
+          ` : myReceipts.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+              <p class="font-bold text-slate-900">No donation receipts yet</p>
+              <p class="text-sm text-slate-500 mt-1">Donate to any community crowdfunding campaign on Home to receive your official receipt.</p>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${myReceipts.map(r => `
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono font-extrabold text-xs bg-slate-950 text-white px-2.5 py-1 rounded-lg">${escapeHTML(r.receipt_no)}</span>
+                      <span class="text-xs font-bold text-brand-red bg-brand-softRed px-2.5 py-0.5 rounded-full">${escapeHTML(r.community)}</span>
+                      <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">R${Number(r.amount).toLocaleString()}</span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-950 mt-1">${escapeHTML(r.campaign_purpose)}</h3>
+                    <p class="text-xs text-slate-600">
+                      Donor: <strong>${escapeHTML(r.donor_display_name)}</strong> &bull; Author: <strong>${escapeHTML(r.author_name)}</strong> &bull; ${formatDateTime(r.created_at)}
+                    </p>
+                  </div>
+
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${r.pop_data ? `
+                      <button onclick="openPopViewer('${r.id}', 'receipt')" class="bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">
+                        View POP
+                      </button>
+                    ` : ''}
+                    <button onclick="openReceiptDetail('${r.id}')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+                      Open Receipt
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // =======================================================================
+    // 10. INBOX VIEW (AUTOMATED THANK YOU MESSAGES & NOTIFICATIONS)
+    // =======================================================================
+    async function renderInboxView() {
+      const inbox = await Store.getInbox();
+      const uid = state.session?.user?.id;
+      const myMessages = state.session?.role === 'admin'
+        ? inbox
+        : uid ? inbox.filter(m => m.recipient_id === uid) : [];
+
+      return `
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-up space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">Notifications &amp; Gratitude</span>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-0.5">Community Inbox</h1>
+              <p class="text-sm text-slate-600 mt-0.5">Receive thank-you messages from crowdfunding authors and booking confirmations.</p>
+            </div>
+            <span class="bg-slate-100 text-slate-900 text-xs font-extrabold px-4 py-2 rounded-2xl self-start sm:self-auto">
+              ${myMessages.length} Messages
+            </span>
+          </div>
+
+          ${!state.session ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+              <p class="font-bold text-slate-900">Sign in to read your Inbox messages</p>
+              <button onclick="switchMainView('auth', 'signin')" class="mt-4 bg-brand-red text-white text-xs font-bold px-5 py-3 rounded-xl cursor-pointer">Sign In</button>
+            </div>
+          ` : myMessages.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-card">
+              <p class="font-bold text-slate-900">Your inbox is empty</p>
+              <p class="text-sm text-slate-500 mt-1">When you donate to a crowdfunding campaign or book event tickets, thank-you messages appear here.</p>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${myMessages.map(m => `
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-card space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-brand-red">${escapeHTML(m.sender_name)}</span>
+                    <span class="text-[11px] text-slate-400">${timeAgo(m.created_at)}</span>
+                  </div>
+                  <h3 class="font-display font-bold text-lg text-slate-950">${escapeHTML(m.subject)}</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">${escapeHTML(m.body)}</p>
+                  ${m.receipt_no ? `
+                    <div class="pt-2">
+                      <button onclick="handleBottomNav('receipts')" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">
+                        View Receipt (${escapeHTML(m.receipt_no)}) &rarr;
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // =======================================================================
+    // 11. AUTH & FORGOT PASSWORD VIEWS (UNCHANGED REGISTRATION FIELDS)
+    // =======================================================================
+    function renderAuth() {
+      const isRegister = state.authMode === 'register';
+      return `
+        <section class="max-w-xl mx-auto px-4 sm:px-6 py-10 sm:py-14 animate-fade-up">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-8">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="bg-brand-softRed text-brand-red text-xs font-extrabold px-3 py-1 rounded-full">MODISHA Member Portal</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl text-slate-950">
+              ${isRegister ? 'Create Your Account' : 'Member Sign In'}
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              ${isRegister ? 'Register with your MODISHA community origin to host events, buy tickets, and support fundraisers.' : 'Sign in to access your tickets, receipts, inbox, and hosted events.'}
+            </p>
+
+            ${isRegister ? `
+              <form onsubmit="handleRegister(event)" class="mt-5 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Full Name</label>
+                  <input id="reg-name" type="text" required placeholder="e.g. Karabo Modisha" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Email Address</label>
+                    <input id="reg-email" type="email" required placeholder="name@example.com" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp / Cell Number</label>
+                    <input id="reg-mobile" type="tel" required placeholder="072 000 0000" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Community Origin</label>
+                  <select id="reg-community" required class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none bg-white">
+                    <option value="" disabled selected>Choose community...</option>
+                    ${COMMUNITIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Password</label>
+                  <input id="reg-password" type="password" required minlength="4" placeholder="Create password" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                </div>
+                <button type="submit" class="w-full bg-brand-red hover:bg-brand-darkRed text-white font-bold py-3.5 rounded-2xl text-sm shadow-sm transition cursor-pointer">
+                  Register Account
+                </button>
+              </form>
+              <p class="mt-5 text-center text-sm text-slate-600">
+                Already registered?
+                <button onclick="switchMainView('auth', 'signin')" class="font-bold text-brand-red hover:underline ml-1 cursor-pointer">Sign In</button>
+              </p>
+            ` : `
+              <form onsubmit="handleSignIn(event)" class="mt-5 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Email Address</label>
+                  <input id="login-email" type="email" required placeholder="Enter registered email" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-bold uppercase text-slate-700">Password</label>
+                    <button type="button" onclick="switchMainView('forgot')" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">
+                      Forgot Password?
+                    </button>
+                  </div>
+                  <input id="login-password" type="password" required placeholder="Enter password" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+                </div>
+                <button type="submit" class="w-full bg-brand-red hover:bg-brand-darkRed text-white font-bold py-3.5 rounded-2xl text-sm shadow-sm transition cursor-pointer">
+                  Sign In
+                </button>
+              </form>
+
+              <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 flex items-center justify-between gap-2">
+                <span class="truncate">Sample Host: <strong>lerato@modisha.co.za</strong></span>
+                <button type="button" onclick="fillSampleCredentials()" class="text-brand-red font-bold hover:underline shrink-0 cursor-pointer">Fill</button>
+              </div>
+
+              <p class="mt-5 text-center text-sm text-slate-600">
+                New to Arcknowledge - MODISHA?
+                <button onclick="switchMainView('auth', 'register')" class="font-bold text-brand-red hover:underline ml-1 cursor-pointer">Create Account</button>
+              </p>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderForgotPassword() {
+      const found = state.recoveredPasswordUser;
+      return `
+        <section class="max-w-lg mx-auto px-4 sm:px-6 py-12 animate-fade-up">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-8">
+            <button onclick="switchMainView('auth', 'signin')" class="text-xs font-bold text-slate-500 hover:text-slate-950 mb-4 inline-block cursor-pointer">
+              &larr; Back to Sign In
+            </button>
+            <h2 class="font-display font-extrabold text-2xl text-slate-950">Forgot Password</h2>
+            <p class="text-sm text-slate-600 mt-1">Enter your registered email address to view your password.</p>
+            <form onsubmit="handleForgotPassword(event)" class="mt-5 space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Email Address</label>
+                <input id="forgot-email" type="email" required placeholder="you@example.com" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-3 text-sm outline-none" />
+              </div>
+              <button type="submit" class="w-full bg-brand-red hover:bg-brand-darkRed text-white font-bold py-3.5 rounded-2xl text-sm transition cursor-pointer">
+                Show My Password
+              </button>
+            </form>
+            ${found ? `
+              <div class="mt-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <p class="text-sm text-slate-700">Account: <strong>${escapeHTML(found.full_name)}</strong> (${escapeHTML(found.email)})</p>
+                <div class="mt-3 bg-white border border-emerald-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                  <code class="font-mono font-extrabold text-base text-slate-950">${escapeHTML(found.password)}</code>
+                  <button type="button" onclick="copyText('${escapeJS(found.password)}', 'Password copied!')" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">Copy</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    // =======================================================================
+    // 12. ADMIN DASHBOARD (DELETE, EDIT, CANCEL, SUSPEND & UNSUSPEND EVENTS & CAMPAIGNS)
+    // =======================================================================
+    async function renderAdminDashboard() {
+      const users = await Store.getUsers();
+      const events = await Store.getEvents();
+      const campaigns = await Store.getCampaigns();
+      const tickets = await Store.getTickets();
+      const receipts = await Store.getReceipts();
+
+      const savedUrl = localStorage.getItem(KEYS.SB_URL) || '';
+      const savedKey = localStorage.getItem(KEYS.SB_KEY) || '';
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-up space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="bg-slate-950 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">Arcknowledge Admin</span>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950 mt-2">MODISHA Governance Console</h1>
+              <p class="text-sm text-slate-600 mt-0.5">Delete, edit, cancel, suspend, or unsuspend hosted events &amp; crowdfunding campaigns, and verify POPs.</p>
+            </div>
+          </div>
+
+          <!-- Metrics -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-card">
+              <span class="text-xs font-bold uppercase text-slate-500">Hosted Events</span>
+              <p class="font-display font-extrabold text-3xl text-brand-red mt-1.5">${events.length}</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-card">
+              <span class="text-xs font-bold uppercase text-slate-500">Crowd Fundings</span>
+              <p class="font-display font-extrabold text-3xl text-slate-950 mt-1.5">${campaigns.length}</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-card">
+              <span class="text-xs font-bold uppercase text-slate-500">Tickets &amp; Receipts</span>
+              <p class="font-display font-extrabold text-3xl text-emerald-700 mt-1.5">${tickets.length + receipts.length}</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-card">
+              <span class="text-xs font-bold uppercase text-slate-500">Registered Users</span>
+              <p class="font-display font-extrabold text-3xl text-slate-950 mt-1.5">${users.length}</p>
+            </div>
+          </div>
+
+          <!-- Hosted Events Admin Controls -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+            <div class="p-6 border-b border-slate-200">
+              <h2 class="font-display font-bold text-xl text-slate-950">Hosted Events Management (${events.length})</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Edit, cancel, suspend, unsuspend, or delete any hosted event.</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${events.map(ev => `
+                <div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${statusBadge(ev.status)}
+                      <span class="text-xs font-bold text-brand-red bg-brand-softRed px-2.5 py-0.5 rounded-full">${escapeHTML(ev.community)}</span>
+                      <span class="text-xs text-slate-500">Host: <strong>${escapeHTML(ev.host_name)}</strong></span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-slate-950">${escapeHTML(ev.name)}</h3>
+                    <p class="text-xs text-slate-600 line-clamp-1">${escapeHTML(ev.description)}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button onclick="openAdminEditItem('event', '${ev.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">Edit</button>
+                    ${ev.status === 'Suspended' ? `
+                      <button onclick="setAdminItemStatus('event', '${ev.id}', 'Active')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer">Unsuspend</button>
+                    ` : `
+                      <button onclick="setAdminItemStatus('event', '${ev.id}', 'Suspended')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 cursor-pointer">Suspend</button>
+                    `}
+                    ${ev.status !== 'Canceled' ? `
+                      <button onclick="setAdminItemStatus('event', '${ev.id}', 'Canceled')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-800 cursor-pointer">Cancel</button>
+                    ` : `
+                      <button onclick="setAdminItemStatus('event', '${ev.id}', 'Active')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 cursor-pointer">Restore</button>
+                    `}
+                    <button onclick="promptDeleteAdminItem('event', '${ev.id}', '${escapeJS(ev.name)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-50 hover:bg-brand-red text-brand-red hover:text-white cursor-pointer">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Crowd Funding Admin Controls -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+            <div class="p-6 border-b border-slate-200">
+              <h2 class="font-display font-bold text-xl text-slate-950">Crowd Funding Management (${campaigns.length})</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Edit, cancel, suspend, unsuspend, or delete any hosted crowdfunding campaign.</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${campaigns.map(cmp => `
+                <div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${statusBadge(cmp.status)}
+                      <span class="text-xs font-bold text-brand-red bg-brand-softRed px-2.5 py-0.5 rounded-full">${escapeHTML(cmp.community)}</span>
+                      <span class="text-xs text-slate-500">Author: <strong>${escapeHTML(cmp.author_name)}</strong> &bull; Raised R${Number(cmp.raised_amount || 0)} / R${Number(cmp.goal_amount)}</span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-slate-950">${escapeHTML(cmp.purpose)}</h3>
+                    <p class="text-xs text-slate-600 line-clamp-1">${escapeHTML(cmp.description)}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button onclick="openAdminEditItem('campaign', '${cmp.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">Edit</button>
+                    ${cmp.status === 'Suspended' ? `
+                      <button onclick="setAdminItemStatus('campaign', '${cmp.id}', 'Active')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer">Unsuspend</button>
+                    ` : `
+                      <button onclick="setAdminItemStatus('campaign', '${cmp.id}', 'Suspended')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 cursor-pointer">Suspend</button>
+                    `}
+                    ${cmp.status !== 'Canceled' ? `
+                      <button onclick="setAdminItemStatus('campaign', '${cmp.id}', 'Canceled')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-800 cursor-pointer">Cancel</button>
+                    ` : `
+                      <button onclick="setAdminItemStatus('campaign', '${cmp.id}', 'Active')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 cursor-pointer">Restore</button>
+                    `}
+                    <button onclick="promptDeleteAdminItem('campaign', '${cmp.id}', '${escapeJS(cmp.purpose)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-50 hover:bg-brand-red text-brand-red hover:text-white cursor-pointer">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Admin Ticket Purchase POP Verification Queue -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+            <div class="p-6 border-b border-slate-200">
+              <h2 class="font-display font-bold text-xl text-slate-950">Ticket Purchases &amp; POP Verification (${tickets.length})</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Inspect uploaded Proofs of Payment and verify ticket purchases.</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${tickets.map(t => `
+                <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono font-extrabold text-xs bg-slate-950 text-white px-2.5 py-0.5 rounded">#${escapeHTML(t.hash_code)}</span>
+                      <span class="text-xs font-bold ${t.pop_status === 'Verified' || t.is_free ? 'text-emerald-700' : 'text-amber-700'}">${escapeHTML(t.pop_status)}</span>
+                    </div>
+                    <p class="font-bold text-sm text-slate-950 mt-1">${escapeHTML(t.event_name)} — ${escapeHTML(t.buyer_name)} (${escapeHTML(t.category_name)} &times; ${t.quantity})</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${t.pop_data ? `<button onclick="openPopViewer('${t.id}', 'ticket')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-900 cursor-pointer">View POP</button>` : ''}
+                    ${!t.is_free && t.pop_status !== 'Verified' ? `<button onclick="verifyTicketPop('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer">Verify Purchase</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Supabase Configuration -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+            <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-xl text-slate-950">Supabase Cloud Configuration</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Optional cloud sync for events, tickets, receipts, and crowdfunding campaigns.</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-slate-100 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-800 self-start sm:self-auto">
+                <span id="admin-db-dot" class="w-2.5 h-2.5 rounded-full ${isSupabaseConnected ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                <span id="admin-db-text">${isSupabaseConnected ? 'Connected: Supabase Cloud' : 'Local Storage Mode'}</span>
+              </div>
+            </div>
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form onsubmit="handleSaveSupabaseConfig(event)" class="lg:col-span-6 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Supabase Project URL</label>
+                  <input id="sb-url-input" type="url" value="${escapeHTML(savedUrl)}" placeholder="https://xyzcompany.supabase.co" class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-2.5 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Supabase Anon Key</label>
+                  <input id="sb-key-input" type="text" value="${escapeHTML(savedKey)}" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full border border-slate-200 focus:border-brand-red rounded-xl px-4 py-2.5 text-sm outline-none" />
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="submit" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Save Config</button>
+                  <button type="button" onclick="handleTestSupabaseConnection()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Test Connection</button>
+                  <button type="button" onclick="handleResetSupabaseConfig()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Use LocalStorage</button>
+                </div>
+              </form>
+              <div class="lg:col-span-6">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold uppercase text-slate-700">SQL Schema</span>
+                  <button type="button" onclick="copySqlSetup()" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">Copy SQL</button>
+                </div>
+                <pre id="supabase-sql-snippet" class="bg-slate-950 text-emerald-300 text-[11px] p-4 rounded-2xl overflow-x-auto font-mono leading-relaxed">create table if not exists modisha_users (id text primary key, full_name text, email text unique, mobile text, community text, password text, suspended boolean default false, created_at timestamptz default now());
+create table if not exists modisha_events (id text primary key, name text, description text, host_id text, host_name text, venue_type text, venue_link text, start_time text, end_time text, is_free boolean, categories jsonb, community text, banking_details text, status text default 'Active', created_at timestamptz default now());
+create table if not exists modisha_tickets (id text primary key, hash_code text unique, event_id text, event_name text, buyer_id text, buyer_name text, category_name text, quantity int, total_amount numeric, pop_status text, ticket_status text, created_at timestamptz default now());
+create table if not exists modisha_campaigns (id text primary key, purpose text, description text, goal_amount numeric, raised_amount numeric, min_donation numeric, community text, banking_details text, author_name text, email text, whatsapp text, status text default 'Active', created_at timestamptz default now());</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =======================================================================
+    // 13. INTERACTIVE HANDLERS (EVENTS, TICKETS, POPs, CROWDFUNDING, HASHES)
+    // =======================================================================
+    function setCommunityFilter(c) {
+      state.communityFilter = c;
+      renderCurrentView();
+    }
+
+    function toggleOnlyFavourites() {
+      state.onlyFavourites = !state.onlyFavourites;
+      renderCurrentView();
+    }
+
+    function toggleHomeSubTab(tab) {
+      state.homeSubTab = tab;
+      state.tempCampaignPoster = null;
+      renderCurrentView();
+    }
+
+    function setEventsSubTab(tab) {
+      state.eventsSubTab = tab;
+      state.tempEventPoster = null;
+      renderCurrentView();
+    }
+
+    function handleToggleFavourite(eventId) {
+      const added = Store.toggleFavourite(eventId);
+      showToast(added ? 'Added event to Favourites!' : 'Removed from Favourites.', 'info');
+      renderCurrentView();
+    }
+
+    function toggleCreateEventFree(isFree) {
+      state.createEventIsFree = isFree;
+      renderCurrentView();
+    }
+
+    function addTicketCategoryRow() {
+      if (state.createEventCategories.length >= 4) return;
+      const nextPreset = TICKET_PRESETS[state.createEventCategories.length] || 'VIP';
+      state.createEventCategories.push({ name: nextPreset, price: 100 });
+      renderCurrentView();
+    }
+
+    function removeTicketCategoryRow(idx) {
+      state.createEventCategories.splice(idx, 1);
+      renderCurrentView();
+    }
+
+    function updateTicketCategoryRow(idx, field, val) {
+      if (!state.createEventCategories[idx]) return;
+      state.createEventCategories[idx][field] = field === 'price' ? Number(val) : val;
+    }
+
+    function updateVenuePlaceholder() {
+      const type = document.getElementById('evt-venue-type').value;
+      const lbl = document.getElementById('evt-venue-label-text');
+      const inp = document.getElementById('evt-venue-link');
+      if (type === 'online') {
+        lbl.textContent = 'Online Platform Link (e.g. Microsoft Teams) *';
+        inp.placeholder = 'https://teams.microsoft.com/l/meetup-join/...';
+      } else {
+        lbl.textContent = 'Google Maps / Location Link *';
+        inp.placeholder = 'https://maps.google.com/?q=...';
+      }
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePosterFileSelect(input, kind) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const dataUrl = await readFileAsDataURL(file);
+      if (kind === 'event') {
+        state.tempEventPoster = { data: dataUrl, name: file.name };
+      } else {
+        state.tempCampaignPoster = { data: dataUrl, name: file.name };
+      }
+      showToast(`Poster "${file.name}" ready!`, 'success');
+    }
+
+    async function handleCreateEvent(e) {
+      e.preventDefault();
+      if (!state.tempEventPoster) {
+        showToast('Please upload an event poster image.', 'error');
+        return;
+      }
+      const u = state.session.user;
+      const name = document.getElementById('evt-name').value.trim();
+      const host_name = document.getElementById('evt-host').value.trim();
+      const description = document.getElementById('evt-desc').value.trim();
+      const community = document.getElementById('evt-community').value;
+      const venue_type = document.getElementById('evt-venue-type').value;
+      const venue_link = document.getElementById('evt-venue-link').value.trim();
+      const start_time = document.getElementById('evt-start').value;
+      const end_time = document.getElementById('evt-end').value;
+      const banking_details = document.getElementById('evt-bank').value.trim();
+
+      const cats = state.createEventIsFree
+        ? []
+        : state.createEventCategories.slice(0, 4).filter(c => c.name.trim() && Number(c.price) > 0);
+
+      if (!state.createEventIsFree && cats.length === 0) {
+        showToast('Add at least one ticket category with a price in Rands.', 'error');
+        return;
+      }
+
+      await Store.createEvent({
+        poster_data: state.tempEventPoster.data,
+        poster_name: state.tempEventPoster.name,
+        name,
+        description,
+        host_id: u.id,
+        host_name,
+        venue_type,
+        venue_link,
+        venue_label: venue_type === 'online' ? 'Join Online Event Link' : 'Open Venue on Google Maps',
+        start_time,
+        end_time,
+        is_free: state.createEventIsFree,
+        categories: cats,
+        community,
+        banking_details: state.createEventIsFree ? 'Free Entrance' : banking_details
+      });
+
+      state.tempEventPoster = null;
+      state.eventsSubTab = 'browse';
+      showToast('Event published to MODISHA Events!', 'success');
+      renderCurrentView();
+    }
+
+    async function handleCreateCampaign(e) {
+      e.preventDefault();
+      if (!state.tempCampaignPoster) {
+        showToast('Please upload a campaign poster image.', 'error');
+        return;
+      }
+      const u = state.session.user;
+      const purpose = document.getElementById('cmp-purpose').value.trim();
+      const community = document.getElementById('cmp-community').value;
+      const description = document.getElementById('cmp-desc').value.trim();
+      const goal_amount = Number(document.getElementById('cmp-goal').value);
+      const min_donation = Number(document.getElementById('cmp-min').value);
+      const banking_details = document.getElementById('cmp-bank').value.trim();
+      const author_name = document.getElementById('cmp-author').value.trim();
+      const email = document.getElementById('cmp-email').value.trim();
+      const whatsapp = document.getElementById('cmp-whatsapp').value.trim();
+
+      await Store.createCampaign({
+        poster_data: state.tempCampaignPoster.data,
+        poster_name: state.tempCampaignPoster.name,
+        purpose,
+        description,
+        goal_amount,
+        min_donation,
+        community,
+        banking_details,
+        author_id: u.id,
+        author_name,
+        email,
+        whatsapp
+      });
+
+      state.tempCampaignPoster = null;
+      state.homeSubTab = 'discover';
+      showToast('Crowd Funding campaign published!', 'success');
+      renderCurrentView();
+    }
+
+    // Poster Preview Modal
+    async function openPosterPreview(title, id, kind) {
+      const list = kind === 'event' ? await Store.getEvents() : await Store.getCampaigns();
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('poster-modal-title').textContent = title;
+      document.getElementById('poster-modal-img').src = item.poster_data;
+      const dl = document.getElementById('poster-modal-download');
+      dl.href = item.poster_data;
+      dl.download = item.poster_name || 'modisha-poster.png';
+      openModal('poster-modal');
+    }
+
+    // POP Viewer Modal
+    async function openPopViewer(id, kind) {
+      const list = kind === 'ticket' ? await Store.getTickets() : await Store.getReceipts();
+      const item = list.find(x => x.id === id);
+      if (!item || !item.pop_data) return;
+
+      document.getElementById('pop-viewer-title').textContent = item.pop_name || 'Proof of Payment';
+      const dl = document.getElementById('pop-viewer-download');
+      dl.href = item.pop_data;
+      dl.download = item.pop_name || 'proof-of-payment';
+
+      const body = document.getElementById('pop-viewer-body');
+      const isPdf = (item.pop_type || '').includes('pdf') || (item.pop_name || '').toLowerCase().endsWith('.pdf');
+      if (isPdf) {
+        body.innerHTML = `<iframe src="${item.pop_data}" class="w-full h-[65vh] rounded-2xl border border-slate-200 bg-white"></iframe>`;
+      } else {
+        body.innerHTML = `<img src="${item.pop_data}" alt="Proof of Payment" class="max-h-[65vh] w-auto rounded-2xl shadow-md object-contain" />`;
+      }
+      openModal('pop-viewer-modal');
+    }
+
+    // BOOK TICKET MODAL LOGIC
+    let activeBookingEvent = null;
+
+    async function openBookTicketModal(eventId) {
+      if (!state.session || state.session.role === 'admin') {
+        showToast('Please sign in or register first to book tickets.', 'warning');
+        switchMainView('auth', 'signin');
+        return;
+      }
+
+      const events = await Store.getEvents();
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+
+      activeBookingEvent = ev;
+      state.tempBookingPop = null;
+
+      document.getElementById('book-event-id').value = ev.id;
+      document.getElementById('book-event-title').textContent = ev.name;
+      document.getElementById('book-event-meta').textContent = `${ev.community} • Hosted by ${ev.host_name}`;
+      document.getElementById('book-quantity').value = 1;
+
+      const catWrap = document.getElementById('book-category-wrapper');
+      const catSel = document.getElementById('book-category-select');
+      const paidSec = document.getElementById('book-paid-section');
+      const submitBtn = document.getElementById('book-submit-btn');
+      const fileInp = document.getElementById('book-pop-file');
+      if (fileInp) fileInp.value = '';
+
+      if (ev.is_free) {
+        catWrap.classList.add('hidden');
+        paidSec.classList.add('hidden');
+        document.getElementById('book-total-amount').textContent = 'FREE (R0)';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirm Free Ticket & Get 6-Digit Hash';
+      } else {
+        catWrap.classList.remove('hidden');
+        paidSec.classList.remove('hidden');
+        catSel.innerHTML = (ev.categories || []).map((c, i) => `
+          <option value="${i}">${escapeHTML(c.name)} — R${Number(c.price)}</option>
+        `).join('');
+        document.getElementById('book-banking-details').textContent = ev.banking_details;
+        document.getElementById('book-pop-status').textContent = 'Please upload your Proof of Payment (PNG, JPG, JPEG, PDF) to enable "Done with Payment".';
+        document.getElementById('book-pop-status').className = 'text-xs text-amber-700 font-semibold mt-1.5';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Done with Payment & Issue 6-Digit Hash';
+        recalculateTicketTotal();
+      }
+
+      openModal('book-ticket-modal');
+    }
+
+    function recalculateTicketTotal() {
+      if (!activeBookingEvent || activeBookingEvent.is_free) return;
+      const idx = Number(document.getElementById('book-category-select').value || 0);
+      const qty = Math.max(1, Number(document.getElementById('book-quantity').value || 1));
+      const cat = (activeBookingEvent.categories || [])[idx] || { price: 0 };
+      document.getElementById('book-total-amount').textContent = 'R' + (Number(cat.price) * qty);
+    }
+
+    async function handleTicketPopChange(input) {
+      const file = input.files?.[0];
+      const submitBtn = document.getElementById('book-submit-btn');
+      const statusEl = document.getElementById('book-pop-status');
+
+      if (!file) {
+        state.tempBookingPop = null;
+        submitBtn.disabled = true;
+        return;
+      }
+
+      const validExt = /\.(png|jpg|jpeg|pdf)$/i.test(file.name);
+      if (!validExt) {
+        state.tempBookingPop = null;
+        input.value = '';
+        submitBtn.disabled = true;
+        showToast('Invalid file format. Upload PNG, JPG, JPEG, or PDF only.', 'error');
+        return;
+      }
+
+      const dataUrl = await readFileAsDataURL(file);
+      state.tempBookingPop = { data: dataUrl, name: file.name, type: file.type };
+      submitBtn.disabled = false;
+      statusEl.textContent = `POP Attached: ${file.name} — Ready to complete!`;
+      statusEl.className = 'text-xs text-emerald-700 font-bold mt-1.5';
+    }
+
+    async function handleConfirmTicketBooking(e) {
+      e.preventDefault();
+      if (!activeBookingEvent) return;
+
+      if (!activeBookingEvent.is_free && !state.tempBookingPop) {
+        showToast('Proof of Payment is required before completing payment.', 'error');
+        return;
+      }
+
+      const u = state.session.user;
+      const qty = Math.max(1, Number(document.getElementById('book-quantity').value || 1));
+      let categoryName = 'Free Entrance';
+      let unitPrice = 0;
+
+      if (!activeBookingEvent.is_free) {
+        const idx = Number(document.getElementById('book-category-select').value || 0);
+        const cat = activeBookingEvent.categories[idx];
+        categoryName = cat.name;
+        unitPrice = Number(cat.price);
+      }
+
+      const ticket = await Store.createTicket({
+        event_id: activeBookingEvent.id,
+        event_name: activeBookingEvent.name,
+        community: activeBookingEvent.community,
+        host_id: activeBookingEvent.host_id,
+        host_name: activeBookingEvent.host_name,
+        buyer_id: u.id,
+        buyer_name: u.full_name,
+        buyer_email: u.email,
+        category_name: categoryName,
+        unit_price: unitPrice,
+        quantity: qty,
+        total_amount: unitPrice * qty,
+        is_free: activeBookingEvent.is_free,
+        pop_data: state.tempBookingPop ? state.tempBookingPop.data : null,
+        pop_name: state.tempBookingPop ? state.tempBookingPop.name : null,
+        pop_type: state.tempBookingPop ? state.tempBookingPop.type : null,
+        pop_status: activeBookingEvent.is_free ? 'Free Entry' : 'Pending Verification'
+      });
+
+      closeModal('book-ticket-modal');
+      showToast(`Ticket issued! Your unique 6-digit hash is #${ticket.hash_code}`, 'success');
+      handleBottomNav('tickets');
+    }
+
+    // DONATION MODAL LOGIC
+    let activeDonationCampaign = null;
+
+    async function openDonateModal(campaignId) {
+      if (!state.session || state.session.role === 'admin') {
+        showToast('Please sign in or register first to donate and receive a receipt.', 'warning');
+        switchMainView('auth', 'signin');
+        return;
+      }
+
+      const campaigns = await Store.getCampaigns();
+      const cmp = campaigns.find(c => c.id === campaignId);
+      if (!cmp) return;
+
+      activeDonationCampaign = cmp;
+      state.tempDonationPop = null;
+
+      document.getElementById('donate-campaign-id').value = cmp.id;
+      document.getElementById('donate-campaign-title').textContent = cmp.purpose;
+      document.getElementById('donate-campaign-meta').textContent = `${cmp.community} • Minimum Donation: R${cmp.min_donation}`;
+
+      const amtInp = document.getElementById('donate-amount');
+      amtInp.min = cmp.min_donation;
+      amtInp.value = cmp.min_donation;
+      document.getElementById('donate-min-hint').textContent = `Minimum donation amount: R${cmp.min_donation}`;
+
+      document.getElementById('donate-anonymous').checked = false;
+      document.getElementById('donate-name-wrapper').classList.remove('hidden');
+      document.getElementById('donate-donor-name').value = state.session.user.full_name;
+      document.getElementById('donate-banking-details').textContent = cmp.banking_details;
+
+      const fileInp = document.getElementById('donate-pop-file');
+      if (fileInp) fileInp.value = '';
+      document.getElementById('donate-pop-status').textContent = 'Upload Proof of Payment (PNG, JPG, JPEG, PDF) to unlock "Done with Payment".';
+      document.getElementById('donate-pop-status').className = 'text-xs text-amber-700 font-semibold mt-1.5';
+      document.getElementById('donate-submit-btn').disabled = true;
+
+      openModal('donate-modal');
+    }
+
+    function toggleDonorAnonymous(isAnon) {
+      const wrap = document.getElementById('donate-name-wrapper');
+      if (isAnon) wrap.classList.add('hidden');
+      else wrap.classList.remove('hidden');
+    }
+
+    async function handleDonationPopChange(input) {
+      const file = input.files?.[0];
+      const submitBtn = document.getElementById('donate-submit-btn');
+      const statusEl = document.getElementById('donate-pop-status');
+
+      if (!file) {
+        state.tempDonationPop = null;
+        submitBtn.disabled = true;
+        return;
+      }
+
+      const validExt = /\.(png|jpg|jpeg|pdf)$/i.test(file.name);
+      if (!validExt) {
+        state.tempDonationPop = null;
+        input.value = '';
+        submitBtn.disabled = true;
+        showToast('Invalid format. Upload PNG, JPG, JPEG, or PDF only.', 'error');
+        return;
+      }
+
+      const dataUrl = await readFileAsDataURL(file);
+      state.tempDonationPop = { data: dataUrl, name: file.name, type: file.type };
+      submitBtn.disabled = false;
+      statusEl.textContent = `POP Attached: ${file.name} — Ready to complete!`;
+      statusEl.className = 'text-xs text-emerald-700 font-bold mt-1.5';
+    }
+
+    async function handleConfirmDonation(e) {
+      e.preventDefault();
+      if (!activeDonationCampaign) return;
+
+      if (!state.tempDonationPop) {
+        showToast('You must upload Proof of Payment before clicking Done with Payment.', 'error');
+        return;
+      }
+
+      const amount = Number(document.getElementById('donate-amount').value);
+      if (amount < Number(activeDonationCampaign.min_donation)) {
+        showToast(`Minimum donation for this campaign is R${activeDonationCampaign.min_donation}.`, 'error');
+        return;
+      }
+
+      const isAnonymous = document.getElementById('donate-anonymous').checked;
+      const enteredName = document.getElementById('donate-donor-name').value.trim();
+      if (!isAnonymous && !enteredName) {
+        showToast('Enter your donor name or select Donate Anonymously.', 'error');
+        return;
+      }
+
+      const u = state.session.user;
+      const donorDisplay = isAnonymous ? 'Anonymous' : enteredName;
+
+      const receipt = await Store.createReceipt({
+        campaign_id: activeDonationCampaign.id,
+        campaign_purpose: activeDonationCampaign.purpose,
+        community: activeDonationCampaign.community,
+        author_name: activeDonationCampaign.author_name,
+        donor_id: u.id,
+        donor_display_name: donorDisplay,
+        is_anonymous: isAnonymous,
+        amount,
+        pop_data: state.tempDonationPop.data,
+        pop_name: state.tempDonationPop.name,
+        pop_type: state.tempDonationPop.type
+      });
+
+      // Update campaign raised amount
+      const newRaised = Number(activeDonationCampaign.raised_amount || 0) + amount;
+      await Store.updateCampaign(activeDonationCampaign.id, { raised_amount: newRaised });
+
+      // Send automated Thank You message to user's Inbox
+      await Store.createInboxMessage({
+        recipient_id: u.id,
+        sender_name: `${activeDonationCampaign.author_name} (${activeDonationCampaign.community})`,
+        subject: `Thank You for Supporting "${activeDonationCampaign.purpose}"!`,
+        body: `Dear ${donorDisplay}, thank you sincerely for your contribution of R${amount.toLocaleString()} toward "${activeDonationCampaign.purpose}" in ${activeDonationCampaign.community}. Your official receipt (${receipt.receipt_no}) has been generated in your Receipts tab.`,
+        receipt_no: receipt.receipt_no
+      });
+
+      closeModal('donate-modal');
+      showToast(`Receipt ${receipt.receipt_no} issued & Thank You sent to Inbox!`, 'success');
+      handleBottomNav('receipts');
+    }
+
+    async function openReceiptDetail(receiptId) {
+      const receipts = await Store.getReceipts();
+      const r = receipts.find(x => x.id === receiptId);
+      if (!r) return;
+
+      document.getElementById('receipt-detail-body').innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-slate-950 text-white p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Receipt Number</span>
+              <p class="font-mono font-extrabold text-xl">${escapeHTML(r.receipt_no)}</p>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Amount</span>
+              <p class="font-display font-extrabold text-2xl text-white">R${Number(r.amount).toLocaleString()}</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+            <p><strong>Campaign:</strong> ${escapeHTML(r.campaign_purpose)}</p>
+            <p><strong>Community:</strong> ${escapeHTML(r.community)}</p>
+            <p><strong>Campaign Author:</strong> ${escapeHTML(r.author_name)}</p>
+            <p><strong>Donor:</strong> ${escapeHTML(r.donor_display_name)}</p>
+            <p><strong>Date &amp; Time:</strong> ${formatDateTime(r.created_at)}</p>
+            <p><strong>Proof of Payment:</strong> ${escapeHTML(r.pop_name || 'Attached')}</p>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button onclick="window.print()" class="bg-slate-950 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Print Receipt</button>
+            <button onclick="closeModal('receipt-detail-modal')" class="bg-slate-200 text-slate-900 text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Close</button>
+          </div>
+        </div>
+      `;
+      openModal('receipt-detail-modal');
+    }
+
+    // HOST 6-DIGIT HASH EVALUATION & MARK USED
+    function setHostEvalEvent(eventId) {
+      state.hostEvalEventId = eventId;
+      renderCurrentView();
+    }
+
+    async function handleEvaluateHash(e, eventId) {
+      e.preventDefault();
+      const query = document.getElementById('host-hash-search-input').value.trim();
+      state.hostEvalHashQuery = query;
+
+      const events = await Store.getEvents();
+      const ev = events.find(x => x.id === eventId);
+      if (!ev || ev.host_id !== state.session?.user?.id) {
+        showToast('Unauthorized: Only the event host can evaluate tickets for this event.', 'error');
+        return;
+      }
+
+      const tickets = await Store.getTickets();
+      const match = tickets.find(t => t.event_id === eventId && t.hash_code === query);
+      const body = document.getElementById('hash-eval-body');
+
+      if (!match) {
+        body.innerHTML = `
+          <div class="text-center py-4 space-y-3">
+            <span class="inline-block bg-red-100 text-brand-red text-xs font-extrabold px-3 py-1 rounded-full">NOT FOUND</span>
+            <p class="font-bold text-slate-950">No ticket with hash #${escapeHTML(query)} found for "${escapeHTML(ev.name)}".</p>
+            <button onclick="closeModal('hash-eval-modal')" class="bg-slate-950 text-white text-xs font-bold px-5 py-2.5 rounded-xl cursor-pointer">Close</button>
+          </div>
+        `;
+        openModal('hash-eval-modal');
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-extrabold text-2xl text-slate-950">#${escapeHTML(match.hash_code)}</span>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full ${match.ticket_status === 'Used' ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-800'}">
+              ${escapeHTML(match.ticket_status)}
+            </span>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5 text-xs sm:text-sm">
+            <p><strong>Event:</strong> ${escapeHTML(match.event_name)}</p>
+            <p><strong>Guest:</strong> ${escapeHTML(match.buyer_name)} (${escapeHTML(match.buyer_email)})</p>
+            <p><strong>Category &amp; Qty:</strong> ${escapeHTML(match.category_name)} &times; ${match.quantity}</p>
+            <p><strong>Payment Status:</strong> ${escapeHTML(match.pop_status)}</p>
+            ${match.used_at ? `<p class="text-brand-red font-bold">Marked Used: ${formatDateTime(match.used_at)}</p>` : ''}
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            ${match.ticket_status !== 'Used' ? `
+              <button onclick="markTicketUsed('${match.id}', true)" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold px-5 py-2.5 rounded-xl cursor-pointer">
+                Mark Ticket as Used
+              </button>
+            ` : ''}
+            <button onclick="closeModal('hash-eval-modal')" class="bg-slate-200 text-slate-900 text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Close</button>
+          </div>
+        </div>
+      `;
+      openModal('hash-eval-modal');
+    }
+
+    async function verifyTicketPop(ticketId) {
+      await Store.updateTicket(ticketId, { pop_status: 'Verified' });
+      showToast('Ticket purchase POP verified!', 'success');
+      renderCurrentView();
+    }
+
+    async function markTicketUsed(ticketId, closePopup = false) {
+      await Store.updateTicket(ticketId, {
+        ticket_status: 'Used',
+        used_at: new Date().toISOString()
+      });
+      if (closePopup) closeModal('hash-eval-modal');
+      showToast('Ticket marked as Used!', 'success');
+      renderCurrentView();
+    }
+
+    // =======================================================================
+    // 14. AUTH & ADMIN CRUD HANDLERS
+    // =======================================================================
+    function fillSampleCredentials() {
+      document.getElementById('login-email').value = 'lerato@modisha.co.za';
+      document.getElementById('login-password').value = 'User1234';
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const full_name = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const mobile = document.getElementById('reg-mobile').value;
+      const community = document.getElementById('reg-community').value;
+      const password = document.getElementById('reg-password').value;
+
+      try {
+        const created = await Store.createUser({ full_name, email, mobile, community, password });
+        setSession({ role: 'user', user: created });
+        state.view = 'home';
+        state.activeBottomTab = 'home';
+        showToast(`Welcome to Arcknowledge - MODISHA, ${created.full_name}!`, 'success');
+        renderCurrentView();
+      } catch (err) {
+        showToast(err.message || 'Registration failed.', 'error');
+      }
+    }
+
+    async function handleSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      const users = await Store.getUsers();
+      const match = users.find(u => u.email.toLowerCase() === email);
+
+      if (!match) {
+        showToast('Account not found with that email.', 'error');
+        return;
+      }
+      if (match.password !== password) {
+        showToast('Incorrect password.', 'error');
+        return;
+      }
+      if (match.suspended) {
+        showToast('Account Suspended by Administrator.', 'error');
+        return;
+      }
+
+      setSession({ role: 'user', user: match });
+      state.view = 'home';
+      state.activeBottomTab = 'home';
+      showToast(`Signed in as ${match.full_name}`, 'success');
+      renderCurrentView();
+    }
+
+    async function handleForgotPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+      const users = await Store.getUsers();
+      const found = users.find(u => u.email.toLowerCase() === email);
+      if (!found) {
+        state.recoveredPasswordUser = null;
+        showToast('No account found with that email.', 'error');
+      } else {
+        state.recoveredPasswordUser = found;
+        showToast('Password recovered below.', 'success');
+      }
+      renderCurrentView();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('admin-password-input').value;
+      if (pass === ADMIN_PASSWORD) {
+        document.getElementById('admin-password-input').value = '';
+        closeModal('terms-conditions-modal');
+        setSession({ role: 'admin', user: { id: 'admin', full_name: 'Administrator' } });
+        state.view = 'admin-dashboard';
+        showToast('Arcknowledge Admin Console unlocked.', 'success');
+        renderCurrentView();
+      } else {
+        showToast('Invalid admin password.', 'error');
+      }
+    }
+
+    async function setAdminItemStatus(kind, id, status) {
+      if (kind === 'event') {
+        await Store.updateEvent(id, { status });
+      } else {
+        await Store.updateCampaign(id, { status });
+      }
+      showToast(`${kind === 'event' ? 'Event' : 'Campaign'} status updated to ${status}.`, 'info');
+      renderCurrentView();
+    }
+
+    async function openAdminEditItem(kind, id) {
+      const list = kind === 'event' ? await Store.getEvents() : await Store.getCampaigns();
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById('admin-edit-item-title').textContent = kind === 'event' ? 'Edit Hosted Event' : 'Edit Crowd Funding';
+      document.getElementById('admin-item-type').value = kind;
+      document.getElementById('admin-item-id').value = id;
+      document.getElementById('admin-item-name').value = kind === 'event' ? item.name : item.purpose;
+      document.getElementById('admin-item-community').value = item.community;
+      document.getElementById('admin-item-desc').value = item.description;
+      document.getElementById('admin-item-bank').value = item.banking_details;
+      openModal('admin-edit-item-modal');
+    }
+
+    async function handleAdminSaveItem(e) {
+      e.preventDefault();
+      const kind = document.getElementById('admin-item-type').value;
+      const id = document.getElementById('admin-item-id').value;
+      const title = document.getElementById('admin-item-name').value.trim();
+      const community = document.getElementById('admin-item-community').value;
+      const description = document.getElementById('admin-item-desc').value.trim();
+      const banking_details = document.getElementById('admin-item-bank').value.trim();
+
+      if (kind === 'event') {
+        await Store.updateEvent(id, { name: title, community, description, banking_details });
+      } else {
+        await Store.updateCampaign(id, { purpose: title, community, description, banking_details });
+      }
+      closeModal('admin-edit-item-modal');
+      showToast('Changes saved.', 'success');
+      renderCurrentView();
+    }
+
+    function promptDeleteAdminItem(kind, id, title) {
+      document.getElementById('confirm-modal-title').textContent = `Delete ${kind === 'event' ? 'Event' : 'Campaign'}`;
+      document.getElementById('confirm-modal-message').textContent = `Permanently delete "${title}"?`;
+      document.getElementById('confirm-modal-btn').onclick = async () => {
+        if (kind === 'event') await Store.deleteEvent(id);
+        else await Store.deleteCampaign(id);
+        closeModal('confirm-modal');
+        showToast('Deleted successfully.', 'info');
+        renderCurrentView();
+      };
+      openModal('confirm-modal');
+    }
+
+    // =======================================================================
+    // 15. UTILITIES
+    // =======================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-container');
+      if (!wrap) return;
+      const border = type === 'success' ? 'border-emerald-400' : type === 'error' ? 'border-brand-red' : type === 'warning' ? 'border-amber-400' : 'border-sky-400';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto bg-slate-950 text-white border-l-4 ${border} rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl animate-fade-up`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3600);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(label, 'success');
+    }
+
+    function statusBadge(st) {
+      if (st === 'Active') return `<span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-0.5 rounded-full">Active</span>`;
+      if (st === 'Suspended') return `<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full">Suspended</span>`;
+      if (st === 'Canceled') return `<span class="bg-red-100 text-brand-red text-xs font-bold px-2.5 py-0.5 rounded-full">Canceled</span>`;
+      return `<span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHTML(st)}</span>`;
+    }
+
+    function toWaDigits(phone) {
+      const d = String(phone || '').replace(/\D/g, '');
+      if (d.startsWith('0') && d.length === 10) return '27' + d.slice(1);
+      return d;
+    }
+
+    function formatDateTime(dtStr) {
+      if (!dtStr) return '';
+      const d = new Date(dtStr);
+      if (isNaN(d.getTime())) return escapeHTML(dtStr);
+      return d.toLocaleString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function timeAgo(iso) {
+      if (!iso) return '';
+      const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+      if (s < 60) return 'Just now';
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m}m ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ago`;
+      return `${Math.floor(h / 24)}d ago`;
+    }
+
+    function escapeHTML(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJS(val) {
+      return String(val || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // =======================================================================
+    // 16. INIT ON LOAD
+    // =======================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('current-year').textContent = new Date().getFullYear();
+      seedSampleData();
+      await connectSupabaseIfConfigured();
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
